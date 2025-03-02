@@ -8,3 +8,7 @@
 | Hase van Berkel | [HasevanBerkel](https://github.com/HasevanBerkel)|
 | Hendrik-Jan Jeddens | [hendrikjanjeddens](https://github.com/hendrikjanjeddens) |
 | Gerben Creten | [GerbenCreten](https://github.com/GerbenCreten) |
+
+
+1. npm install
+2. npm run dev
