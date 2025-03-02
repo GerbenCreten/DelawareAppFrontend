@@ -16,7 +16,7 @@ const MachineDetailPage = () => {
   };
 
   return (
-    <div style={{ display: "flex", padding: "20px", backgroundColor: "#b0c4de", borderRadius: "20px" }}>
+    <div style={{ display: "flex", padding: "20px", backgroundColor: "#c42828", borderRadius: "20px" }}>
       <div style={{ flex: 1, padding: "20px" }}>
         <button style={{ marginBottom: "20px", backgroundColor: "black", color: "white", padding: "5px 10px" }}>Back</button>
         <div>
