@@ -9,6 +9,9 @@
 | Hendrik-Jan Jeddens | [hendrikjanjeddens](https://github.com/hendrikjanjeddens) |
 | Gerben Creten | [GerbenCreten](https://github.com/GerbenCreten) |
 
-
+# Setup
 1. npm install
 2. npm run dev
+
+# testing
+1. npm run test
