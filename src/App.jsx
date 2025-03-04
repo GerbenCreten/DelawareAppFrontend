@@ -10,7 +10,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/machinelist" element={<MachineList />} />
       <Route path="/machine/:machineId" element={<MachineDetails />} />
-      <Route path="/maintenance" element={<MaintenanceReportPage />} />
+      <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
     </Routes>
   )
 }
