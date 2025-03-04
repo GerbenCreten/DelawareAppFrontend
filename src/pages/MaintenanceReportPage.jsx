@@ -50,7 +50,7 @@ const MaintenanceForm = () => {
 
     // Succesmelding
     toast.success("Maintenance report has been saved!");
-    navigate(`/machine/${machineId}`); // Navigeer na opslaan terug naar de machinepagina
+    navigate(-1); // Navigeer na opslaan terug naar de machinepagina
   };
 
   // Upload bestand met validatie
