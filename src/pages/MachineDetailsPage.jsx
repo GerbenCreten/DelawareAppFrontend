@@ -3,7 +3,7 @@ import React from "react";
 const MachineDetailPage = () => {
   const machine = {
     site: "Aalst",
-    code: "AG01",
+    code: "MCH-001",
     location: "Groundfloor",
     productInfo: "Spaghetti",
     status: "Online",

@@ -1,8 +1,7 @@
 import React from "react";
-import MachineRow from "../components/MachineRow.jsx";
+import MachineRow from "../components/MachineRow";
 
 const MachineList = () => {
-  // Sample data for multiple machines
   const machineData = [
     {
       code: "MCH-001",
@@ -11,7 +10,6 @@ const MachineList = () => {
       technician: "John Doe",
       uptime: "78:96",
       productionStatus: "Running",
-      details: "View Details",
     },
     {
       code: "MCH-002",
@@ -20,7 +18,6 @@ const MachineList = () => {
       technician: "Jane Smith",
       uptime: "00:00",
       productionStatus: "Maintenance",
-      details: "View Details",
     },
     {
       code: "MCH-003",
@@ -29,56 +26,29 @@ const MachineList = () => {
       technician: "Sam Wilson",
       uptime: "12:54",
       productionStatus: "Running",
-      details: "View Details",
-    }
+    },
   ];
 
-  const containerStyle = {
-    maxWidth: '1200px',
-    margin: '20px auto',
-    backgroundColor: '#fff',
-    border: '1px solid #ccc',
-    boxShadow: '0 2px 5px rgba(0,0,0,0.1)',
-    fontFamily: 'Arial, sans-serif'
-  };
-
-  const headerStyle = {
-    display: 'flex',
-    justifyContent: 'space-between',
-    backgroundColor: '#e0e0e0',
-    fontWeight: 'bold',
-    padding: '5px 10px',
-    borderBottom: '1px solid #ccc',
-    fontSize: '14px'
-  };
-
-  const cellStyle = {
-    width: '14.28%',
-    textAlign: 'center',
-    borderRight: '1px solid #ccc'
-  };
-
   return (
-    <div style={containerStyle}>
-      <div style={headerStyle}>
-        <div style={cellStyle}>Code</div>
-        <div style={cellStyle}>Location</div>
-        <div style={cellStyle}>Status</div>
-        <div style={cellStyle}>Technician</div>
-        <div style={cellStyle}>Uptime</div>
-        <div style={cellStyle}>Production Status</div>
-        <div style={{ ...cellStyle, borderRight: 'none' }}>Details</div>
+    <div className="max-w-5xl mx-auto mt-10 bg-white shadow-md rounded-lg border border-gray-200">
+      <div className="grid grid-cols-7 items-center bg-gray-100 font-bold text-sm border-b border-gray-300 py-2 px-4">
+        <div className="text-center">Code</div>
+        <div className="text-center">Location</div>
+        <div className="text-center">Status</div>
+        <div className="text-center">Technician</div>
+        <div className="text-center">Uptime</div>
+        <div className="text-center">Production Status</div>
+        <div className="text-center">Details</div>
       </div>
       {machineData.map((machine, index) => (
         <MachineRow
-          key={index}
+          key={machine.code}
           code={machine.code}
           location={machine.location}
           status={machine.status}
           technician={machine.technician}
           uptime={machine.uptime}
           productionStatus={machine.productionStatus}
-          details={machine.details}
         />
       ))}
     </div>
