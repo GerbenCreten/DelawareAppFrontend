@@ -1,18 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { Input } from "@/components/ui/input.tsx";
+import { Label } from "@/components/ui/label.tsx";
+import { Textarea } from "@/components/ui/textarea.tsx";
+import { Button } from "@/components/ui/button.tsx";
+import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
+import { toast } from "sonner"; // Voor meldingen
 
 const MaintenanceForm = () => {
-  const [technician, setTechnician] = useState('Hase van Berkel');
-  const [status, setStatus] = useState('Completed');
-  const [startTime, setStartTime] = useState('');
-  const [endTime, setEndTime] = useState('');
-  const [reason, setReason] = useState('');
-  const [comment, setComment] = useState('');
-  const [date, setDate] = useState('');
+  const navigate = useNavigate();
+  const { id } = useParams(); // Haal het rapport-ID uit de URL
+  const location = useLocation(); // Haal aanvullende gegevens uit de location (bijv. machineId)
+
+  // Haal de machineId op uit de state die is meegegeven bij de navigatie
+  const machineId = location.state?.machineId || "unknown"; // Voeg een fallback toe als machineId ontbreekt
+
+  // Formulier velden met useState
+  const [technician, setTechnician] = useState("Hase van Berkel");
+  const [status, setStatus] = useState("Completed");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [reason, setReason] = useState("");
+  const [comment, setComment] = useState("");
+  const [date, setDate] = useState("");
   const [report, setReport] = useState(null);
 
+  // Opslaan van onderhoudsrapport
   const handleSave = () => {
-    // Handle save logic here
-    console.log('Form Data:', {
+    // Controle op verplichte velden
+    if (!technician || !date) {
+      toast.error("Date and Technician fields are required!");
+      return;
+    }
+
+    const data = {
+      id,
+      machineId, // Gebruik de machineId die uit de state komt
       technician,
       status,
       startTime,
@@ -20,163 +43,150 @@ const MaintenanceForm = () => {
       reason,
       comment,
       date,
-      report
-    });
+      report,
+    };
+
+    console.log("Form data opgeslagen:", data);
+
+    // Succesmelding
+    toast.success("Maintenance report has been saved!");
+    navigate(-1); // Navigeer na opslaan terug naar de machinepagina
   };
 
+  // Upload bestand met validatie
   const handleFileChange = (event) => {
-    setReport(event.target.files[0]);
+    const selectedFile = event.target.files[0];
+    if (selectedFile && !selectedFile.name.endsWith(".pdf")) {
+      toast.error("Only PDF files are allowed!");
+      return;
+    }
+    setReport(selectedFile);
   };
 
   return (
-    <div>
-      <style>{`
-        body, html {
-          height: 100%;
-          margin: 0;
-          font-family: Arial, sans-serif;
-          background-color: #f0f0f0;
-        }
+    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+      <Card className="max-w-lg w-full shadow-lg rounded-lg">
+        {/* Formulier header */}
+        <CardHeader className="bg-red-600 text-white p-6 rounded-t-lg text-center">
+          <h1 className="text-2xl font-bold">Maintenance Report {id}</h1>
+          <h2 className="text-lg font-medium">
+            Machine ID: {machineId}
+          </h2>
+        </CardHeader>
 
-        .container {
-          padding: 20px;
-          background-color: #c42828;
-          border-radius: 8px;
-          max-width: 600px;
-          margin: auto;
-          height: 100%;
-          box-sizing: border-box;
-          color: white;
-        }
+        {/* Formulier content */}
+        <CardContent className="p-6 space-y-4">
+          {/* Technicus veld */}
+          <div className="space-y-2">
+            <Label htmlFor="technician">Technician</Label>
+            <Input
+              id="technician"
+              type="text"
+              value={technician}
+              onChange={(e) => setTechnician(e.target.value)}
+              placeholder="Enter Technician Name"
+            />
+          </div>
 
-        .form-group {
-          margin-bottom: 15px;
-        }
+          {/* Status selectie */}
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <select
+              id="status"
+              className="w-full p-2 border border-gray-300 rounded-md focus:outline-none"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Planned">Planned</option>
+            </select>
+          </div>
 
-        .form-group label {
-          display: block;
-          margin-bottom: 5px;
-          font-weight: bold;
-        }
+          {/* Starttijd */}
+          <div className="space-y-2">
+            <Label htmlFor="startTime">Start Time</Label>
+            <Input
+              id="startTime"
+              type="time"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+            />
+          </div>
 
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-          width: 100%;
-          padding: 8px;
-          box-sizing: border-box;
-          background-color: white;
-          border: 1px solid #555;
-          color: black;
-        }
+          {/* Eindtijd */}
+          <div className="space-y-2">
+            <Label htmlFor="endTime">End Time</Label>
+            <Input
+              id="endTime"
+              type="time"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+            />
+          </div>
 
-        .form-group input[type="time"],
-        .form-group input[type="date"],
-        .form-group input[type="file"] {
-          width: calc(100% - 22px);
-        }
+          {/* Reden veld */}
+          <div className="space-y-2">
+            <Label htmlFor="reason">Reason for Maintenance</Label>
+            <Textarea
+              id="reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Enter the reason for maintenance..."
+            />
+          </div>
 
-        .button-group {
-          display: flex;
-          justify-content: space-between;
-          flex-wrap: wrap;
-        }
+          {/* Commentaar veld */}
+          <div className="space-y-2">
+            <Label htmlFor="comment">Comments</Label>
+            <Textarea
+              id="comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Add any additional comments..."
+            />
+          </div>
 
-        .button-group button {
-          padding: 10px 20px;
-          margin: 5px;
-          border: none;
-          border-radius: 4px;
-          background-color: black;
-          color: white;
-          cursor: pointer;
-          flex: 1 1 45%;
-        }
+          {/* Datum veld */}
+          <div className="space-y-2">
+            <Label htmlFor="date">Maintenance Date</Label>
+            <Input
+              id="date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
 
-        .button-group button:hover {
-          background-color: black;
-        }
+          {/* Bestand upload */}
+          <div className="space-y-2">
+            <Label htmlFor="report">Upload Maintenance Report</Label>
+            <Input id="report" type="file" onChange={handleFileChange} />
+          </div>
 
-        @media (max-width: 600px) {
-          .container {
-            padding: 10px;
-            border-radius: 0;
-          }
-
-          .button-group {
-            flex-direction: column;
-          }
-
-          .button-group button {
-            width: 100%;
-          }
-        }
-      `}</style>
-
-      <div className="container">
-        <div className="form-group">
-          <label>Technician:</label>
-          <input
-            type="text"
-            value={technician}
-            onChange={(e) => setTechnician(e.target.value)}
-          />
-        </div>
-        <div className="form-group">
-          <label>Status:</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="Completed">Completed</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Planned">Planned</option>
-          </select>
-        </div>
-        <div className="form-group">
-          <label>Start time:</label>
-          <input
-            type="time"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
-        </div>
-        <div className="form-group">
-          <label>End time:</label>
-          <input
-            type="time"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
-        </div>
-        <div className="form-group">
-          <label>Reason maintenance:</label>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          ></textarea>
-        </div>
-        <div className="form-group">
-          <label>Comment:</label>
-          <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          ></textarea>
-        </div>
-        <div className="form-group">
-          <label>Date maintenance:</label>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </div>
-        <div className="form-group">
-          <label>Maintenance report:</label>
-          <input type="file" onChange={handleFileChange} />
-        </div>
-        <div className="button-group">
-          <button onClick={() => alert('Back button clicked')}>Back</button>
-          <button onClick={handleSave}>Save</button>
-        </div>
-      </div>
+          {/* Actieknoppen */}
+          <div className="flex justify-between mt-4">
+            <Button
+              variant="outline"
+              className="w-1/2 mr-2"
+              onClick={() => navigate(-1)}
+            >
+              Back
+            </Button>
+            <Button
+              className={`w-1/2 ml-2 ${
+                !technician || !date
+                  ? "bg-gray-500" // Gedeactiveerde knop als validatie mislukt
+                  : "bg-green-600 hover:bg-green-700"
+              }`}
+              onClick={handleSave}
+              disabled={!technician || !date} // Validatie voor opslaan
+            >
+              Save
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };

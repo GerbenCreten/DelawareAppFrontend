@@ -1,51 +1,28 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button"; // Gebruik ChadCN's Button-component
 
-const MachineRow = ({ code, location, status, technician, uptime, productionStatus, details, imageUrl }) => {
-  const rowStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottom: '1px solid #ccc',
-    fontSize: '14px',
-    padding: '5px 10px'
-  };
+const MachineRow = ({ code, location, status, technician, uptime, productionStatus }) => {
+  const navigate = useNavigate();
 
-  const cellStyle = {
-    width: '14.28%',
-    textAlign: 'center',
-    borderRight: '1px solid #ccc',
-    padding: '2px 5px'
-  };
-
-  const statusStyle = {
-    padding: '2px 5px',
-    borderRadius: '5px',
-    fontSize: '12px',
-    backgroundColor: status === "Active" ? '#c6f6d5' : '#feb2b2',
-    color: status === "Active" ? '#2f855a' : '#c53030'
-  };
-
-  const imageStyle = {
-    width: '24px',
-    height: '24px',
-    borderRadius: '50%',
-    marginRight: '5px'
+  const handleDetailsClick = () => {
+    navigate(`/machine/${code}`);
   };
 
   return (
-    <div style={rowStyle}>
-      <div style={cellStyle}>{code}</div>
-      <div style={cellStyle}>{location}</div>
-      <div style={cellStyle}>
-        <span style={statusStyle}>{status}</span>
+    <div className="grid grid-cols-7 items-center border-b border-gray-300 py-2 px-4">
+      <div className="text-center">{code}</div>
+      <div className="text-center">{location}</div>
+      <div className={`text-center ${status === "Active" ? "text-green-500" : "text-red-500"}`}>
+        {status}
       </div>
-      <div style={cellStyle}>
-        <span>{technician}</span>
-      </div>
-      <div style={cellStyle}>{uptime}</div>
-      <div style={cellStyle}>{productionStatus}</div>
-      <div style={{ ...cellStyle, borderRight: 'none', color: '#3182ce', cursor: 'pointer' }}>
-        {details}
+      <div className="text-center">{technician}</div>
+      <div className="text-center">{uptime}</div>
+      <div className="text-center text-gray-600">{productionStatus}</div>
+      <div className="text-center">
+        <Button onClick={handleDetailsClick} variant="default">
+          View Details
+        </Button>
       </div>
     </div>
   );
