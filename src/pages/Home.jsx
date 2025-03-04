@@ -1,5 +1,4 @@
-import React from 'react';
-import '../styles/Home.css';
+import React from "react";
 
 const Home = () => {
   const handleKpiClick = () => {
@@ -10,26 +9,41 @@ const Home = () => {
     console.log("MachineList clicked!");
   };
 
+  const handleLogoutClick = () => {
+    console.log("Logout clicked!");
+  };
+
   return (
-    <div className="home-page">
-      <header className="top-bar">
-        <div className="delaware-text">delaware</div>
-        <button className="logout-button">Logout</button>
+    <div className="flex flex-col w-full h-screen bg-white">
+      <header className="flex items-center justify-between h-16 px-5 bg-red-500 text-white">
+        <div className="text-2xl font-bold">delaware</div>
+        <button
+          className="bg-white text-red-500 border-2 border-red-500 px-4 py-2 rounded-md font-bold cursor-pointer text-lg hover:bg-gray-100"
+          onClick={handleLogoutClick}
+        >
+          Logout
+        </button>
       </header>
 
-      <div className="cards-container">
-        <div className="card" onClick={handleKpiClick}>
-          <div className="card-icon">📈</div>
-          <div className="card-label">KPI's</div>
+      <div className="flex flex-1 justify-center items-center gap-8">
+        <div
+          className="w-44 h-44 flex flex-col items-center justify-center bg-red-500 text-white rounded-lg shadow-md cursor-pointer transition-colors duration-200 hover:bg-red-600"
+          onClick={handleKpiClick}
+        >
+          <div className="text-4xl mb-2">📈</div>
+          <div className="text-lg font-lato">KPI's</div>
         </div>
 
-        <div className="card" onClick={handleMachineListClick}>
-          <div className="card-icon">🤖</div>
-          <div className="card-label">MachineList</div>
+        <div
+          className="w-44 h-44 flex flex-col items-center justify-center bg-red-500 text-white rounded-lg shadow-md cursor-pointer transition-colors duration-200 hover:bg-red-600"
+          onClick={handleMachineListClick}
+        >
+          <div className="text-4xl mb-2">🤖</div>
+          <div className="text-lg font-lato">MachineList</div>
         </div>
       </div>
     </div>
   );
-}
+};
 
 export default Home;
