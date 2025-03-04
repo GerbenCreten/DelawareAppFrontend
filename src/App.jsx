@@ -1,12 +1,8 @@
-import React from "react"; 
-import MaintenaceReportPage from "./pages/MaintenaceReportPage";  // Make sure this path is correct
-const App = () => {   
-  return (     
-  <div>       
-    <MaintenaceReportPage />     
-  </div>   
+import Home from "./pages/Home"
 
-); 
-
-};  
+function App() {
+  return <Home />
+}
+ 
 export default App;
+
