@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom"; // React Router voor navigatie
 import { Button } from "@/components/ui/button"; // Button van shadcn/ui
-import { toast } from "@/components/ui/use-toast"; // Toast notificatie van shadcn/ui
+import { toast, Toaster } from "sonner"; // Sonner voor notificaties
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ const MachineDetailPage = () => {
 
   // Handle navigatie voor "Back"
   const handleBack = () => {
-    navigate("/"); // Terug naar MachineList-pagina
+    navigate("/machinelist");
   };
 
   // Handle navigatie voor MaintenanceReportPage
@@ -33,21 +33,18 @@ const MachineDetailPage = () => {
 
   // Handle actie notificaties (Start / Stop)
   const handleAction = (action) => {
-    toast({
-      title: `Machine ${action}`,
-      description: `The machine ${machine.code} has been ${action.toLowerCase()}ed.`,
-      variant: action === "Start" ? "default" : "destructive",
+    toast(`The machine ${machine.code} has been ${action.toLowerCase()}ed.`, {
+      description: `Machine ${action} was successfully executed.`,
     });
   };
 
   return (
-    <div className="p-6 bg-red-600 rounded-2xl flex gap-10">
+    <div className="p-6 bg-gray-100 rounded-2xl flex gap-10">
+      <Toaster />
+
       {/* Linker deel met machine-informatie */}
       <div className="flex-1">
-        <Button
-          className="mb-6 bg-black text-white"
-          onClick={handleBack}
-        >
+        <Button className="mb-6 bg-black text-white" onClick={handleBack}>
           Back
         </Button>
         <div className="space-y-2">
@@ -69,14 +66,17 @@ const MachineDetailPage = () => {
 
         {/* Actieknoppen */}
         <div className="flex gap-4 mt-6">
+          {/* Start Knop - Groen met zwarte outline */}
           <Button
-            className="bg-green-600 text-white"
+            className="bg-green-600 text-white border border-black hover:bg-green-700 hover:border-gray-700"
             onClick={() => handleAction("Start")}
           >
             Start
           </Button>
+
+          {/* Stop Knop - Rood met zwarte outline */}
           <Button
-            className="bg-red-600 text-white"
+            className="bg-red-600 text-white border border-black hover:bg-red-700 hover:border-gray-700"
             onClick={() => handleAction("Stop")}
           >
             Stop
