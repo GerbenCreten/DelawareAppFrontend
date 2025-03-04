@@ -1,12 +1,7 @@
-import React from "react";
-import MachineDetailPage from "./pages/MachineDetailPage";  // Make sure this path is correct
+import Home from "./pages/Home"
 
-const App = () => {
-  return (
-    <div>
-      <MachineDetailPage />
-    </div>
-  );
-};
-
+function App() {
+  return <Home />
+}
+ 
 export default App;
