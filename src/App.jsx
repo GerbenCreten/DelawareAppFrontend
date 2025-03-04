@@ -1,8 +1,20 @@
 import Home from "./pages/Home"
+import MachineDetails from "./pages/MachineDetailsPage"
+import MachineList from "./pages/MachineList"
+import MaintenanceReportPage from "./pages/MaintenanceReportPage"
+import { Routes, Route } from "react-router-dom"
 
 function App() {
-  return <Home />
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/machines" element={<MachineList />} />
+      <Route path="/machine" element={<MachineDetails />} />
+      <Route path="/maintenance" element={<MaintenanceReportPage />} />
+    </Routes>
+  )
 }
  
 export default App;
+
 
