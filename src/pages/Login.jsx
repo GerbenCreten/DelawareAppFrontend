@@ -1,51 +1,66 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { toast, Toaster } from "sonner";
+import { useAuth } from '../contexts/auth';
 
 const Login = () => {
+  const auth = useAuth();
+  const { error, loading, login } = auth || { error: null, loading: false, login: null };
+  
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
+  const handleCancel = useCallback(() => {
+    setUsername("");
+    setPassword("");
+  }, []);
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
     
     // Basic validation
     if (!username || !password) {
-    toast.error("Please fill in all fields", {
-      description: "Both username and password are required.",
-      position: "center",
-      duration: Infinity,
-      action: {
-        label: "OK",
-        onClick: () => toast.dismiss()
-      }
-    });
-    return;
+      toast.error("Please fill in all fields", {
+        description: "Both username and password are required.",
+        position: "center",
+        duration: 3000,
+        action: {
+          label: "OK",
+          onClick: () => toast.dismiss()
+        }
+      });
+      return;
     }
     
     setIsLoading(true);
     
     try {
-      // Simulate API call with timeout
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // For demo purposes, accept any login
-      // In a real app, you would validate credentials with an API
-      toast.success("Login successful", {
-        description: "Welcome back!"
-      });
-      
-      // Navigate to home page after successful login
-      setTimeout(() => {
-        navigate("/");
-      }, 1000);
-      
+      if (login) {
+        const success = await login(username, password);
+        
+        if (success) {
+          toast.success("Login successful", {
+            description: "Welcome back!"
+          });
+          
+          // Navigate to home page after successful login
+          setTimeout(() => {
+            navigate("/");
+          }, 1000);
+        } else {
+          toast.error("Login failed", {
+            description: "Invalid credentials"
+          });
+        }
+      } else {
+        throw new Error("Authentication system unavailable");
+      }
     } catch (error) {
       toast.error("Login failed", {
         description: error.message
@@ -99,9 +114,9 @@ const Login = () => {
                 data-cy="login-button"
                 type="submit"
                 className="w-full bg-red-500 hover:bg-red-600"
-                disabled={isLoading}
+                disabled={isLoading || loading}
               >
-                {isLoading ? "Logging in..." : "Login"}
+                {(isLoading || loading) ? "Logging in..." : "Login"}
               </Button>
             </div>
           </form>
