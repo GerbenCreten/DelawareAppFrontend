@@ -35,7 +35,7 @@ const SiteSelectionApp = () => {
   };
 
   const handleNavigateHome = () => {
-    navigate("/", { state: { site: selectedSite } }
+    navigate("/home", { state: { site: selectedSite } }
     );
   };
 

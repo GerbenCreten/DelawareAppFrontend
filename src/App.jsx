@@ -8,7 +8,7 @@ import { Routes, Route } from "react-router-dom"
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/home" element={<Home />} />
       <Route path="/selectsite" element={<SelectSitePage />} />
       <Route path="/machinelist" element={<MachineList />} />
       <Route path="/machine/:machineId" element={<MachineDetails />} />
