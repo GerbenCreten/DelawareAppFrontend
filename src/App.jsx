@@ -8,15 +8,15 @@ import { Routes, Route } from "react-router-dom"
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<SelectSitePage />} />
       <Route path="/" element={<Home />} />
+      <Route path="/selectsite" element={<SelectSitePage />} />
       <Route path="/machinelist" element={<MachineList />} />
       <Route path="/machine/:machineId" element={<MachineDetails />} />
       <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
     </Routes>
   )
 }
- 
+
 export default App;
 
 
