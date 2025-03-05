@@ -1,8 +1,14 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import {
+  useNavigate, useLocation
+} from "react-router-dom";
 
 const Home = () => {
   const navigate = useNavigate();
+  const location = useLocation(); // Gebruik useLocation om state op te halen
+  const selectedSite = location.state?.site || "No Site Selected"; // Ophalen van de doorgegeven site
+
+
   const handleKpiClick = () => {
     console.log("KPI's clicked!");
   };
@@ -27,6 +33,14 @@ const Home = () => {
           Logout
         </button>
       </header>
+
+      <div
+        data-cy="selected-site"
+        className="w-full text-center text-2xl font-bold"
+      >
+        Selected Site: <span className="text-red-500">{selectedSite}</span>
+      </div>
+
 
       <div className="flex flex-1 justify-center items-center gap-8">
         <div
