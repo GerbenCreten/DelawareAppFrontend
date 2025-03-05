@@ -65,9 +65,7 @@ const Login = () => {
             <span data-cy="delaware-text" className="text-2xl font-bold text-red-500">delaware</span>
           </div>
           <CardTitle className="text-2xl text-center">Login</CardTitle>
-          <CardDescription className="text-center">
-            Enter your credentials to access your account
-          </CardDescription>
+
         </CardHeader>
         
         <CardContent className="space-y-4">
