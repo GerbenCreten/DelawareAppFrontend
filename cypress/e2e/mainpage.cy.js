@@ -1,6 +1,6 @@
 describe('Main Page', () => {
   beforeEach(() => {
-    cy.visit('/');
+    cy.visit('/home');
   });
 
   it('should display the header with delaware and a logout button', () => {
