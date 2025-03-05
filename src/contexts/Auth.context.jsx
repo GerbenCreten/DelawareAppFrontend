@@ -24,7 +24,7 @@ import {
     // Fetch user data when token changes
     useEffect(() => {
       if (token) {
-        // In a real app, you would fetch the user profile here
+        // later echt profiel toevoegen
         setUser({ email: "user@example.com" }); // Placeholder
       } else {
         setUser(null);
@@ -33,6 +33,7 @@ import {
 
     const setSession = useCallback(
       (token) => {
+        console.log("setting token", token);
         setToken(token);
         localStorage.setItem(JWT_TOKEN_KEY, token);
       },
