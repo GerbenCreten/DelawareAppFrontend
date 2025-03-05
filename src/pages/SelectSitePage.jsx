@@ -35,8 +35,11 @@ const SiteSelectionApp = () => {
   };
 
   const handleNavigateHome = () => {
-    navigate("/home", { state: { site: selectedSite } }
-    );
+    if (selectedSite) {
+      navigate("/home", { state: { site: selectedSite } }
+      );
+    }
+
   };
 
   const handleSiteChange = (event) => {
@@ -67,7 +70,10 @@ const SiteSelectionApp = () => {
           {/* Knop met een pijl naar rechts */}
           <Button
             onClick={handleNavigateHome}
-            className="ml-4 px-4 py-2 bg-blue-500 text-white hover:bg-blue-600 flex items-center gap-2"
+            disabled={!selectedSite} // Disabled als geen site is geselecteerd
+            className={`ml-4 px-4 py-2 flex items-center gap-2 rounded-md 
+              ${selectedSite ? "bg-blue-500 text-white hover:bg-blue-600" : "bg-gray-300 text-gray-500 cursor-not-allowed"}`}
+
           >
             <ChevronRight className="w-4 h-4" />
           </Button>
