@@ -128,26 +128,24 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Next Maintenance</TableCell>
-                    <TableCell>
-                      <Button
-                        variant="link"
-                        className="p-0 h-auto text-blue-600 hover:text-blue-800"
+                    <TableCell className="flex items-center">
+                      <span 
+                        className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
                       >
                         {machine.nextMaintenance} <Calendar className="ml-1 h-4 w-4" />
-                      </Button>
+                      </span>
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Last Maintenance</TableCell>
-                    <TableCell>
-                      <Button
-                        variant="link"
-                        className="p-0 h-auto text-blue-600 hover:text-blue-800"
+                    <TableCell className="flex items-center">
+                      <span 
+                        className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
                       >
                         {machine.lastMaintenance} <Calendar className="ml-1 h-4 w-4" />
-                      </Button>
+                      </span>
                     </TableCell>
                   </TableRow>
                 </TableBody>
