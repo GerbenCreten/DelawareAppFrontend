@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -21,79 +21,98 @@ export default function MachineList() {
   const [machines, setMachines] = useState(mockData);
   const [selectedMachines, setSelectedMachines] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [machinesPerPage, setMachinesPerPage] = useState(5);
 
-  /** Bevestiging voor het verwijderen van geselecteerde machines */
+  const calculateMachinesPerPage = () => {
+    const rowHeight = 60;
+    const headerHeight = 160;
+    const availableHeight = window.innerHeight - headerHeight;
+    const rowsPerPage = Math.floor(availableHeight / rowHeight);
+    setMachinesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
+  };
+
+  useEffect(() => {
+    calculateMachinesPerPage();
+    window.addEventListener("resize", calculateMachinesPerPage);
+    return () => {
+      window.removeEventListener("resize", calculateMachinesPerPage);
+    };
+  }, []);
+
+  useEffect(() => {
+    calculateMachinesPerPage();
+  }, [machines]);
+
+  const addMachine = () => {
+    const newMachine = {
+      code: `MCH${String(machines.length + 1).padStart(3, "0")}`,
+      location: "New Location",
+      status: "Running",
+      technician: "New Technician",
+      uptime: "100%",
+      productionStatus: "Healthy",
+    };
+    setMachines((prevMachines) => [...prevMachines, newMachine]);
+  };
+
   const handleDeleteSelected = () => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete the selected machines?"
+      `Are you sure you want to delete ${selectedMachines.length} selected machines?`
     );
     if (confirmed) {
-      setMachines((prev) =>
-        prev.filter((machine) => !selectedMachines.includes(machine.code))
+      setMachines((prevMachines) =>
+        prevMachines.filter((machine) => !selectedMachines.includes(machine.code))
       );
-      setSelectedMachines([]); // Deselecteer alle machines na verwijderen
+      setSelectedMachines([]);
     }
   };
 
-  /** Select/Deselect all rows */
   const handleSelectAll = (checked) => {
     setSelectedMachines(checked ? machines.map((machine) => machine.code) : []);
   };
 
-  /** Select/Deselect individual row */
   const handleSelectRow = (code, checked) => {
     setSelectedMachines((prev) =>
-      checked
-        ? [...prev, code]
-        : prev.filter((selectedCode) => selectedCode !== code)
+      checked ? [...prev, code] : prev.filter((selectedCode) => selectedCode !== code)
     );
   };
 
-  /** Toggle online/offline status (Running/Stopped) */
   const toggleStatus = (code) => {
     setMachines((prevMachines) =>
       prevMachines.map((machine) =>
         machine.code === code
-          ? {
-            ...machine,
-            status: machine.status === "Running" ? "Stopped" : "Running",
-          }
+          ? { ...machine, status: machine.status === "Running" ? "Stopped" : "Running" }
           : machine
       )
     );
   };
 
-  /** Confirm and delete row */
-  const handleDeleteRow = (code) => {
-    const confirmed = window.confirm("Are you sure you want to delete this machine?");
-    if (confirmed) {
-      setMachines((prev) => prev.filter((machine) => machine.code !== code));
-    }
-  };
-
-  /** Filter rows by search term */
   const filteredMachines = machines.filter((machine) =>
     Object.values(machine).some((value) =>
       value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     )
   );
 
-  /** Functie voor dynamische statuscolor gebaseerd op de productie status */
-  const getProductionStatusColor = (status) => {
-    switch (status) {
-      case "Healthy":
-        return "text-green-500 font-semibold";
-      case "Failing":
-        return "text-red-500 font-semibold";
-      case "Maintenance Needed":
-        return "text-orange-500 font-semibold";
-      default:
-        return "text-gray-500 font-semibold";
+  const indexOfLastMachine = currentPage * machinesPerPage;
+  const indexOfFirstMachine = indexOfLastMachine - machinesPerPage;
+  const currentMachines = filteredMachines.slice(indexOfFirstMachine, indexOfLastMachine);
+  const totalPages = Math.ceil(filteredMachines.length / machinesPerPage);
+
+  const nextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prevPage) => prevPage + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prevPage) => prevPage - 1);
     }
   };
 
   return (
-    <div className="p-4 font-lato text-gray-900 bg-white">
+    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
       <div className="flex items-center justify-between mb-4">
         <Input
           placeholder="Search machine..."
@@ -101,14 +120,19 @@ export default function MachineList() {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="w-3/12"
         />
-        {selectedMachines.length > 0 && (
-          <Button
-            className="bg-[#c42828] text-white hover:opacity-90"
-            onClick={handleDeleteSelected}
-          >
-            Delete Selected ({selectedMachines.length})
+        <div className="flex items-center gap-4">
+          {selectedMachines.length > 0 && (
+            <Button
+              onClick={handleDeleteSelected}
+              className="bg-red-500 text-white hover:opacity-90"
+            >
+              Remove Selected ({selectedMachines.length})
+            </Button>
+          )}
+          <Button onClick={addMachine} className="bg-green-500 text-white">
+            Add Machine
           </Button>
-        )}
+        </div>
       </div>
 
       <Table className="border bg-white">
@@ -116,7 +140,9 @@ export default function MachineList() {
           <TableRow>
             <TableHead>
               <Checkbox
-                checked={selectedMachines.length === machines.length && machines.length > 0}
+                checked={
+                  selectedMachines.length === currentMachines.length && currentMachines.length > 0
+                }
                 onCheckedChange={(checked) => handleSelectAll(checked)}
               />
             </TableHead>
@@ -127,11 +153,10 @@ export default function MachineList() {
             <TableHead>Uptime</TableHead>
             <TableHead>Production Status</TableHead>
             <TableHead>Actions</TableHead>
-            <TableHead>Delete</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filteredMachines.map((machine) => (
+          {currentMachines.map((machine) => (
             <TableRow key={machine.code}>
               <TableCell>
                 <Checkbox
@@ -143,35 +168,22 @@ export default function MachineList() {
               <TableCell>{machine.location}</TableCell>
               <TableCell>
                 <span
-                  className={
-                    machine.status === "Running"
-                      ? "text-green-500 font-semibold"
-                      : "text-red-500 font-semibold"
-                  }
+                  className={`${machine.status === "Running" ? "text-green-500" : "text-red-500"
+                    } font-semibold`}
                 >
                   {machine.status}
                 </span>
               </TableCell>
               <TableCell>{machine.technician}</TableCell>
               <TableCell>{machine.uptime}</TableCell>
-              <TableCell>
-                <span className={getProductionStatusColor(machine.productionStatus)}>
-                  {machine.productionStatus}
-                </span>
-              </TableCell>
+              <TableCell>{machine.productionStatus}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => toggleStatus(machine.code)}
-                  >
-                    {machine.status === "Running" ? (
-                      <Pause className="h-4 w-4 text-[#c42828]" />
-                    ) : (
-                      <Play className="h-4 w-4 text-[#c42828]" />
-                    )}
+                  <Button variant="ghost" size="icon" onClick={() => toggleStatus(machine.code)}>
+                    {machine.status === "Running" ? <Pause /> : <Play />}
                   </Button>
+
+                  {/* 3-Punten Menu */}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
@@ -179,32 +191,38 @@ export default function MachineList() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
-                      <DropdownMenuItem>
-                        <a
-                          href={`/machine/${machine.code}`}
-                          className="w-full block text-[#c42828] hover:underline"
+                      <DropdownMenuItem className="p-0">
+                        <Button
+                          onClick={() => (window.location.href = `/machine/${machine.code}`)}
+                          className="w-full justify-start"
+                          variant="ghost"
+                          size="sm"
                         >
-                          {/* Hele knop klikbaar */}
                           Details
-                        </a>
+                        </Button>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
               </TableCell>
-              <TableCell>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDeleteRow(machine.code)}
-                >
-                  <Trash className="h-4 w-4 text-[#c42828]" />
-                </Button>
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+
+      {totalPages > 1 && (
+        <div className="flex justify-between items-center mt-4">
+          <Button onClick={prevPage} disabled={currentPage === 1}>
+            Previous
+          </Button>
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button onClick={nextPage} disabled={currentPage === totalPages}>
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
