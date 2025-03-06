@@ -15,30 +15,6 @@ const mockData = [
   { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
   { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
   { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
-  { code: "MCH001", location: "Amsterdam", status: "Running", technician: "John Doe", uptime: "98%", productionStatus: "Healthy" },
-  { code: "MCH002", location: "Rotterdam", status: "Stopped", technician: "Jane Smith", uptime: "87%", productionStatus: "Failing" },
-  { code: "MCH003", location: "Utrecht", status: "Running", technician: "Emily Johnson", uptime: "99%", productionStatus: "Maintenance Needed" },
 ];
 
 export default function MachineList() {
@@ -73,19 +49,14 @@ export default function MachineList() {
     );
   };
 
-  /** Toggle production status (simuleer wisselen tussen productie) */
-  const toggleProductionStatus = (code) => {
+  /** Toggle online/offline status (Running/Stopped) */
+  const toggleStatus = (code) => {
     setMachines((prevMachines) =>
       prevMachines.map((machine) =>
         machine.code === code
           ? {
             ...machine,
-            productionStatus:
-              machine.productionStatus === "Healthy"
-                ? "Failing"
-                : machine.productionStatus === "Failing"
-                  ? "Maintenance Needed"
-                  : "Healthy",
+            status: machine.status === "Running" ? "Stopped" : "Running",
           }
           : machine
       )
@@ -193,9 +164,9 @@ export default function MachineList() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => toggleProductionStatus(machine.code)}
+                    onClick={() => toggleStatus(machine.code)}
                   >
-                    {machine.productionStatus === "Healthy" ? (
+                    {machine.status === "Running" ? (
                       <Pause className="h-4 w-4 text-[#c42828]" />
                     ) : (
                       <Play className="h-4 w-4 text-[#c42828]" />
