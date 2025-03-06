@@ -28,12 +28,6 @@ const Login = () => {
     if (!username || !password) {
       toast.error("Please fill in all fields", {
         description: "Both username and password are required.",
-        position: "center",
-        duration: 3000,
-        action: {
-          label: "OK",
-          onClick: () => toast.dismiss()
-        }
       });
       return;
     }
@@ -51,7 +45,7 @@ const Login = () => {
           
           // Navigate to home page after successful login
           setTimeout(() => {
-            navigate("/");
+            navigate("/home");
           }, 1000);
         } else {
           toast.error("Login failed", {
