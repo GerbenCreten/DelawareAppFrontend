@@ -1,7 +1,22 @@
 import React from "react";
-import { useNavigate } from "react-router-dom"; // React Router voor navigatie
-import { Button } from "@/components/ui/button"; // Button van shadcn/ui
-import { toast, Toaster } from "sonner"; // Sonner voor notificaties
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { toast, Toaster } from "sonner";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table";
+import { ChevronLeft, Calendar } from "lucide-react";
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
@@ -19,120 +34,128 @@ const MachineDetailPage = () => {
     daysSinceLastMaintenance: 54,
     nextMaintenance: "2021-04-07",
     lastMaintenance: "2021-04-07",
-    nextMaintenanceReportId: "1234", // Voeg rapport ID toe
-    lastMaintenanceReportId: "5678", // Voeg rapport ID toe
+    nextMaintenanceReportId: "1234",
+    lastMaintenanceReportId: "5678",
   };
 
   // Handle navigatie voor "Back"
   const handleBack = () => {
-    navigate("/machinelist"); // Terug naar de lijstpagina
+    navigate("/machinelist");
   };
 
   // Handle navigatie naar MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
       toast.error("No report ID is available for this maintenance report.");
-      return; // Geen navigatie als het ID leeg is
+      return;
     }
 
     navigate(`/maintenance/${reportId}`, {
-      state: { machineId: machine.code }, // Stuur de machine-ID mee zodat die beschikbaar is in de onderhoudspagina
-    });
-  };
-
-  // Handle acties (start / stop machine)
-  const handleAction = (action) => {
-    toast(`The machine ${machine.code} has been ${action.toLowerCase()}ed.`, {
-      description: `Machine ${action} was successfully executed.`,
+      state: { machineId: machine.code },
     });
   };
 
   return (
-    <div className="p-6 bg-gray-100 rounded-2xl flex gap-10">
+    <div className="container mx-auto py-6">
       <Toaster />
-
-      {/* Linker deel met machine-informatie */}
-      <div className="flex-1">
-        <Button
-          className="mb-6 bg-black text-white"
-          onClick={handleBack} // Terugknop
-        >
-          Back
-        </Button>
-        <div className="space-y-2">
-          <p>
-            <span className="font-bold">Site:</span> {machine.site}
-          </p>
-          <p>
-            <span className="font-bold">Code:</span> {machine.code}
-          </p>
-          <p>
-            <span className="font-bold">Location:</span> {machine.location}
-          </p>
-          <p>
-            <span className="font-bold">Product Info:</span>{" "}
-            {machine.productInfo}
-          </p>
-          <p>
-            <span className="font-bold">Status:</span> {machine.status}
-          </p>
-          <p>
-            <span className="font-bold">Production Status:</span>{" "}
-            {machine.productionStatus}
-          </p>
-          <p>
-            <span className="font-bold">Uptime:</span> {machine.uptime}
-          </p>
-          <p>
-            <span className="font-bold">Technician:</span>{" "}
-            {machine.technician}
-          </p>
-          <p>
-            <span className="font-bold">Days Since Last Maintenance:</span>{" "}
-            {machine.daysSinceLastMaintenance}
-          </p>
-        </div>
-
-        {/* Actieknoppen */}
-        <div className="flex gap-4 mt-6">
-          {/* Start Knop */}
-          <Button
-            className="bg-green-600 text-white border border-black hover:bg-green-700 hover:border-gray-700"
-            onClick={() => handleAction("Start")}
-          >
-            Start
-          </Button>
-
-          {/* Stop Knop */}
-          <Button
-            className="bg-red-600 text-white border border-black hover:bg-red-700 hover:border-gray-700"
-            onClick={() => handleAction("Stop")}
-          >
-            Stop
-          </Button>
-        </div>
-      </div>
-
-      {/* Rechter deel met onderhoudsdata */}
-      <div className="flex-1 space-y-4">
-        {/* Navigeren naar volgend onderhoudsrapport */}
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
-        >
-          Date Next Maintenance: {machine.nextMaintenance}
-        </Button>
-
-        {/* Navigeren naar laatste onderhoudsrapport */}
-        <Button
-          variant="outline"
-          className="w-full justify-start"
-          onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
-        >
-          Date Last Maintenance: {machine.lastMaintenance}
-        </Button>
-      </div>
+      
+      <Button
+        variant="outline"
+        className="mb-4"
+        onClick={handleBack}
+      >
+        <ChevronLeft className="mr-2 h-4 w-4" />
+        Back to Machine List
+      </Button>
+      
+      <Card className="shadow-md">
+        <CardHeader>
+          <CardTitle>Machine Details: {machine.code}</CardTitle>
+          <CardDescription>Technical information and maintenance status</CardDescription>
+        </CardHeader>
+        
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Machine Information Table */}
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Machine Information</h3>
+              <Table>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="font-medium">Site</TableCell>
+                    <TableCell>{machine.site}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Code</TableCell>
+                    <TableCell>{machine.code}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Location</TableCell>
+                    <TableCell>{machine.location}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Product Info</TableCell>
+                    <TableCell>{machine.productInfo}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Status</TableCell>
+                    <TableCell>{machine.status}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Production status</TableCell>
+                    <TableCell>{machine.productionStatus}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Uptime</TableCell>
+                    <TableCell>{machine.uptime}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+            
+            {/* Maintenance Information Table */}
+            <div>
+              <h3 className="text-lg font-semibold mb-2">Maintenance Information</h3>
+              <Table>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="font-medium">Technician</TableCell>
+                    <TableCell>{machine.technician}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Days Since Last Maintenance</TableCell>
+                    <TableCell>{machine.daysSinceLastMaintenance}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Next Maintenance</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="link"
+                        className="p-0 h-auto text-blue-600 hover:text-blue-800"
+                        onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
+                      >
+                        {machine.nextMaintenance} <Calendar className="ml-1 h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium">Last Maintenance</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="link"
+                        className="p-0 h-auto text-blue-600 hover:text-blue-800"
+                        onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
+                      >
+                        {machine.lastMaintenance} <Calendar className="ml-1 h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 };
