@@ -17,6 +17,7 @@ function App() {
         <Route path="/machinelist" element={<MachineList />} />
         <Route path="/machine/:machineId" element={<MachineDetails />} />
         <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
+        <Route path="/login" element={<Login />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
