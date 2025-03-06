@@ -4,7 +4,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 const Home = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const selectedSite = location.state?.site || "No Site Selected";
+  const selectedSite = location.state?.selectedSiteName
+    || "No Site Selected";
 
   const handleKpiClick = () => {
     console.log("KPI's clicked!");

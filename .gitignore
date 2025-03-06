@@ -22,4 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+# custom ones by Hase
 .env
+## Cypress generated files
+cypress/screenshots
+cypress/videos
+cypress/downloads
