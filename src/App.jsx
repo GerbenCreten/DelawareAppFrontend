@@ -8,6 +8,7 @@ import SelectSitePage from "./pages/SelectSitePage";
 import LayoutWithHeader from "./components/LayoutWithHeader"; 
 import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
+import Logout from "./pages/Logout";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/machine/:machineId" element={<MachineDetails />} />
         <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/logout" element={<Logout />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
