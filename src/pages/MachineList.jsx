@@ -24,6 +24,17 @@ export default function MachineList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [machinesPerPage, setMachinesPerPage] = useState(5);
 
+  // Form state for adding a machine
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newMachine, setNewMachine] = useState({
+    code: "",
+    location: "",
+    technician: "",
+    status: "Running",
+    uptime: "100%",
+    productionStatus: "Healthy",
+  });
+
   const calculateMachinesPerPage = () => {
     const rowHeight = 60;
     const headerHeight = 160;
@@ -44,16 +55,29 @@ export default function MachineList() {
     calculateMachinesPerPage();
   }, [machines]);
 
-  const addMachine = () => {
-    const newMachine = {
-      code: `MCH${String(machines.length + 1).padStart(3, "0")}`,
-      location: "New Location",
+  // Add machine logic
+  const handleAddMachine = () => {
+    if (!newMachine.code || !newMachine.location || !newMachine.technician) {
+      alert("All fields are required to add a machine.");
+      return;
+    }
+
+    // Check for unique code
+    if (machines.some((machine) => machine.code === newMachine.code)) {
+      alert("Machine code must be unique.");
+      return;
+    }
+
+    setMachines((prevMachines) => [...prevMachines, newMachine]);
+    setShowAddModal(false);
+    setNewMachine({
+      code: "",
+      location: "",
+      technician: "",
       status: "Running",
-      technician: "New Technician",
       uptime: "100%",
       productionStatus: "Healthy",
-    };
-    setMachines((prevMachines) => [...prevMachines, newMachine]);
+    });
   };
 
   const handleDeleteSelected = () => {
@@ -129,7 +153,7 @@ export default function MachineList() {
               Remove Selected ({selectedMachines.length})
             </Button>
           )}
-          <Button onClick={addMachine} className="bg-green-500 text-white">
+          <Button onClick={() => setShowAddModal(true)} className="bg-green-500 text-white">
             Add Machine
           </Button>
         </div>
@@ -176,7 +200,17 @@ export default function MachineList() {
               </TableCell>
               <TableCell>{machine.technician}</TableCell>
               <TableCell>{machine.uptime}</TableCell>
-              <TableCell>{machine.productionStatus}</TableCell>
+              <TableCell><span
+                className={`
+                  font-semibold 
+                  ${machine.productionStatus === "Healthy" ? "text-green-500" : ""}
+                  ${machine.productionStatus === "Failing" ? "text-red-500" : ""}
+                  ${machine.productionStatus === "Maintenance Needed" ? "text-orange-500" : ""}
+                `}
+              >
+                {machine.productionStatus}
+              </span>
+              </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
                   <Button variant="ghost" size="icon" onClick={() => toggleStatus(machine.code)}>
@@ -203,6 +237,20 @@ export default function MachineList() {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {/* Verwijderknop */}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      const confirmed = window.confirm(`Are you sure you want to delete machine ${machine.code}?`);
+                      if (confirmed) {
+                        setMachines((prevMachines) => prevMachines.filter((m) => m.code !== machine.code));
+                      }
+                    }}
+                  >
+                    <Trash className="h-4 w-4 text-red-500" />
+                  </Button>
+
                 </div>
               </TableCell>
             </TableRow>
@@ -221,6 +269,41 @@ export default function MachineList() {
           <Button onClick={nextPage} disabled={currentPage === totalPages}>
             Next
           </Button>
+        </div>
+      )}
+
+      {/* Add Machine Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+          <div className="bg-white rounded-lg p-6 w-96">
+            <h2 className="text-lg font-bold mb-4">Add New Machine</h2>
+            <Input
+              placeholder="Code (unique)"
+              value={newMachine.code}
+              onChange={(e) => setNewMachine({ ...newMachine, code: e.target.value })}
+              className="mb-4"
+            />
+            <Input
+              placeholder="Location"
+              value={newMachine.location}
+              onChange={(e) => setNewMachine({ ...newMachine, location: e.target.value })}
+              className="mb-4"
+            />
+            <Input
+              placeholder="Technician"
+              value={newMachine.technician}
+              onChange={(e) => setNewMachine({ ...newMachine, technician: e.target.value })}
+              className="mb-4"
+            />
+            <div className="flex justify-end gap-4">
+              <Button onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
+                Cancel
+              </Button>
+              <Button onClick={handleAddMachine} className="bg-green-500 text-white">
+                Add
+              </Button>
+            </div>
+          </div>
         </div>
       )}
     </div>
