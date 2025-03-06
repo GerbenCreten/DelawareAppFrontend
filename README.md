@@ -15,3 +15,6 @@
 
 # testing
 1. npm run test
+
+# testing with gui
+1. npm run testgui
