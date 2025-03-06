@@ -8,6 +8,8 @@ import { toast, Toaster } from "sonner";
 import { useAuth } from '../contexts/auth';
 
 const Login = () => {
+  const { isAuthed } = useAuth();
+
   const auth = useAuth();
   const { error, loading, login } = auth || { error: null, loading: false, login: null };
   
@@ -15,7 +17,10 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-
+  // Redirect to home page if user is already authenticated
+  if (isAuthed) {
+    navigate("/home");
+  }
   const handleCancel = useCallback(() => {
     setUsername("");
     setPassword("");
