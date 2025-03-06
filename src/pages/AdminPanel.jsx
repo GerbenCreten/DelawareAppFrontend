@@ -1,3 +1,22 @@
+import {
+    Table,
+    TableBody,
+    TableCaption,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card"
+
+
 const AdminPanel = () => {
     const Administrators = [
         { id: 1, name: "John Doe" },
@@ -18,4 +37,37 @@ const AdminPanel = () => {
         { id: 1, name: "Eve Black" },
         { id: 2, name: "Frank Green" },
     ];
+    return (
+        <Card className="container mx-auto py-6 shadow-md mt-4">
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Administrators</TableHead>
+                            <TableHead>Supervisors</TableHead>
+                            <TableHead>Technicians</TableHead>
+                            <TableHead>Managers</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(Math.max(
+                            Administrators.length,
+                            Supervisors.length,
+                            Technicians.length,
+                            Managers.length
+                        ))].map((_, index) => (
+                            <TableRow key={index}>
+                                <TableCell>{Administrators[index]?.name || ''}</TableCell>
+                                <TableCell>{Supervisors[index]?.name || ''}</TableCell>
+                                <TableCell>{Technicians[index]?.name || ''}</TableCell>
+                                <TableCell>{Managers[index]?.name || ''}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    );
 }
+
+export default AdminPanel;

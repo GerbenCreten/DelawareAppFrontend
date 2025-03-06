@@ -9,6 +9,7 @@ import LayoutWithHeader from "./components/LayoutWithHeader";
 import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
 import Logout from "./pages/Logout";
+import AdminPanel from "./pages/AdminPanel";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/machinelist" element={<MachineList />} />
         <Route path="/machine/:machineId" element={<MachineDetails />} />
         <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
+        <Route path="/AdminPanel" element={<AdminPanel />} />
         <Route path="/login" element={<Login />} />
         <Route path="/logout" element={<Logout />} />
       </Route>
