@@ -20,4 +20,15 @@ describe('ForgotPasswordForm', () => {
     })
     cy.url().should('include', '/login')
   })
+
+  it('should show validation error for invalid email', () => {
+    cy.get('input#email').type('invalid-email')
+    cy.get('button[type="submit"]').click()
+    cy.get('input#email:invalid').should('exist')
+  })
+
+  it('should show validation error for empty email field', () => {
+    cy.get('button[type="submit"]').click()
+    cy.get('input#email:invalid').should('exist')
+  })
 })
