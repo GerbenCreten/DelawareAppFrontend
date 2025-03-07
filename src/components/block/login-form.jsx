@@ -22,11 +22,12 @@ export function LoginForm({ className, ...props }) {
     e.preventDefault()
     navigate("/forgetpassword")
   }
-
+  {/* DOTO remove als signup not needed
   const handleSignUp = (e) => {
     e.preventDefault()
     navigate("/signup")
   }
+  */}
 
   const handleLogin = (e) => {
     // TODO hier nog mail en ww check doen
@@ -76,13 +77,13 @@ export function LoginForm({ className, ...props }) {
                   Login
                 </Button>
               </div>
-            </div>
+            </div>{/* TODO remove als signup niet nodig is
             <div className="mt-4 text-center text-sm">
               Don&apos;t have an account?{" "}
               <a className="underline-offset-4 hover:underline cursor-pointer" onClick={handleSignUp}>
                 Sign up
               </a>
-            </div>
+            </div>*/}
           </form>
         </CardContent>
       </Card>
