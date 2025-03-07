@@ -9,11 +9,31 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useNavigate } from "react-router-dom"
+import { useState } from "react"
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function LoginForm({ className, ...props }) {
+  const navigate = useNavigate()
+  // TODO remove hardcoded test logins
+  const [email, setEmail] = useState("test@mail.com")
+  const [password, setPassword] = useState("test")
+
+  const handleForgotPassword = (e) => {
+    e.preventDefault()
+    navigate("/forgetpassword")
+  }
+
+  const handleSignUp = (e) => {
+    e.preventDefault()
+    navigate("/signup")
+  }
+
+  const handleLogin = (e) => {
+    // TODO hier nog mail en ww check doen
+    e.preventDefault()
+    navigate("/selectsite")
+  }
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -24,7 +44,7 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={handleLogin}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-3">
                 <Label htmlFor="email">Email</Label>
@@ -33,19 +53,23 @@ export function LoginForm({
                   type="email"
                   placeholder="m@example.com"
                   required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div className="grid gap-3">
                 <div className="flex items-center">
                   <Label htmlFor="password">Password</Label>
                   <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+
+                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline cursor-pointer"
+                    onClick={handleForgotPassword}
                   >
                     Forgot your password?
                   </a>
                 </div>
-                <Input id="password" type="password" required />
+                <Input id="password" type="password" required value={password}
+                  onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="flex flex-col gap-3">
                 <Button type="submit" className="w-full">
@@ -55,7 +79,7 @@ export function LoginForm({
             </div>
             <div className="mt-4 text-center text-sm">
               Don&apos;t have an account?{" "}
-              <a href="#" className="underline underline-offset-4">
+              <a className="underline-offset-4 hover:underline cursor-pointer" onClick={handleSignUp}>
                 Sign up
               </a>
             </div>
