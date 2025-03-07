@@ -163,11 +163,11 @@ export default function MachineList() {
 
   const handleAddMachine = () => {
     if (!newMachine.code || !newMachine.location || !newMachine.technician) {
-      alert("Alle velden zijn verplicht om een machine toe te voegen.");
+      alert("All fields are required to add a machine.");
       return;
     }
     if (machines.some((machine) => machine.code === newMachine.code)) {
-      alert("Machinecode moet uniek zijn.");
+      alert("Machine code must be unique.");
       return;
     }
     setMachines((prevMachines) => [...prevMachines, newMachine]);
@@ -184,7 +184,7 @@ export default function MachineList() {
 
   const handleDeleteSelected = () => {
     const confirmed = window.confirm(
-      `Weet u zeker dat u ${selectedMachines.length} geselecteerde machines wilt verwijderen?`
+      `Are you sure you want to delete ${selectedMachines.length} selected machines?`
     );
     if (confirmed) {
       setMachines((prevMachines) =>
@@ -214,7 +214,7 @@ export default function MachineList() {
     );
   };
 
-  // Bij deze functie worden de pijlen dynamisch aangepast op basis van de sorteerconfiguratie.
+  // This function dynamically adjusts the arrows based on the sort configuration.
   const renderSortArrow = (key) => {
     if (sortConfig.key === key) {
       return sortConfig.direction === "ascending" ? (
@@ -223,7 +223,7 @@ export default function MachineList() {
         <ArrowDown className="inline ml-1 h-3 w-3" />
       );
     }
-    // Indien de kolom niet actief gesorteerd wordt, tonen we een grijze neerwaartse pijl.
+    // If the column is not actively sorted, we show a gray downward arrow.
     return <ArrowDown className="inline ml-1 h-3 w-3 text-gray-400" />;
   };
 
@@ -231,7 +231,7 @@ export default function MachineList() {
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
       <div className="flex items-center justify-between mb-4">
         <Input
-          placeholder="Zoek machine..."
+          placeholder="Search machine..."
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
@@ -245,14 +245,14 @@ export default function MachineList() {
               onClick={handleDeleteSelected}
               className="bg-red-500 text-white hover:opacity-90"
             >
-              Verwijder Geselecteerde ({selectedMachines.length})
+              Delete Selected ({selectedMachines.length})
             </Button>
           )}
           <Button
             onClick={() => setShowAddModal(true)}
             className="bg-green-500 text-white"
           >
-            Machine Toevoegen
+            Add Machine
           </Button>
         </div>
       </div>
@@ -276,7 +276,7 @@ export default function MachineList() {
             </TableHead>
             <TableHead>
               <button onClick={() => handleSort("location")} className="flex items-center">
-                Locatie {renderSortArrow("location")}
+                Location {renderSortArrow("location")}
               </button>
             </TableHead>
             <TableHead>
@@ -286,7 +286,7 @@ export default function MachineList() {
             </TableHead>
             <TableHead>
               <button onClick={() => handleSort("technician")} className="flex items-center">
-                Technicus {renderSortArrow("technician")}
+                Technician {renderSortArrow("technician")}
               </button>
             </TableHead>
             <TableHead>
@@ -296,10 +296,10 @@ export default function MachineList() {
             </TableHead>
             <TableHead>
               <button onClick={() => handleSort("productionStatus")} className="flex items-center">
-                Productie Status {renderSortArrow("productionStatus")}
+                Production Status {renderSortArrow("productionStatus")}
               </button>
             </TableHead>
-            <TableHead>Acties</TableHead>
+            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -361,7 +361,7 @@ export default function MachineList() {
                     size="icon"
                     onClick={() => {
                       const confirmed = window.confirm(
-                        `Weet u zeker dat u machine ${machine.code} wilt verwijderen?`
+                        `Are you sure you want to delete machine ${machine.code}?`
                       );
                       if (confirmed) {
                         setMachines((prevMachines) =>
@@ -382,13 +382,13 @@ export default function MachineList() {
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
           <Button onClick={prevPage} disabled={currentPage === 1}>
-            Vorige
+            Previous
           </Button>
           <span>
-            Pagina {currentPage} van {totalPages}
+            Page {currentPage} of {totalPages}
           </span>
           <Button onClick={nextPage} disabled={currentPage === totalPages}>
-            Volgende
+            Next
           </Button>
         </div>
       )}
@@ -396,31 +396,31 @@ export default function MachineList() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h2 className="text-lg font-bold mb-4">Nieuwe Machine Toevoegen</h2>
+            <h2 className="text-lg font-bold mb-4">Add New Machine</h2>
             <Input
-              placeholder="Code (uniek)"
+              placeholder="Code (unique)"
               value={newMachine.code}
               onChange={(e) => setNewMachine({ ...newMachine, code: e.target.value })}
               className="mb-4"
             />
             <Input
-              placeholder="Locatie"
+              placeholder="Location"
               value={newMachine.location}
               onChange={(e) => setNewMachine({ ...newMachine, location: e.target.value })}
               className="mb-4"
             />
             <Input
-              placeholder="Technicus"
+              placeholder="Technician"
               value={newMachine.technician}
               onChange={(e) => setNewMachine({ ...newMachine, technician: e.target.value })}
               className="mb-4"
             />
             <div className="flex justify-end gap-4">
               <Button onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
-                Annuleren
+                Cancel
               </Button>
               <Button onClick={handleAddMachine} className="bg-green-500 text-white">
-                Toevoegen
+                Add
               </Button>
             </div>
           </div>
