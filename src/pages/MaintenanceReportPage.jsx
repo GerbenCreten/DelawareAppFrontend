@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner"; // Voor meldingen
+import AddUser from "./AddUser";
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();

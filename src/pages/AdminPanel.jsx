@@ -34,6 +34,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import AddUser from "./AddUser"
 
 
 const AdminPanel = () => {
@@ -54,6 +55,7 @@ const AdminPanel = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRoles, setSelectedRoles] = useState({});
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
+    const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
     
     // Extract all unique roles
     const allRoles = useMemo(() => {
@@ -105,7 +107,11 @@ const AdminPanel = () => {
       };
     
     const addUser = () => {
-        console.log(`Added user`);
+        setShowAddUser(true);
+    };
+    
+    const closeAddUser = () => {
+        setShowAddUser(false);
     };
     
     // Count selected roles
@@ -155,123 +161,129 @@ const AdminPanel = () => {
     
     return (
         <Card className="container mx-auto py-6 shadow-md mt-4">
-            <CardContent>
-                <div className="flex mb-4 items-center gap-2 justify-between">
-                    <div className="flex items-center gap-2">
-                        <Search className="h-5 w-5 text-gray-500" />
-                        <Input 
-                            placeholder="Search by name..." 
-                            value={searchTerm} 
-                            onChange={handleSearch} 
-                            className="max-w-sm"
-                        />
-                        {/* dropdown met checkboxes */}
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button variant="outline" className="ml-2">
-                                    <Filter className="h-4 w-4 mr-2" />
-                                    Roles
-                                    {selectedRoleCount > 0 && (
-                                        <span className="ml-2 rounded-full bg-primary w-5 h-5 text-xs flex items-center justify-center text-primary-foreground">
-                                            {selectedRoleCount}
-                                        </span>
-                                    )}
-                                    <ChevronDown className="h-4 w-4 ml-2" />
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-56 p-3">
-                                <h3 className="font-medium mb-2">Filter by roles</h3>
-                                <div className="space-y-2">
-                                    {allRoles.map((role, i) => (
-                                        <div key={i} className="flex items-center space-x-2">
-                                            <Checkbox 
-                                                id={`role-${i}`}
-                                                checked={selectedRoles[role] || false}
-                                                onCheckedChange={() => handleRoleChange(role)}
-                                            />
-                                            <Label htmlFor={`role-${i}`}>{role}</Label>
-                                        </div>
-                                    ))}
-                                </div>
-                            </PopoverContent>
-                        </Popover>
-                        {/* dropdown voor status gebruiker */}
-                        <Select value={statusFilter} onValueChange={handleStatusChange}>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Status filter" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Statuses</SelectItem>
-                                <SelectItem value="active" className = "text-green-600 font-medium" >Active Only</SelectItem>
-                                <SelectItem value="inactive" className = "text-red-600 font-medium">Inactive Only</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <Button onClick={queryDatabase}>
-                        Query Database
-                    </Button>
-                </div>
-        
-                <Table className="border bg-white">
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>
-                                <button onClick={() => handleSort("name")} className="flex items-center">
-                                    Name {renderSortArrow("name")}
-                                </button>
-                            </TableHead>
-                            <TableHead>
-                                <button onClick={() => handleSort("roles")} className="flex items-center">
-                                    Roles
-                                </button>
-                            </TableHead>
-                            <TableHead>
-                                <button onClick={() => handleSort("status")} className="flex items-center">
-                                    Status
-                                </button>
-                            </TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {filteredUsers.map((user) => (
-                            <TableRow key={user.id}>
-                                <TableCell>{user.name}</TableCell>
-                                <TableCell>
-                                    <div className="flex flex-wrap gap-1">
-                                        {user.roles.map((role, index) => (
-                                            <span
-                                                key={index}
-                                                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
-                                            >
-                                                {role}
+            {!showAddUser ? (
+                <CardContent>
+                    <div className="flex mb-4 items-center gap-2 justify-between">
+                        <div className="flex items-center gap-2">
+                            <Search className="h-5 w-5 text-gray-500" />
+                            <Input 
+                                placeholder="Search by name..." 
+                                value={searchTerm} 
+                                onChange={handleSearch} 
+                                className="max-w-sm"
+                            />
+                            {/* dropdown met checkboxes */}
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" className="ml-2">
+                                        <Filter className="h-4 w-4 mr-2" />
+                                        Roles
+                                        {selectedRoleCount > 0 && (
+                                            <span className="ml-2 rounded-full bg-primary w-5 h-5 text-xs flex items-center justify-center text-primary-foreground">
+                                                {selectedRoleCount}
                                             </span>
+                                        )}
+                                        <ChevronDown className="h-4 w-4 ml-2" />
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-56 p-3">
+                                    <h3 className="font-medium mb-2">Filter by roles</h3>
+                                    <div className="space-y-2">
+                                        {allRoles.map((role, i) => (
+                                            <div key={i} className="flex items-center space-x-2">
+                                                <Checkbox 
+                                                    id={`role-${i}`}
+                                                    checked={selectedRoles[role] || false}
+                                                    onCheckedChange={() => handleRoleChange(role)}
+                                                />
+                                                <Label htmlFor={`role-${i}`}>{role}</Label>
+                                            </div>
                                         ))}
                                     </div>
-                                </TableCell>
-                                <TableCell className={user.status ? "text-green-600 font-medium" : "text-red-600 font-medium"}>
-                                    {user.status ? "Active" : "Inactive"}
-                                </TableCell>
-                                <TableCell>
-                                    <Button variant="ghost" onClick={() => handleEdit(user.id)}>
-                                        <Edit className="h-4 w-4" />
+                                </PopoverContent>
+                            </Popover>
+                            {/* dropdown voor status gebruiker */}
+                            <Select value={statusFilter} onValueChange={handleStatusChange}>
+                                <SelectTrigger className="w-[180px]">
+                                    <SelectValue placeholder="Status filter" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    <SelectItem value="active" className = "text-green-600 font-medium" >Active Only</SelectItem>
+                                    <SelectItem value="inactive" className = "text-red-600 font-medium">Inactive Only</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <Button onClick={queryDatabase}>
+                            Query Database
+                        </Button>
+                    </div>
+            
+                    <Table className="border bg-white">
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>
+                                    <button onClick={() => handleSort("name")} className="flex items-center">
+                                        Name {renderSortArrow("name")}
+                                    </button>
+                                </TableHead>
+                                <TableHead>
+                                    <button onClick={() => handleSort("roles")} className="flex items-center">
+                                        Roles
+                                    </button>
+                                </TableHead>
+                                <TableHead>
+                                    <button onClick={() => handleSort("status")} className="flex items-center">
+                                        Status
+                                    </button>
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filteredUsers.map((user) => (
+                                <TableRow key={user.id}>
+                                    <TableCell>{user.name}</TableCell>
+                                    <TableCell>
+                                        <div className="flex flex-wrap gap-1">
+                                            {user.roles.map((role, index) => (
+                                                <span
+                                                    key={index}
+                                                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
+                                                >
+                                                    {role}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className={user.status ? "text-green-600 font-medium" : "text-red-600 font-medium"}>
+                                        {user.status ? "Active" : "Inactive"}
+                                    </TableCell>
+                                    <TableCell>
+                                        <Button variant="ghost" onClick={() => handleEdit(user.id)}>
+                                            <Edit className="h-4 w-4" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                            <TableRow>
+                                <TableCell colSpan={4} className="text-center">
+                                    <Button 
+                                        variant="outline" 
+                                        onClick={addUser} 
+                                        className="mx-auto rounded-full border-black"
+                                    >
+                                        <Plus />
                                     </Button>
                                 </TableCell>
                             </TableRow>
-                        ))}
-                        <TableRow>
-                            <TableCell colSpan={4} className="text-center">
-                                <Button 
-                                    variant="outline" 
-                                    onClick={() => addUser()} 
-                                    className="mx-auto rounded-full border-black"
-                                >
-                                    <Plus />
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </CardContent>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            ) : (
+                <CardContent>
+                    <AddUser onClose={closeAddUser} />
+                </CardContent>
+            )}
         </Card>
     );
 }
