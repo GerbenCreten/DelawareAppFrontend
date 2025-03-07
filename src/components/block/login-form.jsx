@@ -14,9 +14,8 @@ import { useState } from "react"
 
 export function LoginForm({ className, ...props }) {
   const navigate = useNavigate()
-  // TODO remove hardcoded test logins
-  const [email, setEmail] = useState("test@mail.com")
-  const [password, setPassword] = useState("test")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
 
   const handleForgotPassword = (e) => {
     e.preventDefault()
