@@ -20,7 +20,7 @@ export function LoginForm({ className, ...props }) {
 
   const handleForgotPassword = (e) => {
     e.preventDefault()
-    navigate("/forgetpassword")
+    navigate("/forgotpassword")
   }
   {/* DOTO remove als signup not needed
   const handleSignUp = (e) => {
