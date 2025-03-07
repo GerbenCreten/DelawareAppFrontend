@@ -73,7 +73,7 @@ export function LoginForm({ className, ...props }) {
                   onChange={(e) => setPassword(e.target.value)} />
               </div>
               <div className="flex flex-col gap-3">
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full ">
                   Login
                 </Button>
               </div>
