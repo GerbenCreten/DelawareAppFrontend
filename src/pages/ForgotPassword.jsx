@@ -1,4 +1,4 @@
-import { ForgotPasswordForm } from "./components/block/forgotpassword-form"
+import { ForgotPasswordForm } from "@/components/block/forgotpassword-form"
 
 export default function Page() {
 
