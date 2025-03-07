@@ -27,6 +27,13 @@ import {
 } from "@/components/ui/popover"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 
 const AdminPanel = () => {
@@ -46,6 +53,7 @@ const AdminPanel = () => {
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRoles, setSelectedRoles] = useState({});
+    const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     
     // Extract all unique roles
     const allRoles = useMemo(() => {
@@ -70,6 +78,10 @@ const AdminPanel = () => {
             ...prev,
             [role]: !prev[role]
         }));
+    };
+
+    const handleStatusChange = (value) => {
+        setStatusFilter(value);
     };
 
     const handleEdit = (id) => {
@@ -99,70 +111,107 @@ const AdminPanel = () => {
     // Count selected roles
     const selectedRoleCount = Object.values(selectedRoles).filter(Boolean).length;
     
-    // Filter users based on search term AND roles
+    // Filter users based on search term, roles, AND status
     const filteredUsers = users.filter(user => {
         // Name filter
         const nameMatch = user.name.toLowerCase().includes(searchTerm.toLowerCase());
         
-        // If no roles selected, don't filter by role
-        if (selectedRoleCount === 0) return nameMatch;
+        // Role filter
+        let roleMatch = true;
+        if (selectedRoleCount > 0) {
+            const requiredRoles = Object.entries(selectedRoles)
+                .filter(([_, isSelected]) => isSelected)
+                .map(([roleName]) => roleName);
+            
+            roleMatch = requiredRoles.every(role => 
+                user.roles.includes(role)
+            );
+        }
         
-        // Get list of roles that are selected
-        const requiredRoles = Object.entries(selectedRoles)
+        // Status filter
+        let statusMatch = true;
+        if (statusFilter !== "all") {
+            statusMatch = (statusFilter === "active") ? user.status : !user.status;
+        }
+        
+        return nameMatch && roleMatch && statusMatch;
+    });
+    
+    const queryDatabase = () => {
+        // Get selected roles list
+        const selectedRolesList = Object.entries(selectedRoles)
             .filter(([_, isSelected]) => isSelected)
             .map(([roleName]) => roleName);
         
-        // Check if the user has ALL of the selected roles
-        const hasAllSelectedRoles = requiredRoles.every(role => 
-            user.roles.includes(role)
-        );
+        // Format filter data
+        const filterData = {
+            searchTerm: searchTerm || "(none)",
+            selectedRoles: selectedRolesList.length > 0 ? selectedRolesList : "(none)",
+            statusFilter: statusFilter
+        };
         
-        return nameMatch && hasAllSelectedRoles;
-    });
+        console.log("Querying database with filters:", filterData);
+    };
     
     return (
         <Card className="container mx-auto py-6 shadow-md mt-4">
             <CardContent>
-                <div className="flex mb-4 items-center gap-2">
-                    <Search className="h-5 w-5 text-gray-500" />
-                    <Input 
-                        placeholder="Search by name..." 
-                        value={searchTerm} 
-                        onChange={handleSearch} 
-                        className="max-w-sm"
-                    />
-                    
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button variant="outline" className="ml-2">
-                                <Filter className="h-4 w-4 mr-2" />
-                                Roles
-                                {selectedRoleCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-primary w-5 h-5 text-xs flex items-center justify-center text-primary-foreground">
-                                        {selectedRoleCount}
-                                    </span>
-                                )}
-                                <ChevronDown className="h-4 w-4 ml-2" />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-56 p-3">
-                            <h3 className="font-medium mb-2">Filter by roles</h3>
-                            <div className="space-y-2">
-                                {allRoles.map((role, i) => (
-                                    <div key={i} className="flex items-center space-x-2">
-                                        <Checkbox 
-                                            id={`role-${i}`}
-                                            checked={selectedRoles[role] || false}
-                                            onCheckedChange={() => handleRoleChange(role)}
-                                        />
-                                        <Label htmlFor={`role-${i}`}>{role}</Label>
-                                    </div>
-                                ))}
-                            </div>
-                        </PopoverContent>
-                    </Popover>
+                <div className="flex mb-4 items-center gap-2 justify-between">
+                    <div className="flex items-center gap-2">
+                        <Search className="h-5 w-5 text-gray-500" />
+                        <Input 
+                            placeholder="Search by name..." 
+                            value={searchTerm} 
+                            onChange={handleSearch} 
+                            className="max-w-sm"
+                        />
+                        {/* dropdown met checkboxes */}
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" className="ml-2">
+                                    <Filter className="h-4 w-4 mr-2" />
+                                    Roles
+                                    {selectedRoleCount > 0 && (
+                                        <span className="ml-2 rounded-full bg-primary w-5 h-5 text-xs flex items-center justify-center text-primary-foreground">
+                                            {selectedRoleCount}
+                                        </span>
+                                    )}
+                                    <ChevronDown className="h-4 w-4 ml-2" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-56 p-3">
+                                <h3 className="font-medium mb-2">Filter by roles</h3>
+                                <div className="space-y-2">
+                                    {allRoles.map((role, i) => (
+                                        <div key={i} className="flex items-center space-x-2">
+                                            <Checkbox 
+                                                id={`role-${i}`}
+                                                checked={selectedRoles[role] || false}
+                                                onCheckedChange={() => handleRoleChange(role)}
+                                            />
+                                            <Label htmlFor={`role-${i}`}>{role}</Label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </PopoverContent>
+                        </Popover>
+                        {/* dropdown voor status gebruiker */}
+                        <Select value={statusFilter} onValueChange={handleStatusChange}>
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Status filter" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Statuses</SelectItem>
+                                <SelectItem value="active" className = "text-green-600 font-medium" >Active Only</SelectItem>
+                                <SelectItem value="inactive" className = "text-red-600 font-medium">Inactive Only</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <Button onClick={queryDatabase}>
+                        Query Database
+                    </Button>
                 </div>
-                
+        
                 <Table className="border bg-white">
                     <TableHeader>
                         <TableRow>
