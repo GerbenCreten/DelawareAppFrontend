@@ -14,7 +14,7 @@ import { useState } from "react"
 
 export function ForgotPasswordForm({ className, ...props }) {
   const navigate = useNavigate()
-  {/*TODO remove hardcoded*/}
+  {/*TODO remove hardcoded*/ }
   const [email, setEmail] = useState("test@mail.com")
 
   const handleResetPassword = (e) => {
