@@ -16,10 +16,17 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { AlignJustify, ArrowDown, ArrowUp, Edit, Search, Trash2 } from "lucide-react"
+import { AlignJustify, ArrowDown, ArrowUp, Check, ChevronDown, Edit, Filter, Search, Trash2 } from "lucide-react"
 import { Plus } from "lucide-react"
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 
 
 const AdminPanel = () => {
@@ -38,6 +45,32 @@ const AdminPanel = () => {
     ]
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
+    const [selectedRoles, setSelectedRoles] = useState({});
+    
+    // Extract all unique roles
+    const allRoles = useMemo(() => {
+        const roleSet = new Set();
+        users.forEach(user => {
+            user.roles.forEach(role => roleSet.add(role));
+        });
+        return Array.from(roleSet);
+    }, [users]);
+
+    // Initialize selected roles state
+    useMemo(() => {
+        const initialRoles = {};
+        allRoles.forEach(role => {
+            initialRoles[role] = false;
+        });
+        setSelectedRoles(initialRoles);
+    }, [allRoles.length]);
+
+    const handleRoleChange = (role) => {
+        setSelectedRoles(prev => ({
+            ...prev,
+            [role]: !prev[role]
+        }));
+    };
 
     const handleEdit = (id) => {
         console.log(`Delete user with id ${id}`);
@@ -63,10 +96,29 @@ const AdminPanel = () => {
         console.log(`Added user`);
     };
     
-    // Filter users based on search term
-    const filteredUsers = users.filter(user => 
-        user.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    // Count selected roles
+    const selectedRoleCount = Object.values(selectedRoles).filter(Boolean).length;
+    
+    // Filter users based on search term AND roles
+    const filteredUsers = users.filter(user => {
+        // Name filter
+        const nameMatch = user.name.toLowerCase().includes(searchTerm.toLowerCase());
+        
+        // If no roles selected, don't filter by role
+        if (selectedRoleCount === 0) return nameMatch;
+        
+        // Get list of roles that are selected
+        const requiredRoles = Object.entries(selectedRoles)
+            .filter(([_, isSelected]) => isSelected)
+            .map(([roleName]) => roleName);
+        
+        // Check if the user has ALL of the selected roles
+        const hasAllSelectedRoles = requiredRoles.every(role => 
+            user.roles.includes(role)
+        );
+        
+        return nameMatch && hasAllSelectedRoles;
+    });
     
     return (
         <Card className="container mx-auto py-6 shadow-md mt-4">
@@ -79,6 +131,36 @@ const AdminPanel = () => {
                         onChange={handleSearch} 
                         className="max-w-sm"
                     />
+                    
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" className="ml-2">
+                                <Filter className="h-4 w-4 mr-2" />
+                                Roles
+                                {selectedRoleCount > 0 && (
+                                    <span className="ml-2 rounded-full bg-primary w-5 h-5 text-xs flex items-center justify-center text-primary-foreground">
+                                        {selectedRoleCount}
+                                    </span>
+                                )}
+                                <ChevronDown className="h-4 w-4 ml-2" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-56 p-3">
+                            <h3 className="font-medium mb-2">Filter by roles</h3>
+                            <div className="space-y-2">
+                                {allRoles.map((role, i) => (
+                                    <div key={i} className="flex items-center space-x-2">
+                                        <Checkbox 
+                                            id={`role-${i}`}
+                                            checked={selectedRoles[role] || false}
+                                            onCheckedChange={() => handleRoleChange(role)}
+                                        />
+                                        <Label htmlFor={`role-${i}`}>{role}</Label>
+                                    </div>
+                                ))}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
                 </div>
                 
                 <Table className="border bg-white">
