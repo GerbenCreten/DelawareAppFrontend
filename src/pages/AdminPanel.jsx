@@ -16,104 +16,97 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Trash2 } from "lucide-react"
+import { AlignJustify, ArrowDown, ArrowUp, Trash2 } from "lucide-react"
+import { Plus } from "lucide-react"
+import { useState } from "react"
 
 
 const AdminPanel = () => {
+    // mockdata users
     const users = [
-        {id:1, name: "Joe shmoe", role: "Admin"},
-        {id:2, name: "Jane doe", role: "Supervisor"},
-        {id:3, name: "John smith", role: "Technician"},
-        {id:4, name: "Mary jane", role: "Manager"},
-        {id:5, name: "Robert Johnson", role: "Admin"},
-        {id:6, name: "Sarah Williams", role: "Supervisor"},
-        {id:7, name: "Michael Brown", role: "Technician"},
-        {id:8, name: "Emily Davis", role: "Manager"},
-        {id:9, name: "William Miller", role: "Admin"},
-        {id:10, name: "Olivia Wilson", role: "Supervisor"},
+        { id: 1, name: "Joe shmoe", status: true, role: "Admin" },
+        { id: 2, name: "Jane doe", status: true, role: "Supervisor" },
+        { id: 3, name: "John smith", status: true, role: "Technician" },
+        { id: 4, name: "Mary jane", status: true, role: "Manager" },
+        { id: 5, name: "Robert Johnson", status: false, role: "Admin" },
+        { id: 6, name: "Sarah Williams", status: false, role: "Supervisor" },
+        { id: 7, name: "Michael Brown", status: true, role: "Technician" },
+        { id: 8, name: "Emily Davis", status: true, role: "Manager" },
+        { id: 9, name: "William Miller", status: true, role: "Admin" },
+        { id: 10, name: "Olivia Wilson", status: true, role: "Supervisor" },
     ]
+    const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
 
-    const Administrators = [
-        { id: 1, name: "John Doe" },
-        { id: 2, name: "Jane Smith" },
-        { id: 3, name: "Robert Johnson" },
-        { id: 4, name: "William Miller" },
-        { id: 5, name: "Emma Thompson" },
-        { id: 6, name: "James Wilson" },
-        { id: 7, name: "Patricia Harris" },
-    ];
 
-    const Supervisors = [
-        { id: 1, name: "Alice Johnson" },
-        { id: 2, name: "Bob Brown" },
-        { id: 3, name: "Sarah Williams" },
-        { id: 4, name: "Olivia Wilson" },
-        { id: 5, name: "Daniel Martinez" },
-        { id: 6, name: "Sophia Anderson" },
-        { id: 7, name: "Matthew Taylor" },
-        { id: 8, name: "Ava Thomas" },
-    ];
-
-    const Technicians = [
-        { id: 1, name: "Charlie Davis" },
-        { id: 2, name: "Dana White" },
-        { id: 3, name: "Michael Brown" },
-        { id: 4, name: "David Garcia" },
-        { id: 5, name: "Ryan Lewis" },
-        { id: 6, name: "Jennifer Lee" },
-        { id: 7, name: "Kevin Moore" },
-        { id: 8, name: "Jessica Clark" },
-        { id: 9, name: "Brian Turner" },
-    ];
-
-    const Managers = [
-        { id: 1, name: "Eve Black" },
-        { id: 2, name: "Frank Green" },
-        { id: 3, name: "Emily Davis" },
-        { id: 4, name: "Christopher Rodriguez" },
-        { id: 5, name: "Amanda Martin" },
-        { id: 6, name: "Thomas Jackson" },
-    ];
     const handleDelete = (id) => {
         console.log(`Delete user with id ${id}`);
+    };
+    const renderSortArrow = (key) => {
+        if (sortConfig.key === key) {
+          return sortConfig.direction === "ascending" ? (
+            <ArrowUp className="inline ml-1 h-3 w-3" />
+          ) : (
+            <ArrowDown className="inline ml-1 h-3 w-3" />
+          );
+        }
+        // Indien de kolom niet actief gesorteerd wordt, tonen we een grijze neerwaartse pijl.
+        return <AlignJustify className="inline ml-1 h-3 w-3 text-gray-400" />;
+      };
+    
+    const addUser = () => {
+        console.log(`Added user`);
     };
     return (
         <Card className="container mx-auto py-6 shadow-md mt-4">
             <CardContent>
-                <Table>
+                <Table className="border bg-white">
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Administrators</TableHead>
-                            <TableHead>Supervisors</TableHead>
-                            <TableHead>Technicians</TableHead>
-                            <TableHead>Managers</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {[...Array(Math.max(
-                            Administrators.length,
-                            Supervisors.length,
-                            Technicians.length,
-                            Managers.length
-                        ))].map((_, index) => (
-                            <TableRow key={index}>
-                                <TableCell>{Administrators[index]?.name} 
-                                    <Button variant="ghost" onClick={() => handleDelete(Administrators[index].id)}><Trash2 /></Button>
-                                </TableCell>
-                                <TableCell>{Supervisors[index]?.name}
-                                    <Button variant="ghost" onClick={() => handleDelete(Supervisors[index].id)}><Trash2 /></Button>
-                                </TableCell>
-                                <TableCell>{Technicians[index]?.name}
-                                    <Button variant="ghost" onClick={() => handleDelete(Technicians[index].id)}><Trash2 /></Button>
-                                </TableCell>
-                                <TableCell>{Managers[index]?.name}
-                                <Button variant="ghost" onClick={() => handleDelete(Managers[index].id)}><Trash2 /></Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </CardContent>
+                            <TableHead>
+                                <button onClick={() => handleSort("name")} className="flex items-center">
+                                    Name {renderSortArrow("name")}
+                                </button>
+                            </TableHead>
+                            <TableHead>
+                                <button onClick={() => handleSort("Role")} className="flex items-center"></button>
+              <button onClick={() => handleSort("Role")} className="flex items-center">
+                Role
+              </button>
+            </TableHead>
+            <TableHead>
+              <button onClick={() => handleSort("status")} className="flex items-center">
+                Status
+              </button>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {users.map((user) => (
+            <TableRow key={user.id}>
+              <TableCell>{user.name}</TableCell>
+              <TableCell>{user.role}</TableCell>
+              <TableCell className={user.status ? "text-green-600 font-medium" : "text-red-600 font-medium"}>{user.status ? "Active" : "Inactive"}</TableCell>
+              <TableCell>
+                <Button variant="ghost" onClick={() => handleDelete(user.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+          <TableRow>
+            <TableCell colSpan={4} className="text-center">
+              <Button 
+                variant="outline" 
+                onClick={() => addUser()} 
+                className="mx-auto rounded-full border-black"
+              >
+                <Plus />
+              </Button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+        </Table>
+        </CardContent>
         </Card>
     );
 }
