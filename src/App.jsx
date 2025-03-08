@@ -1,31 +1,41 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Toaster } from "sonner";
 import Home from "./pages/Home";
 import MachineDetails from "./pages/MachineDetailsPage";
 import MachineList from "./pages/MachineList";
 import MaintenanceReportPage from "./pages/MaintenanceReportPage";
 import SelectSitePage from "./pages/SelectSitePage";
-import LayoutWithHeader from "./components/LayoutWithHeader";
 import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
-import Logout from "./pages/Logout";
 import ForgotPassword from "./pages/ForgotPassword";
+import PrivateRoute from "./components/PrivateRoute";
+import Header from "./components/Header";
 
 function App() {
+  const location = useLocation();
+  const hideLogoutButtonPages = ["/login", "/forgotpassword"];
+  const hideLogoutButton = hideLogoutButtonPages.includes(location.pathname);
+
   return (
-    <Routes>
-      <Route element={<LayoutWithHeader />}>
-        <Route path="/forgotpassword" element={<ForgotPassword />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/selectsite" element={<SelectSitePage />} />
-        <Route path="/machinelist" element={<MachineList />} />
-        <Route path="/machine/:machineId" element={<MachineDetails />} />
-        <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
+    <>
+      <Toaster position="bottom-right" richColors />
+      <Header hideLogoutButton={hideLogoutButton} />
+      <Routes>
+        <Route path="/" element={<Navigate to="/selectsite" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/logout" element={<Logout />} />
-      </Route>
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="/forgotpassword" element={<ForgotPassword />} />
+        <Route path="*" element={<NotFoundPage />} />
+
+        <Route element={<PrivateRoute />}>
+          <Route path="/home" element={<Home />} />
+          <Route path="/selectsite" element={<SelectSitePage />} />
+          <Route path="/machinelist" element={<MachineList />} />
+          <Route path="/machine/:machineId" element={<MachineDetails />} />
+          <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
 

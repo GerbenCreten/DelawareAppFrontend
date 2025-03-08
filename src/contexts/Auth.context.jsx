@@ -1,79 +1,114 @@
-import {
-    createContext,
-    useState,
-    useCallback,
-    useMemo,
-    useEffect,
-  } from 'react';
-  import useSWRMutation from 'swr/mutation';
-  import * as api from '../api';
-  
-  export const JWT_TOKEN_KEY = 'jwtToken';
-  export const AuthContext = createContext();
-  
-  export const AuthProvider = ({ children }) => {
-    const [token, setToken] = useState(localStorage.getItem(JWT_TOKEN_KEY));
-    const [user, setUser] = useState(null);
-  
-    const {
-      isMutating: loginLoading,
-      error: loginError,
-      trigger: doLogin,
-    } = useSWRMutation('auth/login', api.post);
+import React, {
+  createContext,
+  useState,
+  useCallback,
+  useMemo,
+  useContext,
+  useEffect,
+} from "react";
+import { useNavigate } from "react-router-dom"; 
+import { toast } from "sonner";
+import { jwtDecode } from "jwt-decode";
+import { loginUser } from "../api/auth";
 
-    // Fetch user data when token changes
-    useEffect(() => {
-      if (token) {
-        // later echt profiel toevoegen
-        setUser({ email: "user@example.com" }); // Placeholder
-      } else {
-        setUser(null);
-      }
-    }, [token]);
+const AuthContext = createContext(undefined);
 
-    const setSession = useCallback(
-      (token) => {
-        console.log("setting token", token);
-        setToken(token);
-        localStorage.setItem(JWT_TOKEN_KEY, token);
-      },
-      [],
-    );
-  
-    const login = useCallback(
-      async (email, password) => {
-        try {
-          const { token } = await doLogin({
-            email,
-            password,
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("jwtToken");
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+
+        if (decoded.exp * 1000 < Date.now()) {
+          console.warn("Token has expired.");
+          localStorage.removeItem("jwtToken");
+        } else {
+          setUser({
+            id: parseInt(decoded.sub, 10),
+            email: decoded.email || "",
+            name: decoded.name || "Unknown User",
           });
-  
-          setSession(token);
-          return true;
-        } catch (error) {
-          console.error(error);
-          return false;
         }
-      },
-      [doLogin, setSession],
-    );
-    
-    const logout = useCallback(() => {
-      setToken(null);
-      localStorage.removeItem(JWT_TOKEN_KEY);
-    }, []);
-  
-    const value = useMemo(
-      () => ({
-        user,
-        error: loginError,
-        loading: loginLoading,
-        isAuthed: Boolean(token),
-        login,
-        logout,
-      }),
-      [token, user, loginError, loginLoading, login, logout],
-    );
-  
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-  };
+      } catch (error) {
+        console.error("Invalid token:", error);
+        localStorage.removeItem("jwtToken");
+      }
+    }
+    setIsLoading(false);
+  }, []);
+
+  const login = useCallback(async (email, password) => {
+    try {
+      const response = await loginUser(email, password);
+
+      if (!response || !response.token) {
+        throw new Error("Invalid response from server");
+      }
+
+      const { token } = response;
+      localStorage.setItem("jwtToken", token);
+
+      const decoded = jwtDecode(token);
+      if (!decoded || !decoded.sub) {
+        throw new Error("Invalid token structure");
+      }
+
+      const user = {
+        id: parseInt(decoded.sub, 10),
+        email: decoded.email || "",
+        name: decoded.name || "Unknown User",
+      };
+
+      setUser(user);
+      toast.success("Inloggen succesvol!");
+
+      return true;
+    } catch (error) {
+      console.error("Inloggen mislukt:", error);
+
+      if (error.response?.status === 401) {
+        toast.error("Ongeldige e-mail of wachtwoord.");
+      } else if (error.response?.status >= 500) {
+        toast.error("Serverfout. Probeer het later opnieuw.");
+      } else {
+        toast.error(
+          "Er is een netwerkfout opgetreden. Controleer uw verbinding en probeer het opnieuw."
+        );
+      }
+      return false;
+    }
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem("jwtToken");
+    setUser(null);
+    navigate("/login"); 
+    toast.info("U bent uitgelogd.");
+  }, [navigate]);
+
+  const value = useMemo(
+    () => ({
+      isAuthed: !!user,
+      user,
+      login,
+      logout,
+      isLoading,
+    }),
+    [user, login, logout, isLoading]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+};
