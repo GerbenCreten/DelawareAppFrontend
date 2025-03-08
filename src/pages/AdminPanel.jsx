@@ -39,6 +39,22 @@ import AddUser from "./AddUser"
 
 const AdminPanel = () => {
     // mockdata users with multiple roles
+    // database moet /api/users endpoint hebben dat alle users teruggeeft met data zoals dit 
+    // id: 1, name: "Joe shmoe", status: true, roles: ["Admin", "Manager"]
+    // {
+    // "searchTerm": "eee",
+    // "selectedRoles": [
+    //     "Admin"
+    // ],
+    // "statusFilter": "active"
+    // }
+    // kan ook allemaal leeg zijn dus 
+    // {
+    //     "searchTerm": "(none)",
+    //     "selectedRoles": "(none)",
+    //     "statusFilter": "all"
+    // }
+    // voor bijde endpoints zal je iets moeten hebben
     const users = [
         { id: 1, name: "Joe shmoe", status: true, roles: ["Admin", "Manager"] },
         { id: 2, name: "Jane doe", status: true, roles: ["Supervisor"] },
@@ -56,6 +72,7 @@ const AdminPanel = () => {
     const [selectedRoles, setSelectedRoles] = useState({});
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
+    const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
     
     // Extract all unique roles
     const allRoles = useMemo(() => {
@@ -112,6 +129,17 @@ const AdminPanel = () => {
     
     const closeAddUser = () => {
         setShowAddUser(false);
+    };
+    
+    const handleNextPage = () => {
+        console.log("Next page clicked" + currentPage);
+        setCurrentPage(currentPage + 1);
+        // Functionality will be added later
+    };
+    
+    const handlePreviousPage = () => {
+        console.log("Previous page clicked");
+        // Functionality will be added later
     };
     
     // Count selected roles
@@ -267,13 +295,29 @@ const AdminPanel = () => {
                             ))}
                             <TableRow>
                                 <TableCell colSpan={4} className="text-center">
-                                    <Button 
-                                        variant="outline" 
-                                        onClick={addUser} 
-                                        className="mx-auto rounded-full border-black"
-                                    >
-                                        <Plus />
-                                    </Button>
+                                    <div className="flex justify-center items-center gap-2">
+                                        <Button 
+                                            variant="outline" 
+                                            onClick={handlePreviousPage} 
+                                            className="rounded-full border-black"
+                                        >
+                                            Previous
+                                        </Button>
+                                        <Button 
+                                            variant="outline" 
+                                            onClick={addUser} 
+                                            className="rounded-full border-black"
+                                        >
+                                            <Plus />
+                                        </Button>
+                                        <Button 
+                                            variant="outline" 
+                                            onClick={handleNextPage} 
+                                            className="rounded-full border-black"
+                                        >
+                                            Next
+                                        </Button>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         </TableBody>
