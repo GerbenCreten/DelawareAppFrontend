@@ -1,5 +1,6 @@
 describe('MachineList Page', () => {
   beforeEach(() => {
+    cy.login();
     cy.visit('/machinelist');
   });
 
@@ -33,7 +34,7 @@ describe('MachineList Page', () => {
     cy.get('input[placeholder="Code (unique)"]').type('MCH016');
     cy.get('input[placeholder="Location"]').type('Brussels');
     cy.get('input[placeholder="Technician"]').type('New Technician');
-    cy.get('button').contains(/^Add$/).click({ force: true }); // Ensure we click the correct "Add" button
+    cy.get('button').contains(/^Add$/).click({ force: true });
     cy.get('input[placeholder="Search machine..."]').type('MCH016');
     cy.get('tbody tr').should('contain', 'MCH016');
   });
