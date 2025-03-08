@@ -42,64 +42,33 @@ import AsyncData from "@/Components/AsyncData";
 
 
 const AdminPanel = () => {
-    // mockdata users with multiple roles
-    // database moet /api/users endpoint hebben dat alle users teruggeeft met data zoals dit 
-    // id: 1, name: "Joe shmoe", status: true, roles: ["Admin", "Manager"]
-    // {
-    // "searchTerm": "eee",
-    // "selectedRoles": [
-    //     "Admin"
-    // ],
-    // "statusFilter": "active"
-    // }
-    // kan ook allemaal leeg zijn dus 
-    // {
-    //     "searchTerm": "(none)",
-    //     "selectedRoles": "(none)",
-    //     "statusFilter": "all"
-    // }
-    // voor bijde endpoints zal je iets moeten hebben voor per pagine te fetchen maar dat kan later.
- 
-    const users = [
-        { id: 1, name: "Joe shmoe", status: true, roles: ["Admin", "Manager"] },
-        { id: 2, name: "Jane doe", status: true, roles: ["Supervisor"] },
-        { id: 3, name: "John smith", status: true, roles: ["Technician", "Supervisor"] },
-        { id: 4, name: "Mary jane", status: true, roles: ["Manager"] },
-        { id: 5, name: "Robert Johnson", status: false, roles: ["Admin", "Technician"] },
-        { id: 6, name: "Sarah Williams", status: false, roles: ["Supervisor"] },
-        { id: 7, name: "Michael Brown", status: true, roles: ["Technician"] },
-        { id: 8, name: "Emily Davis", status: true, roles: ["Manager", "Supervisor"] },
-        { id: 9, name: "William Miller", status: true, roles: ["Admin"] },
-        { id: 10, name: "Olivia Wilson", status: true, roles: ["Supervisor", "Technician"] },
-    ]
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRoles, setSelectedRoles] = useState({});
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
     const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
-    const apiUrl = `users/page/${currentPage}`;
+    const apiUrl = `users/pages/${currentPage}`;
 
     const {
         data: productsData = [],
         isLoading,
         error,
-      } = useSWR(apiUrl, getAll);
-      
-    // Extract all unique roles
-    const allRoles = useMemo(() => {
-        const roleSet = new Set();
-        users.forEach(user => {
-            user.roles.forEach(role => roleSet.add(role));
-        });
-        return Array.from(roleSet);
-    }, [users]);
-
+    } = useSWR(apiUrl, getAll);
+    const data = productsData.items || [];
+    console.log(data);
+    
+    const allRoles = [
+        { id: 1, name: "Manager" },
+        { id: 2, name: "Responsible" },
+        { id: 3, name: "Technician" },
+        { id: 4, name: "Admin" }
+    ];
     // Initialize selected roles state
     useMemo(() => {
         const initialRoles = {};
         allRoles.forEach(role => {
-            initialRoles[role] = false;
+            initialRoles[role.name] = false;
         });
         setSelectedRoles(initialRoles);
     }, [allRoles.length]);
@@ -158,7 +127,7 @@ const AdminPanel = () => {
     const selectedRoleCount = Object.values(selectedRoles).filter(Boolean).length;
     
     // Filter users based on search term, roles, AND status
-    const filteredUsers = users.filter(user => {
+    const filteredUsers = data.filter(user => {
         // Name filter
         const nameMatch = user.name.toLowerCase().includes(searchTerm.toLowerCase());
         
@@ -170,7 +139,7 @@ const AdminPanel = () => {
                 .map(([roleName]) => roleName);
             
             roleMatch = requiredRoles.every(role => 
-                user.roles.includes(role)
+                user.userRoles.some(userRole => userRole.roleId === allRoles.find(r => r.name === role).id)
             );
         }
         
@@ -235,10 +204,10 @@ const AdminPanel = () => {
                                             <div key={i} className="flex items-center space-x-2">
                                                 <Checkbox 
                                                     id={`role-${i}`}
-                                                    checked={selectedRoles[role] || false}
-                                                    onCheckedChange={() => handleRoleChange(role)}
+                                                    checked={selectedRoles[role.name] || false}
+                                                    onCheckedChange={() => handleRoleChange(role.name)}
                                                 />
-                                                <Label htmlFor={`role-${i}`}>{role}</Label>
+                                                <Label htmlFor={`role-${i}`}>{role.name}</Label>
                                             </div>
                                         ))}
                                     </div>
@@ -271,12 +240,12 @@ const AdminPanel = () => {
                                     </button>
                                 </TableHead>
                                 <TableHead>
-                                    <button onClick={() => handleSort("roles")} className="flex items-center">
+                                    <button className="flex items-center">
                                         Roles
                                     </button>
                                 </TableHead>
                                 <TableHead>
-                                    <button onClick={() => handleSort("status")} className="flex items-center">
+                                    <button className="flex items-center">
                                         Status
                                     </button>
                                 </TableHead>
@@ -288,12 +257,12 @@ const AdminPanel = () => {
                                     <TableCell>{user.name}</TableCell>
                                     <TableCell>
                                         <div className="flex flex-wrap gap-1">
-                                            {user.roles.map((role, index) => (
+                                            {user.userRoles.map((role, index) => (
                                                 <span
                                                     key={index}
                                                     className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
                                                 >
-                                                    {role}
+                                                    {allRoles.find(r => r.id === role.roleId).name}
                                                 </span>
                                             ))}
                                         </div>
