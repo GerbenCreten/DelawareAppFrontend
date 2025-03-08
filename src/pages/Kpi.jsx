@@ -1,6 +1,7 @@
 import React from "react";
 import XPerDayPerPlant from "@/components/kpi/xperdayperplant";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import XPerDayMonthlyGraph from "@/components/kpi/xperdaymonthlygraph"
 
 const Kpi = () => {
   // Sample KPI data for plants
@@ -33,6 +34,9 @@ const Kpi = () => {
             previousAmount={plant.previousAmount}
           />
         ))}
+      </div>
+      <div className="mb-6">
+        <XPerDayMonthlyGraph />
       </div>
     </div>
   );
