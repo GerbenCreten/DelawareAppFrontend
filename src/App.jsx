@@ -10,6 +10,7 @@ import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
 import Logout from "./pages/Logout";
 import ForgotPassword from "./pages/ForgotPassword";
+import Kpi from "./pages/Kpi";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/machinelist" element={<MachineList />} />
         <Route path="/machine/:machineId" element={<MachineDetails />} />
         <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
+        <Route path="/kpi" element={<Kpi />} />
         <Route path="/login" element={<Login />} />
         <Route path="/logout" element={<Logout />} />
       </Route>

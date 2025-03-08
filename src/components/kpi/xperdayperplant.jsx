@@ -1,0 +1,43 @@
+import React from 'react';
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { ArrowUp, ArrowDown, Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+const XPerDayPerPlant = ({ plantName, amountProduced, previousAmount }) => {
+  const difference = amountProduced - previousAmount;
+  const isPositive = difference >= 0;
+  const percentChange = previousAmount ? Math.round((difference / previousAmount) * 100) : 0;
+
+  return (
+    <Card>
+      <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+        <div>
+          <CardTitle className="text-md font-medium">{plantName}</CardTitle>
+          <CardDescription>Daily production</CardDescription>
+        </div>
+        <Package className="h-4 w-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-2">
+          <p className="text-3xl font-bold">{amountProduced.toLocaleString()}</p>
+          <div className="flex items-center">
+            <Badge
+              variant={isPositive ? "outline" : "outline"}
+              className={cn(
+                "flex gap-1 items-center",
+                isPositive ? "text-green-600 border-green-600" : "text-red-600 border-red-600"
+              )}
+            >
+              {isPositive ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+              <span>{Math.abs(percentChange)}%</span>
+            </Badge>
+            <span className="text-sm text-muted-foreground ml-2">from previous day</span>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default XPerDayPerPlant;
