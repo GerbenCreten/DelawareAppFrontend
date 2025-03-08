@@ -35,6 +35,10 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import AddUser from "./AddUser"
+import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
+import { getAll } from "../api";
+import AsyncData from "@/Components/AsyncData";
 
 
 const AdminPanel = () => {
@@ -54,7 +58,8 @@ const AdminPanel = () => {
     //     "selectedRoles": "(none)",
     //     "statusFilter": "all"
     // }
-    // voor bijde endpoints zal je iets moeten hebben
+    // voor bijde endpoints zal je iets moeten hebben voor per pagine te fetchen maar dat kan later.
+ 
     const users = [
         { id: 1, name: "Joe shmoe", status: true, roles: ["Admin", "Manager"] },
         { id: 2, name: "Jane doe", status: true, roles: ["Supervisor"] },
@@ -73,7 +78,14 @@ const AdminPanel = () => {
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
     const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
-    
+    const apiUrl = `users/page/${currentPage}`;
+
+    const {
+        data: productsData = [],
+        isLoading,
+        error,
+      } = useSWR(apiUrl, getAll);
+      
     // Extract all unique roles
     const allRoles = useMemo(() => {
         const roleSet = new Set();
@@ -188,7 +200,9 @@ const AdminPanel = () => {
     };
     
     return (
+
         <Card className="container mx-auto py-6 shadow-md mt-4">
+
             {!showAddUser ? (
                 <CardContent>
                     <div className="flex mb-4 items-center gap-2 justify-between">
@@ -246,7 +260,8 @@ const AdminPanel = () => {
                             Query Database
                         </Button>
                     </div>
-            
+                    <AsyncData loading={isLoading} error={error} >
+
                     <Table className="border bg-white">
                         <TableHeader>
                             <TableRow>
@@ -322,12 +337,15 @@ const AdminPanel = () => {
                             </TableRow>
                         </TableBody>
                     </Table>
+                    </AsyncData>
+
                 </CardContent>
             ) : (
                 <CardContent>
                     <AddUser onClose={closeAddUser} />
                 </CardContent>
             )}
+
         </Card>
     );
 }

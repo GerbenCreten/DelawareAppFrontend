@@ -18,9 +18,13 @@ axios.interceptors.request.use((config) => {
 });
 
 export async function getAll(url) {
-  const { data } = await axios.get(`${baseUrl}/${url}`); 
-
-  return data.items;
+  try {
+    const { data } = await axios.get(`${baseUrl}/${url}`);
+    return data;
+  } catch (error) {
+    console.error('Error fetching data from:', url, error);
+    throw error;
+  }
 }
 
 export const post = async (url, { arg }) => {
