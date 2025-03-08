@@ -1,5 +1,6 @@
 describe('Machine Details Page', () => {
   beforeEach(() => {
+    cy.login();
     cy.visit('/machine/MCH001');
   });
 

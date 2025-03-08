@@ -1,5 +1,6 @@
 describe('Main Page', () => {
   beforeEach(() => {
+    cy.login();
     cy.visit('/home');
   });
 

@@ -76,6 +76,7 @@ export const AuthProvider = ({ children }) => {
       } else if (error.response?.status >= 500) {
         toast.error("Serverfout. Probeer het later opnieuw.");
       } else {
+        console.log(error);
         toast.error(
           "Er is een netwerkfout opgetreden. Controleer uw verbinding en probeer het opnieuw."
         );
