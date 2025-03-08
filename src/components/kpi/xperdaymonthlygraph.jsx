@@ -22,7 +22,7 @@ const chartData = [
   { day: "Day 4", "Site A": 73, "Site B": 190 },
   { day: "Day 5", "Site A": 209, "Site B": 130, "Site C": 170 },
   { day: "Day 6", "Site A": 214, "Site B": 140, "Site C": 160 },
-  { day: "Day 7", "Site A": 160 },
+  { day: "Day 7", "Site A": 160, "Site C": 200 },
 ]
 
 const getRandomColor = () => {
