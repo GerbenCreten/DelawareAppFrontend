@@ -120,6 +120,7 @@ const AdminPanel = () => {
     
     const handlePreviousPage = () => {
         console.log("Previous page clicked");
+        setCurrentPage(currentPage - 1);
         // Functionality will be added later
     };
     
@@ -284,6 +285,7 @@ const AdminPanel = () => {
                                             variant="outline" 
                                             onClick={handlePreviousPage} 
                                             className="rounded-full border-black"
+                                            disabled={currentPage === 1}
                                         >
                                             Previous
                                         </Button>
@@ -298,6 +300,7 @@ const AdminPanel = () => {
                                             variant="outline" 
                                             onClick={handleNextPage} 
                                             className="rounded-full border-black"
+                                            disabled={filteredUsers.length < 10}
                                         >
                                             Next
                                         </Button>
