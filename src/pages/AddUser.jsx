@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner";
 import useSWRMutation from "swr/mutation";
-import { post, getById } from "../api";
+import { post, getById, updateById } from "../api";
 
 const AddUser = ({ onClose, userId }) => {
   const navigate = useNavigate();
@@ -32,6 +32,10 @@ const AddUser = ({ onClose, userId }) => {
     'users',
     post,
   );
+  const { trigger: updateUser, error: updateError } = useSWRMutation(
+    `users/${userId}`,
+    updateById,
+  );
 
   useEffect(() => {
     if (userId) {
@@ -55,10 +59,10 @@ const AddUser = ({ onClose, userId }) => {
     }
   }, [userId]);
 
-  // Save user function
-  const handleSave = async () => {
+  // Save or update user function
+  const handleSaveOrUpdate = async () => {
     // Required fields validation
-    if (!name || !firstName || !birthDate || !address || !email || !password) {
+    if (!name || !firstName || !birthDate || !address || !email || (!userId && !password)) {
       toast.error("All fields are required!");
       return;
     }
@@ -75,15 +79,23 @@ const AddUser = ({ onClose, userId }) => {
       birthDate,
       email,
       gsm,
-      password,
       addressId: 1, // Assuming addressId is 1 for now
       roleid: roleMapping[role], // Map role name to role ID
     };
 
+    if (!userId) {
+      data.password = password;
+    }
+
     console.log("saving form with:", data);
     try {
-      await saveUser(data );
-      toast.success("User has been saved!");
+      if (userId) {
+        await updateUser(data);
+        toast.success("User has been updated!");
+      } else {
+        await saveUser(data);
+        toast.success("User has been saved!");
+      }
       
       // Use onClose prop instead of navigate
       if (onClose) {
@@ -183,20 +195,19 @@ const AddUser = ({ onClose, userId }) => {
             />
           </div>
 
-          {/* Password field */}
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter Password"
-              required
-            />
-          </div>
-
-          {/* Role selection */}
+          {!userId && (
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter Password"
+                required
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="role">Role</Label>
             <select
@@ -239,9 +250,9 @@ const AddUser = ({ onClose, userId }) => {
             </Button>
             <Button
               className="w-1/2 ml-2 bg-green-600 hover:bg-green-700"
-              onClick={handleSave}
+              onClick={handleSaveOrUpdate}
             >
-              Save
+              {userId ? "Update" : "Save"}
             </Button>
           </div>
         </CardContent>

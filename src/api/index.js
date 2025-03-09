@@ -30,6 +30,7 @@ export const getById = async (url) => {
   const { data } = await axios.get(`${baseUrl}/${url}`);
   return data;
 };
+
 export const post = async (url, { arg }) => {
   try {
     const { data } = await axios.post(`${baseUrl}/${url}`, arg);
@@ -39,5 +40,9 @@ export const post = async (url, { arg }) => {
     console.error('Error posting data to:', url, error.response?.data || error.message);
     throw error;
   }
+};
+export const updateById = async (url, { arg: body }) => {
+  const { id, ...values } = body;
+  await axios.put(`${baseUrl}/${url}`, values);  
 };
 
