@@ -40,7 +40,6 @@ import useSWRMutation from "swr/mutation";
 import { getAll } from "../api";
 import AsyncData from "@/Components/AsyncData";
 
-
 const AdminPanel = () => {
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
@@ -48,6 +47,7 @@ const AdminPanel = () => {
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
     const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
+    const [editUserId, setEditUserId] = useState(null); // Add state for edit user ID
     const apiUrl = `users/pages/${currentPage}`;
 
     const {
@@ -84,7 +84,8 @@ const AdminPanel = () => {
     };
 
     const handleEdit = (id) => {
-        console.log(`Delete user with id ${id}`);
+        setEditUserId(id);
+        setShowAddUser(true);
     };
     
     const handleSearch = (e) => {
@@ -104,6 +105,7 @@ const AdminPanel = () => {
       };
     
     const addUser = () => {
+        setEditUserId(null); // Reset edit user ID
         setShowAddUser(true);
     };
     
@@ -304,7 +306,7 @@ const AdminPanel = () => {
                 </CardContent>
             ) : (
                 <CardContent>
-                    <AddUser onClose={closeAddUser} />
+                    <AddUser onClose={closeAddUser} userId={editUserId} />
                 </CardContent>
             )}
 

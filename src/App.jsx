@@ -10,7 +10,7 @@ import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
 import Logout from "./pages/Logout";
 import AdminPanel from "./pages/AdminPanel";
-import AddUser from "./pages/AddUser";
+
 
 function App() {
   return (

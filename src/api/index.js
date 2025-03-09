@@ -26,7 +26,10 @@ export async function getAll(url) {
     throw error;
   }
 }
-
+export const getById = async (url) => {
+  const { data } = await axios.get(`${baseUrl}/${url}`);
+  return data;
+};
 export const post = async (url, { arg }) => {
   try {
     const { data } = await axios.post(`${baseUrl}/${url}`, arg);

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner";
 import useSWRMutation from "swr/mutation";
-import { post } from "../api";
+import { post, getById } from "../api";
 
-const AddUser = ({ onClose }) => {
+const AddUser = ({ onClose, userId }) => {
   const navigate = useNavigate();
 
   // Form fields with useState
@@ -32,6 +32,29 @@ const AddUser = ({ onClose }) => {
     'users',
     post,
   );
+
+  useEffect(() => {
+    if (userId) {
+      // Fetch user data and populate form fields
+      const fetchUserData = async () => {
+        try {
+          const userData = await getById(`users/${userId}`);
+          setName(userData.lastname);
+          setFirstName(userData.firstname);
+          setBirthDate(userData.dateOfBirth.split('T')[0]);
+          setAddress(userData.addressId);
+          setEmail(userData.email);
+          setGsm(userData.phone);
+          setRole(Object.keys(roleMapping).find(key => roleMapping[key] === userData.roleId));
+          setStatus(userData.status ? "Active" : "Inactive");
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+        }
+      };
+      fetchUserData();
+    }
+  }, [userId]);
+
   // Save user function
   const handleSave = async () => {
     // Required fields validation
@@ -79,7 +102,7 @@ const AddUser = ({ onClose }) => {
       <Card className="max-w-lg w-full shadow-lg rounded-lg">
         {/* Form header */}
         <CardHeader className="bg-red-600 text-white p-6 rounded-t-lg text-center">
-          <h1 className="text-2xl font-bold">Add User</h1>
+          <h1 className="text-2xl font-bold">{userId ? "Edit User" : "Add User"}</h1>
         </CardHeader>
 
         {/* Form content */}
@@ -93,6 +116,7 @@ const AddUser = ({ onClose }) => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter Name"
+              required
             />
           </div>
 
@@ -105,6 +129,7 @@ const AddUser = ({ onClose }) => {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Enter First Name"
+              required
             />
           </div>
 
@@ -116,6 +141,7 @@ const AddUser = ({ onClose }) => {
               type="date"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
+              required
             />
           </div>
 
@@ -124,10 +150,11 @@ const AddUser = ({ onClose }) => {
             <Label htmlFor="address">Address</Label>
             <Input
               id="address"
-              type="text"
+              type="number"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Enter Address"
+              required
             />
           </div>
 
@@ -140,6 +167,7 @@ const AddUser = ({ onClose }) => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter Email"
+              required
             />
           </div>
 
@@ -164,6 +192,7 @@ const AddUser = ({ onClose }) => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter Password"
+              required
             />
           </div>
 
@@ -175,6 +204,7 @@ const AddUser = ({ onClose }) => {
               className="w-full p-2 border border-gray-300 rounded-md focus:outline-none"
               value={role}
               onChange={(e) => setRole(e.target.value)}
+              required
             >
               <option value="Manager">Manager</option>
               <option value="Responsible">Responsible</option>
@@ -191,6 +221,7 @@ const AddUser = ({ onClose }) => {
               className="w-full p-2 border border-gray-300 rounded-md focus:outline-none"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
+              required
             >
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
