@@ -53,15 +53,15 @@ const generateChartConfig = () => {
 
 const chartConfig = generateChartConfig();
 
-const XPerDayMonthlyPlantGraph = () => {
+const UptimePerDayMonthlyMachineGraph = (props) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Machine uptime per day</CardTitle>
-        <CardDescription>Past 7 days</CardDescription>
+    <Card {...props}>
+      <CardHeader data-cy="uptime-graph-header">
+        <CardTitle data-cy="uptime-graph-title">Machine uptime per day</CardTitle>
+        <CardDescription data-cy="uptime-graph-description">Past 7 days</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
+      <CardContent data-cy="uptime-graph-content">
+        <ChartContainer config={chartConfig} data-cy="uptime-chart-container">
           <LineChart
             accessibilityLayer
             data={chartData}
@@ -69,6 +69,7 @@ const XPerDayMonthlyPlantGraph = () => {
               left: 12,
               right: 12,
             }}
+            data-cy="uptime-line-chart"
           >
             <CartesianGrid vertical={false} />
             <XAxis
@@ -76,16 +77,18 @@ const XPerDayMonthlyPlantGraph = () => {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              data-cy="uptime-chart-x-axis"
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            {getMachineKeys().map(Machine => (
+            {getMachineKeys().map(machine => (
               <Line
-                key={Machine}
-                dataKey={Machine}
+                key={machine}
+                dataKey={machine}
                 type="monotone"
-                stroke={chartConfig[Machine].color}
+                stroke={chartConfig[machine].color}
                 strokeWidth={2}
                 dot={false}
+                data-cy={`uptime-chart-line-${machine.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </LineChart>
@@ -95,4 +98,4 @@ const XPerDayMonthlyPlantGraph = () => {
   )
 }
 
-export default XPerDayMonthlyPlantGraph;
+export default UptimePerDayMonthlyMachineGraph;

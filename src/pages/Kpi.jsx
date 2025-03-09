@@ -34,12 +34,12 @@ const Kpi = () => {
   ];
 
   return (
-    <div className="container mx-auto p-6">
+    <div className="container mx-auto p-6" data-cy="kpi-dashboard-container">
       <div className="mb-6">
-        <Card>
+        <Card data-cy="kpi-header-card">
           <CardHeader>
-            <CardTitle className="text-2xl">KPI Dashboard</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl" data-cy="kpi-main-title">KPI Dashboard</CardTitle>
+            <CardDescription data-cy="kpi-main-description">
               Daily production metrics across all manufacturing plants
             </CardDescription>
           </CardHeader>
@@ -47,13 +47,15 @@ const Kpi = () => {
       </div>
 
       <div className="mb-3">
-        <Card>
+        <Card data-cy="section-site-production">
           <CardHeader
             className="cursor-pointer flex flex-row items-center justify-between"
             onClick={() => setSiteProductionCollapsed(!siteProductionCollapsed)}
+            data-cy="toggle-site-production"
           >
             <CardTitle className="text-2xl">Site production</CardTitle>
-            <span className="text-xl transition-transform duration-200" style={{ transform: siteProductionCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <span className="text-xl transition-transform duration-200" style={{ transform: siteProductionCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              data-cy="icon-site-production">
               ▼
             </span>
           </CardHeader>
@@ -62,31 +64,34 @@ const Kpi = () => {
 
       {!siteProductionCollapsed && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="site-production-cards">
             {plantData.map((plant, index) => (
               <XPerDayPerPlant
                 key={index}
                 plantName={plant.plantName}
                 amountProduced={plant.amountProduced}
                 previousAmount={plant.previousAmount}
+                data-cy={`plant-card-${plant.plantName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </div>
 
-          <div className="mb-6">
-            <XPerDayMonthlyPlantGraph />
+          <div className="mb-6" data-cy="site-production-graph-container">
+            <XPerDayMonthlyPlantGraph data-cy="site-production-graph" />
           </div>
         </>
       )}
 
       <div className="mb-3">
-        <Card>
+        <Card data-cy="section-machine-production">
           <CardHeader
             className="cursor-pointer flex flex-row items-center justify-between"
             onClick={() => setMachineProductionCollapsed(!machineProductionCollapsed)}
+            data-cy="toggle-machine-production"
           >
             <CardTitle className="text-2xl">Machine production</CardTitle>
-            <span className="text-xl transition-transform duration-200" style={{ transform: machineProductionCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <span className="text-xl transition-transform duration-200" style={{ transform: machineProductionCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              data-cy="icon-machine-production">
               ▼
             </span>
           </CardHeader>
@@ -95,31 +100,34 @@ const Kpi = () => {
 
       {!machineProductionCollapsed && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-production-cards">
             {machineData.map((machine, index) => (
               <XPerDayPerMachine
                 key={index}
                 machinename={machine.machineName}
                 amountProduced={machine.amountProduced}
                 previousAmount={machine.previousAmount}
+                data-cy={`machine-production-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </div>
 
-          <div className="mb-6">
-            <XPerDayMonthlyMachineGraph />
+          <div className="mb-6" data-cy="machine-production-graph-container">
+            <XPerDayMonthlyMachineGraph data-cy="machine-production-graph" />
           </div>
         </>
       )}
 
       <div className="mb-3">
-        <Card>
+        <Card data-cy="section-machine-uptime">
           <CardHeader
             className="cursor-pointer flex flex-row items-center justify-between"
             onClick={() => setMachineUptimeCollapsed(!machineUptimeCollapsed)}
+            data-cy="toggle-machine-uptime"
           >
             <CardTitle className="text-2xl">Machine uptime</CardTitle>
-            <span className="text-xl transition-transform duration-200" style={{ transform: machineUptimeCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <span className="text-xl transition-transform duration-200" style={{ transform: machineUptimeCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              data-cy="icon-machine-uptime">
               ▼
             </span>
           </CardHeader>
@@ -128,31 +136,34 @@ const Kpi = () => {
 
       {!machineUptimeCollapsed && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-uptime-cards">
             {machineData.map((machine, index) => (
               <UptimeMachine
                 key={index}
                 machineName={machine.machineName}
                 uptime={machine.uptime}
                 previousUptime={machine.previousUptime}
+                data-cy={`machine-uptime-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </div>
 
-          <div className="mb-6">
-            <UptimePerDayMonthlyMachineGraph />
+          <div className="mb-6" data-cy="machine-uptime-graph-container">
+            <UptimePerDayMonthlyMachineGraph data-cy="machine-uptime-graph" />
           </div>
         </>
       )}
 
       <div className="mb-3">
-        <Card>
+        <Card data-cy="section-machine-downtime">
           <CardHeader
             className="cursor-pointer flex flex-row items-center justify-between"
             onClick={() => setMachineDowntimeCollapsed(!machineDowntimeCollapsed)}
+            data-cy="toggle-machine-downtime"
           >
             <CardTitle className="text-2xl">Machine downtime</CardTitle>
-            <span className="text-xl transition-transform duration-200" style={{ transform: machineDowntimeCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <span className="text-xl transition-transform duration-200" style={{ transform: machineDowntimeCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              data-cy="icon-machine-downtime">
               ▼
             </span>
           </CardHeader>
@@ -161,31 +172,34 @@ const Kpi = () => {
 
       {!machineDowntimeCollapsed && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-downtime-cards">
             {machineData.map((machine, index) => (
               <DowntimeMachine
                 key={index}
                 machineName={machine.machineName}
                 downtime={machine.downtime}
                 previousDowntime={machine.previousDowntime}
+                data-cy={`machine-downtime-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </div>
 
-          <div className="mb-6">
-            <DowntimePerMonthMachineGraph />
+          <div className="mb-6" data-cy="machine-downtime-graph-container">
+            <DowntimePerMonthMachineGraph data-cy="machine-downtime-graph" />
           </div>
         </>
       )}
 
       <div className="mb-3">
-        <Card>
+        <Card data-cy="section-machine-scrap">
           <CardHeader
             className="cursor-pointer flex flex-row items-center justify-between"
             onClick={() => setMachineScrapCollapsed(!machineScrapCollapsed)}
+            data-cy="toggle-machine-scrap"
           >
             <CardTitle className="text-2xl">Machine Scrap per day</CardTitle>
-            <span className="text-xl transition-transform duration-200" style={{ transform: machineScrapCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <span className="text-xl transition-transform duration-200" style={{ transform: machineScrapCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}
+              data-cy="icon-machine-scrap">
               ▼
             </span>
           </CardHeader>
@@ -194,19 +208,20 @@ const Kpi = () => {
 
       {!machineScrapCollapsed && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-scrap-cards">
             {machineData.map((machine, index) => (
               <ScrapMachine
                 key={index}
                 machineName={machine.machineName}
                 scrap={machine.scrap}
                 previousScrap={machine.previousScrap}
+                data-cy={`machine-scrap-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </div>
 
-          <div className="mb-6">
-            <ScrapPerMonthMachineGraph />
+          <div className="mb-6" data-cy="machine-scrap-graph-container">
+            <ScrapPerMonthMachineGraph data-cy="machine-scrap-graph" />
           </div>
         </>
       )}

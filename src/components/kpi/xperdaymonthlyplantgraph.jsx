@@ -53,15 +53,15 @@ const generateChartConfig = () => {
 
 const chartConfig = generateChartConfig();
 
-const XPerDayMonthlyPlantGraph = () => {
+const XPerDayMonthlyPlantGraph = (props) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Site production per day</CardTitle>
-        <CardDescription>Past 7 days</CardDescription>
+    <Card {...props}>
+      <CardHeader data-cy="site-graph-header">
+        <CardTitle data-cy="site-graph-title">Site production per day</CardTitle>
+        <CardDescription data-cy="site-graph-description">Past 7 days</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
+      <CardContent data-cy="site-graph-content">
+        <ChartContainer config={chartConfig} data-cy="site-chart-container">
           <LineChart
             accessibilityLayer
             data={chartData}
@@ -69,6 +69,7 @@ const XPerDayMonthlyPlantGraph = () => {
               left: 12,
               right: 12,
             }}
+            data-cy="site-line-chart"
           >
             <CartesianGrid vertical={false} />
             <XAxis
@@ -76,6 +77,7 @@ const XPerDayMonthlyPlantGraph = () => {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              data-cy="site-chart-x-axis"
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
             {getSiteKeys().map(site => (
@@ -86,6 +88,7 @@ const XPerDayMonthlyPlantGraph = () => {
                 stroke={chartConfig[site].color}
                 strokeWidth={2}
                 dot={false}
+                data-cy={`site-chart-line-${site.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </LineChart>

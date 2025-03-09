@@ -53,15 +53,15 @@ const generateChartConfig = () => {
 
 const chartConfig = generateChartConfig();
 
-const DowntimePerMonthMachineGraph = () => {
+const DowntimePerMonthMachineGraph = (props) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Machine downtime per month</CardTitle>
-        <CardDescription>Past 7 months</CardDescription>
+    <Card {...props}>
+      <CardHeader data-cy="downtime-graph-header">
+        <CardTitle data-cy="downtime-graph-title">Machine downtime per month</CardTitle>
+        <CardDescription data-cy="downtime-graph-description">Past 7 months</CardDescription>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
+      <CardContent data-cy="downtime-graph-content">
+        <ChartContainer config={chartConfig} data-cy="downtime-chart-container">
           <LineChart
             accessibilityLayer
             data={chartData}
@@ -69,23 +69,26 @@ const DowntimePerMonthMachineGraph = () => {
               left: 12,
               right: 12,
             }}
+            data-cy="downtime-line-chart"
           >
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey="day"
+              dataKey="month"
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              data-cy="downtime-chart-x-axis"
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            {getMachineKeys().map(Machine => (
+            {getMachineKeys().map(machine => (
               <Line
-                key={Machine}
-                dataKey={Machine}
+                key={machine}
+                dataKey={machine}
                 type="monotone"
-                stroke={chartConfig[Machine].color}
+                stroke={chartConfig[machine].color}
                 strokeWidth={2}
                 dot={false}
+                data-cy={`downtime-chart-line-${machine.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
           </LineChart>
