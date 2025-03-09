@@ -56,7 +56,6 @@ const AdminPanel = () => {
         error,
     } = useSWR(apiUrl, getAll);
     const data = productsData.items || [];
-    console.log(data);
     
     const allRoles = [
         { id: 1, name: "Manager" },
@@ -139,9 +138,7 @@ const AdminPanel = () => {
                 .filter(([_, isSelected]) => isSelected)
                 .map(([roleName]) => roleName);
             
-            roleMatch = requiredRoles.every(role => 
-                user.userRoles.some(userRole => userRole.roleId === allRoles.find(r => r.name === role).id)
-            );
+            roleMatch = requiredRoles.includes(user.role);
         }
         
         // Status filter
@@ -257,16 +254,9 @@ const AdminPanel = () => {
                                 <TableRow key={user.id}>
                                     <TableCell>{user.name}</TableCell>
                                     <TableCell>
-                                        <div className="flex flex-wrap gap-1">
-                                            {user.userRoles.map((role, index) => (
-                                                <span
-                                                    key={index}
-                                                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800"
-                                                >
-                                                    {allRoles.find(r => r.id === role.roleId).name}
-                                                </span>
-                                            ))}
-                                        </div>
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                            {user.role}
+                                        </span>
                                     </TableCell>
                                     <TableCell className={user.status ? "text-green-600 font-medium" : "text-red-600 font-medium"}>
                                         {user.status ? "Active" : "Inactive"}

@@ -28,8 +28,13 @@ export async function getAll(url) {
 }
 
 export const post = async (url, { arg }) => {
+  try {
     const { data } = await axios.post(`${baseUrl}/${url}`, arg);
     console.log(data);
     return data;
-  };
-  
+  } catch (error) {
+    console.error('Error posting data to:', url, error.response?.data || error.message);
+    throw error;
+  }
+};
+

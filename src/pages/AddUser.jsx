@@ -5,52 +5,72 @@ import { Label } from "@/components/ui/label.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner";
+import useSWRMutation from "swr/mutation";
+import { post } from "../api";
 
 const AddUser = ({ onClose }) => {
   const navigate = useNavigate();
 
   // Form fields with useState
-  const [naam, setNaam] = useState("");
-  const [voornaam, setVoornaam] = useState("");
-  const [geboortedatum, setGeboortedatum] = useState("");
-  const [adres, setAdres] = useState("");
+  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [address, setAddress] = useState("");
   const [email, setEmail] = useState("");
   const [gsm, setGsm] = useState("");
-  const [rol, setRol] = useState("Technieker"); // Default rol
-  const [status, setStatus] = useState("Actief"); // Default status
+  const [password, setPassword] = useState(""); // New password field
+  const [role, setRole] = useState("Technician"); // Default role
+  const [status, setStatus] = useState("Active"); // Default status
 
+  const roleMapping = {
+    Manager: 1,
+    Responsible: 2,
+    Technician: 3,
+    Admin: 4,
+  };
+  const { trigger: saveUser, error: saveError } = useSWRMutation(
+    'users',
+    post,
+  );
   // Save user function
-  const handleSave = () => {
+  const handleSave = async () => {
     // Required fields validation
-    if (!naam || !voornaam || !geboortedatum || !adres || !email) {a
+    if (!name || !firstName || !birthDate || !address || !email || !password) {
+      toast.error("All fields are required!");
       return;
     }
 
-    // Technieker role requires GSM
-    if (rol === "Technieker" && !gsm) {
-      toast.error("GSM is required for Technieker role!");
+    // Technician role requires GSM
+    if (role === "Technician" && !gsm) {
+      toast.error("GSM is required for Technician role!");
       return;
     }
 
     const data = {
-      naam,
-      voornaam,
-      geboortedatum,
-      adres,
+      firstname: firstName,
+      lastname: name,
+      birthDate,
       email,
       gsm,
-      rol,
-      status,
+      password,
+      addressId: 1, // Assuming addressId is 1 for now
+      roleid: roleMapping[role], // Map role name to role ID
     };
 
-    console.log("Form data opgeslagen:", data);
-    toast.success("User has been saved!");
-    
-    // Use onClose prop instead of navigate
-    if (onClose) {
-      onClose();
-    } else {
-      navigate(-1); // Fallback if onClose not provided
+    console.log("saving form with:", data);
+    try {
+      await saveUser(data );
+      toast.success("User has been saved!");
+      
+      // Use onClose prop instead of navigate
+      if (onClose) {
+        onClose();
+      } else {
+        navigate(-1); // Fallback if onClose not provided
+      }
+    } catch (error) {
+      console.error("Error saving user:", error.response?.data || error.message);
+      toast.error("Failed to save user!");
     }
   };
 
@@ -64,50 +84,50 @@ const AddUser = ({ onClose }) => {
 
         {/* Form content */}
         <CardContent className="p-6 space-y-4">
-          {/* Naam field */}
+          {/* Name field */}
           <div className="space-y-2">
-            <Label htmlFor="naam">Naam</Label>
+            <Label htmlFor="name">Name</Label>
             <Input
-              id="naam"
+              id="name"
               type="text"
-              value={naam}
-              onChange={(e) => setNaam(e.target.value)}
-              placeholder="Enter Naam"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter Name"
             />
           </div>
 
-          {/* Voornaam field */}
+          {/* First Name field */}
           <div className="space-y-2">
-            <Label htmlFor="voornaam">Voornaam</Label>
+            <Label htmlFor="firstName">First Name</Label>
             <Input
-              id="voornaam"
+              id="firstName"
               type="text"
-              value={voornaam}
-              onChange={(e) => setVoornaam(e.target.value)}
-              placeholder="Enter Voornaam"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              placeholder="Enter First Name"
             />
           </div>
 
-          {/* Geboortedatum field */}
+          {/* Birth Date field */}
           <div className="space-y-2">
-            <Label htmlFor="geboortedatum">Geboortedatum</Label>
+            <Label htmlFor="birthDate">Birth Date</Label>
             <Input
-              id="geboortedatum"
+              id="birthDate"
               type="date"
-              value={geboortedatum}
-              onChange={(e) => setGeboortedatum(e.target.value)}
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
             />
           </div>
 
-          {/* Adres field */}
+          {/* Address field */}
           <div className="space-y-2">
-            <Label htmlFor="adres">Adres</Label>
+            <Label htmlFor="address">Address</Label>
             <Input
-              id="adres"
+              id="address"
               type="text"
-              value={adres}
-              onChange={(e) => setAdres(e.target.value)}
-              placeholder="Enter Adres"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Enter Address"
             />
           </div>
 
@@ -123,34 +143,47 @@ const AddUser = ({ onClose }) => {
             />
           </div>
 
-          {/* Gsm field */}
+          {/* GSM field */}
           <div className="space-y-2">
-            <Label htmlFor="gsm">Gsm (Optional, required for Technieker)</Label>
+            <Label htmlFor="gsm">GSM (Optional, required for Technician)</Label>
             <Input
               id="gsm"
               type="tel"
               value={gsm}
               onChange={(e) => setGsm(e.target.value)}
-              placeholder="Enter Gsm"
+              placeholder="Enter GSM"
             />
           </div>
 
-          {/* Rol selectie */}
+          {/* Password field */}
           <div className="space-y-2">
-            <Label htmlFor="rol">Rol</Label>
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter Password"
+            />
+          </div>
+
+          {/* Role selection */}
+          <div className="space-y-2">
+            <Label htmlFor="role">Role</Label>
             <select
-              id="rol"
+              id="role"
               className="w-full p-2 border border-gray-300 rounded-md focus:outline-none"
-              value={rol}
-              onChange={(e) => setRol(e.target.value)}
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
             >
-              <option value="Technieker">Technieker</option>
-              <option value="Magazijnier">Magazijnier</option>
-              <option value="Teamleader">Teamleader</option>
+              <option value="Manager">Manager</option>
+              <option value="Responsible">Responsible</option>
+              <option value="Technician">Technician</option>
+              <option value="Admin">Admin</option>
             </select>
           </div>
 
-          {/* Status selectie */}
+          {/* Status selection */}
           <div className="space-y-2">
             <Label htmlFor="status">Status</Label>
             <select
@@ -159,8 +192,8 @@ const AddUser = ({ onClose }) => {
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
-              <option value="Actief">Actief</option>
-              <option value="Inactief">Inactief</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
             </select>
           </div>
 
