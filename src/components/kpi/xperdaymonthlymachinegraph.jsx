@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/chart"
 
 const chartData = [
-  { day: "Day 1", "Site A": 186, "Site B": 80, "Site C": 120, "Site D": 120 },
-  { day: "Day 2", "Site A": 305, "Site B": 200, "Site C": 150, "Site D": 120 },
-  { day: "Day 3", "Site A": 237, "Site B": 120, "Site C": 190 },
-  { day: "Day 4", "Site A": 73, "Site B": 190 },
-  { day: "Day 5", "Site A": 209, "Site B": 130, "Site C": 170 },
-  { day: "Day 6", "Site A": 214, "Site B": 140, "Site C": 160 },
-  { day: "Day 7", "Site A": 160, "Site C": 200 },
+  { day: "Day 1", "Machine A": 186, "Machine B": 80, "Machine C": 120, "Machine D": 120 },
+  { day: "Day 2", "Machine A": 305, "Machine B": 200, "Machine C": 150, "Machine D": 120 },
+  { day: "Day 3", "Machine A": 237, "Machine B": 120, "Machine C": 190 },
+  { day: "Day 4", "Machine A": 73, "Machine B": 190 },
+  { day: "Day 5", "Machine A": 209, "Machine B": 130, "Machine C": 170 },
+  { day: "Day 6", "Machine A": 214, "Machine B": 140, "Machine C": 160 },
+  { day: "Day 7", "Machine A": 160, "Machine C": 200 },
 ]
 
 const getRandomColor = () => {
@@ -33,18 +33,18 @@ const getRandomColor = () => {
   return color;
 }
 
-// Get all site keys (excluding the "day" key)
-const getSiteKeys = () => {
+// Get all Machine keys (excluding the "day" key)
+const getMachineKeys = () => {
   if (chartData.length === 0) return [];
   return Object.keys(chartData[0]).filter(key => key !== "day");
 }
 
-// Generate chart config dynamically based on available sites
+// Generate chart config dynamically based on available Machines
 const generateChartConfig = () => {
   const config = {};
-  getSiteKeys().forEach(site => {
-    config[site] = {
-      label: site,
+  getMachineKeys().forEach(Machine => {
+    config[Machine] = {
+      label: Machine,
       color: getRandomColor(),
     };
   });
@@ -53,11 +53,11 @@ const generateChartConfig = () => {
 
 const chartConfig = generateChartConfig();
 
-const XPerDayMonthlyGraph = () => {
+const XPerDayMonthlyPlantGraph = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Daily production</CardTitle>
+        <CardTitle>Machine production per day</CardTitle>
         <CardDescription>Past 7 days</CardDescription>
       </CardHeader>
       <CardContent>
@@ -78,12 +78,12 @@ const XPerDayMonthlyGraph = () => {
               tickMargin={8}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            {getSiteKeys().map(site => (
+            {getMachineKeys().map(Machine => (
               <Line
-                key={site}
-                dataKey={site}
+                key={Machine}
+                dataKey={Machine}
                 type="monotone"
-                stroke={chartConfig[site].color}
+                stroke={chartConfig[Machine].color}
                 strokeWidth={2}
                 dot={false}
               />
@@ -95,4 +95,4 @@ const XPerDayMonthlyGraph = () => {
   )
 }
 
-export default XPerDayMonthlyGraph;
+export default XPerDayMonthlyPlantGraph;
