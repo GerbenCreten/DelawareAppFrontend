@@ -4,6 +4,8 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import XPerDayMonthlyPlantGraph from "@/components/kpi/xperdaymonthlyplantgraph"
 import XPerDayPerMachine from "../components/kpi/xperdaypermachine";
 import XPerDayMonthlyMachineGraph from "@/components/kpi/xperdaymonthlymachinegraph"
+import UptimeMachine from "@/components/kpi/uptimemachine"
+import UptimePerDayMonthlyMachineGraph from "@/components/kpi/uptimeperdaymonthlymachinegraph"
 
 const Kpi = () => {
   // Sample KPI data for plants
@@ -19,6 +21,12 @@ const Kpi = () => {
     { machineName: "Machine C", amountProduced: 310, previousAmount: 280 },
     { machineName: "Machine D", amountProduced: 175, previousAmount: 190 },
   ];
+  const machineUptimeData = [
+    { machineName: "Machine A", uptime: 240, previousUptime: 220 },
+    { machineName: "Machine B", uptime: 185, previousUptime: 220 },
+    { machineName: "Machine C", uptime: 310, previousUptime: 220 },
+    { machineName: "Machine D", uptime: 175, previousUptime: 220 },
+  ]
 
   return (
     <div className="container mx-auto p-6">
@@ -78,6 +86,30 @@ const Kpi = () => {
       <div className="mb-6">
         <XPerDayMonthlyMachineGraph />
       </div>
+
+      <div className="mb-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">Machine uptime</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+        {machineUptimeData.map((machine, index) => (
+          <UptimeMachine
+            key={index}
+            machineName={machine.machineName}
+            uptime={machine.uptime}
+            previousUptime={machine.previousUptime}
+          />
+        ))}
+      </div>
+
+      <div className="mb-6">
+        <UptimePerDayMonthlyMachineGraph />
+      </div>
+
     </div>
   );
 };
