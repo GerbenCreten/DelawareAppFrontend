@@ -8,6 +8,8 @@ import UptimeMachine from "@/components/kpi/uptimemachine"
 import UptimePerDayMonthlyMachineGraph from "@/components/kpi/uptimeperdaymonthlymachinegraph"
 import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
+import ScrapMachine from "@/components/kpi/scrapmachine"
+import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
 
 const Kpi = () => {
   // Sample KPI data for plants
@@ -34,6 +36,12 @@ const Kpi = () => {
     { machineName: "Machine B", downtime: 185, previousDowntime: 220 },
     { machineName: "Machine C", downtime: 310, previousDowntime: 220 },
     { machineName: "Machine D", downtime: 175, previousDowntime: 220 },
+  ]
+  const machineScrap = [
+    { machineName: "Machine A", scrap: 240, previousScrap: 220 },
+    { machineName: "Machine B", scrap: 185, previousScrap: 220 },
+    { machineName: "Machine C", scrap: 310, previousScrap: 220 },
+    { machineName: "Machine D", scrap: 175, previousScrap: 220 },
   ]
 
   return (
@@ -141,6 +149,28 @@ const Kpi = () => {
         <DowntimePerMonthMachineGraph />
       </div>
 
+      <div className="mb-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl">Machine Scrap per day</CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
+        {machineScrap.map((machine, index) => (
+          <ScrapMachine
+            key={index}
+            machineName={machine.machineName}
+            scrap={machine.scrap}
+            previousScrap={machine.previousScrap}
+          />
+        ))}
+      </div>
+
+      <div className="mb-6">
+        <ScrapPerMonthMachineGraph />
+      </div>
     </div>
   );
 };

@@ -20,7 +20,8 @@ const Machinedowntime = ({ machineName, downtime, previousDowntime }) => {
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
-          <p className="text-3xl font-bold">{downtime.toLocaleString()} minutes</p>
+          <p className="text-3xl font-bold">
+            {downtime.toLocaleString()} minute{downtime !== 1 ? 's' : ''}</p>
           <div className="flex items-center">
             <Badge
               variant={isPositive ? "outline" : "outline"}
