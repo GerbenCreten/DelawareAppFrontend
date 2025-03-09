@@ -20,29 +20,11 @@ const Kpi = () => {
     { plantName: "Plant D", amountProduced: 175, previousAmount: 190 },
   ];
   const machineData = [
-    { machineName: "Machine A", amountProduced: 240, previousAmount: 220 },
-    { machineName: "Machine B", amountProduced: 185, previousAmount: 195 },
-    { machineName: "Machine C", amountProduced: 310, previousAmount: 280 },
-    { machineName: "Machine D", amountProduced: 175, previousAmount: 190 },
+    { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
+    { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
+    { machineName: "Machine C", amountProduced: 310, uptime: 310, previousUptime: 220, previousAmount: 280, downtime: 310, previousDowntime: 220, scrap: 310, previousScrap: 220 },
+    { machineName: "Machine D", amountProduced: 175, uptime: 175, previousUptime: 220, previousAmount: 190, downtime: 175, previousDowntime: 220, scrap: 175, previousScrap: 220 },
   ];
-  const machineUptimeData = [
-    { machineName: "Machine A", uptime: 240, previousUptime: 220 },
-    { machineName: "Machine B", uptime: 185, previousUptime: 220 },
-    { machineName: "Machine C", uptime: 310, previousUptime: 220 },
-    { machineName: "Machine D", uptime: 175, previousUptime: 220 },
-  ]
-  const machineDownData = [
-    { machineName: "Machine A", downtime: 240, previousDowntime: 220 },
-    { machineName: "Machine B", downtime: 185, previousDowntime: 220 },
-    { machineName: "Machine C", downtime: 310, previousDowntime: 220 },
-    { machineName: "Machine D", downtime: 175, previousDowntime: 220 },
-  ]
-  const machineScrap = [
-    { machineName: "Machine A", scrap: 240, previousScrap: 220 },
-    { machineName: "Machine B", scrap: 185, previousScrap: 220 },
-    { machineName: "Machine C", scrap: 310, previousScrap: 220 },
-    { machineName: "Machine D", scrap: 175, previousScrap: 220 },
-  ]
 
   return (
     <div className="container mx-auto p-6">
@@ -112,7 +94,7 @@ const Kpi = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-        {machineUptimeData.map((machine, index) => (
+        {machineData.map((machine, index) => (
           <UptimeMachine
             key={index}
             machineName={machine.machineName}
@@ -135,7 +117,7 @@ const Kpi = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-        {machineDownData.map((machine, index) => (
+        {machineData.map((machine, index) => (
           <DowntimeMachine
             key={index}
             machineName={machine.machineName}
@@ -158,7 +140,7 @@ const Kpi = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3">
-        {machineScrap.map((machine, index) => (
+        {machineData.map((machine, index) => (
           <ScrapMachine
             key={index}
             machineName={machine.machineName}
