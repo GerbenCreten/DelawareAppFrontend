@@ -8,7 +8,7 @@ const Home = () => {
     || "No Site Selected";
 
   const handleKpiClick = () => {
-    console.log("KPI's clicked!");
+    navigate("/kpi");
   };
 
   const handleMachineListClick = () => {

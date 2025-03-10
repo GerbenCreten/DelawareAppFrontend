@@ -58,7 +58,7 @@ const MachineDetailPage = () => {
   return (
     <div className="container mx-auto py-6">
       <Toaster />
-      
+
       <Button
         variant="outline"
         className="mb-4"
@@ -67,13 +67,13 @@ const MachineDetailPage = () => {
         <ChevronLeft className="mr-2 h-4 w-4" />
         Back to Machine List
       </Button>
-      
+
       <Card className="shadow-md">
         <CardHeader>
           <CardTitle>Machine Details: {machine.code}</CardTitle>
           <CardDescription>Technical information and maintenance status</CardDescription>
         </CardHeader>
-        
+
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Machine Information Table */}
@@ -112,7 +112,7 @@ const MachineDetailPage = () => {
                 </TableBody>
               </Table>
             </div>
-            
+
             {/* Maintenance Information Table */}
             <div>
               <h3 className="text-lg font-semibold mb-2">Maintenance Information</h3>
@@ -123,13 +123,13 @@ const MachineDetailPage = () => {
                     <TableCell>{machine.technician}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Days Since Last Maintenance</TableCell>
+                    <TableCell className="font-medium" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
                     <TableCell>{machine.daysSinceLastMaintenance}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Next Maintenance</TableCell>
+                    <TableCell className="font-medium" name="Next Maintenance">Next Maintenance</TableCell>
                     <TableCell className="flex items-center">
-                      <span 
+                      <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
                       >
@@ -138,9 +138,9 @@ const MachineDetailPage = () => {
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Last Maintenance</TableCell>
+                    <TableCell className="font-medium" name="Last Maintenance">Last Maintenance</TableCell>
                     <TableCell className="flex items-center">
-                      <span 
+                      <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
                       >
