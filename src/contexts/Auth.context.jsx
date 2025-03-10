@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { jwtDecode } from "jwt-decode";
 import { loginUser } from "../api/auth";
 
+  export const JWT_TOKEN_KEY = 'jwtToken';
+
 const AuthContext = createContext(undefined);
 
 export const AuthProvider = ({ children }) => {

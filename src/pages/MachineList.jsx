@@ -21,8 +21,7 @@ import {
   Play,
   Trash,
   MoreVertical,
-  ArrowUp,
-  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
 
 const mockData = [
@@ -50,9 +49,9 @@ const mockData = [
     uptime: "99%",
     productionStatus: "Maintenance Needed",
   },
-  { code: "MCH004", location: "Haarlem", status: "Running", technician: "Michael Brown", uptime: "95%", productionStatus: "Healthy" },
-  { code: "MCH005", location: "Eindhoven", status: "Maintenance", technician: "Olivia Davis", uptime: "83%", productionStatus: "Moderate" },
-  { code: "MCH006", location: "The Hague", status: "Stopped", technician: "William Wilson", uptime: "76%", productionStatus: "Critical" },
+  { code: "ACH004", location: "Haarlem", status: "Running", technician: "Michael Brown", uptime: "95%", productionStatus: "Healthy" },
+  { code: "DCH005", location: "Eindhoven", status: "Maintenance", technician: "Olivia Davis", uptime: "83%", productionStatus: "Moderate" },
+  { code: "DCH006", location: "The Hague", status: "Stopped", technician: "William Wilson", uptime: "76%", productionStatus: "Critical" },
   { code: "MCH007", location: "Leiden", status: "Running", technician: "Ava Moore", uptime: "92%", productionStatus: "Healthy" },
   { code: "MCH008", location: "Delft", status: "Maintenance", technician: "James Taylor", uptime: "80%", productionStatus: "Moderate" },
   { code: "MCH009", location: "Tilburg", status: "Running", technician: "Sophia Anderson", uptime: "97%", productionStatus: "Healthy" },
@@ -195,12 +194,14 @@ export default function MachineList() {
   };
 
   const handleSelectAll = (checked) => {
-    setSelectedMachines(checked ? machines.map((machine) => machine.code) : []);
+    setSelectedMachines(checked ? currentMachines.map((machine) => machine.code) : []);
   };
 
   const handleSelectRow = (code, checked) => {
     setSelectedMachines((prev) =>
-      checked ? [...prev, code] : prev.filter((selectedCode) => selectedCode !== code)
+      checked
+        ? [...new Set([...prev, code])]
+        : prev.filter((selectedCode) => selectedCode !== code)
     );
   };
 
@@ -214,17 +215,14 @@ export default function MachineList() {
     );
   };
 
-  // This function dynamically adjusts the arrows based on the sort configuration.
+  // This function renders the sort arrow icon
   const renderSortArrow = (key) => {
-    if (sortConfig.key === key) {
-      return sortConfig.direction === "ascending" ? (
-        <ArrowUp className="inline ml-1 h-3 w-3" />
-      ) : (
-        <ArrowDown className="inline ml-1 h-3 w-3" />
-      );
-    }
-    // If the column is not actively sorted, we show a gray downward arrow.
-    return <ArrowDown className="inline ml-1 h-3 w-3 text-gray-400" />;
+    const isActive = sortConfig.key === key;
+    return (
+      <ArrowUpDown
+        className={`inline ml-1 h-3 w-3 ${isActive ? 'text-black' : 'text-gray-400'}`}
+      />
+    );
   };
 
   return (
