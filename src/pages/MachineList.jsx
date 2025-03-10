@@ -21,8 +21,7 @@ import {
   Play,
   Trash,
   MoreVertical,
-  ArrowUp,
-  ArrowDown,
+  ArrowUpDown,
 } from "lucide-react";
 
 const mockData = [
@@ -195,12 +194,14 @@ export default function MachineList() {
   };
 
   const handleSelectAll = (checked) => {
-    setSelectedMachines(checked ? machines.map((machine) => machine.code) : []);
+    setSelectedMachines(checked ? currentMachines.map((machine) => machine.code) : []);
   };
 
   const handleSelectRow = (code, checked) => {
     setSelectedMachines((prev) =>
-      checked ? [...prev, code] : prev.filter((selectedCode) => selectedCode !== code)
+      checked
+        ? [...new Set([...prev, code])]
+        : prev.filter((selectedCode) => selectedCode !== code)
     );
   };
 
@@ -214,17 +215,14 @@ export default function MachineList() {
     );
   };
 
-  // This function dynamically adjusts the arrows based on the sort configuration.
+  // This function renders the sort arrow icon
   const renderSortArrow = (key) => {
-    if (sortConfig.key === key) {
-      return sortConfig.direction === "ascending" ? (
-        <ArrowUp className="inline ml-1 h-3 w-3" />
-      ) : (
-        <ArrowDown className="inline ml-1 h-3 w-3" />
-      );
-    }
-    // If the column is not actively sorted, we show a gray downward arrow.
-    return <ArrowDown className="inline ml-1 h-3 w-3 text-gray-400" />;
+    const isActive = sortConfig.key === key;
+    return (
+      <ArrowUpDown
+        className={`inline ml-1 h-3 w-3 ${isActive ? 'text-black' : 'text-gray-400'}`}
+      />
+    );
   };
 
   return (
