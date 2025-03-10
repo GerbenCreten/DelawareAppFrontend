@@ -12,6 +12,8 @@ import ForgotPassword from "./pages/ForgotPassword";
 import PrivateRoute from "./components/PrivateRoute";
 import Header from "./components/Header";
 import Kpi from "./pages/Kpi";
+import AdminPanel from "./pages/AdminPanel";
+
 
 function App() {
   const location = useLocation();
@@ -35,6 +37,7 @@ function App() {
           <Route path="/machine/:machineId" element={<MachineDetails />} />
           <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
           <Route path="/kpi" element={<Kpi />} />
+          <Route path="/AdminPanel" element={<AdminPanel />} />
         </Route>
       </Routes>
     </>
