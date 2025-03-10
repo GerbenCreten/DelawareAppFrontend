@@ -18,8 +18,6 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import {
-  Pause,
-  Play,
   Trash,
   MoreVertical,
   ArrowUpDown,
@@ -27,10 +25,10 @@ import {
 
 const mockData = [
 
-  { id: "fsd", namesite: "B1", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "fds", namesite: "B2", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "ht", namesite: "B3", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "ef", namesite: "B4", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
+  { id: "fsd", namesite: "B1", location: "Aalst", supervisor: "Jeff", machinecount: "1" },
+  { id: "fds", namesite: "B2", location: "B", supervisor: "a", machinecount: "80" },
+  { id: "ht", namesite: "B3", location: "Aalst", supervisor: "z", machinecount: "100" },
+  { id: "ef", namesite: "A4", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
   { id: "ery", namesite: "B5", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
   { id: "htf", namesite: "B6", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
   { id: "fh", namesite: "B7", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
@@ -95,11 +93,26 @@ export default function SiteList() {
     setSortConfig({ key, direction });
   };
 
-  const filteredSites = sites.filter((site) =>
-    Object.values(site).some((value) =>
-      value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    )
-  );
+  const filteredSites = React.useMemo(() => {
+    if (!searchTerm) return sites;
+
+    const searchTermLower = searchTerm.toLowerCase().trim();
+
+    return sites.filter((site) => {
+      // Extract numeric part from site name if it exists
+      const siteNameNumber = site.namesite.match(/\d+/);
+
+      return (
+        // If searching for a number and site name has a number, compare numerically
+        (siteNameNumber && !isNaN(searchTermLower)
+          ? siteNameNumber[0] === searchTermLower
+          : site.namesite.toLowerCase().includes(searchTermLower)) ||
+        site.location.toLowerCase().includes(searchTermLower) ||
+        site.supervisor.toLowerCase().includes(searchTermLower) ||
+        site.machinecount.toString().includes(searchTermLower)
+      );
+    });
+  }, [sites, searchTerm]);
 
   const sortedSites = React.useMemo(() => {
     let sortableSites = [...filteredSites];
@@ -108,21 +121,59 @@ export default function SiteList() {
         let aValue = a[sortConfig.key];
         let bValue = b[sortConfig.key];
 
-        if (sortConfig.key === "uptime") {
-          aValue = parseFloat(aValue.replace("%", ""));
-          bValue = parseFloat(bValue.replace("%", ""));
-        } else {
-          aValue = aValue.toString().toLowerCase();
-          bValue = bValue.toString().toLowerCase();
+        // Handle numeric sorting for machinecount
+        if (sortConfig.key === 'machinecount') {
+          const aNum = parseInt(aValue);
+          const bNum = parseInt(bValue);
+          return sortConfig.direction === "ascending"
+            ? aNum - bNum
+            : bNum - aNum;
         }
 
-        if (aValue < bValue) {
-          return sortConfig.direction === "ascending" ? -1 : 1;
+        // Handle namesite sorting with letter-number combinations
+        if (sortConfig.key === 'namesite') {
+          // Split into letter and number parts
+          const aMatch = aValue.match(/([A-Za-z]+)(\d+)/);
+          const bMatch = bValue.match(/([A-Za-z]+)(\d+)/);
+
+          if (aMatch && bMatch) {
+            const [, aLetters, aNumber] = aMatch;
+            const [, bLetters, bNumber] = bMatch;
+
+            // First compare letters
+            const letterCompare = aLetters.localeCompare(bLetters);
+            if (letterCompare !== 0) {
+              return sortConfig.direction === "ascending"
+                ? letterCompare
+                : -letterCompare;
+            }
+
+            // If letters are same, compare numbers
+            const aNum = parseInt(aNumber);
+            const bNum = parseInt(bNumber);
+            return sortConfig.direction === "ascending"
+              ? aNum - bNum
+              : bNum - aNum;
+          }
         }
-        if (aValue > bValue) {
-          return sortConfig.direction === "ascending" ? 1 : -1;
+
+        // For other string columns (location, supervisor), compare character by character
+        const minLength = Math.min(aValue.length, bValue.length);
+
+        for (let i = 0; i < minLength; i++) {
+          if (aValue[i] !== bValue[i]) {
+            const comparison = aValue[i].localeCompare(bValue[i]);
+            return sortConfig.direction === "ascending"
+              ? comparison
+              : -comparison;
+          }
         }
-        return 0;
+
+        // If all characters match up to the minimum length, shorter string comes first
+        const lengthComparison = aValue.length - bValue.length;
+        return sortConfig.direction === "ascending"
+          ? lengthComparison
+          : -lengthComparison;
       });
     }
     return sortableSites;
@@ -208,22 +259,25 @@ export default function SiteList() {
   };
 
   return (
-    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
+    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="site-list-container">
       <div className="flex items-center justify-between mb-4">
         <div className="w-96">
           <Input
+            data-cy="search-input"
             placeholder="Search site..."
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
+            className="w-full"
           />
         </div>
         {isManager && (
           <div className="flex items-center gap-4">
             {selectedSites.length > 0 && (
               <Button
+                data-cy="delete-selected-button"
                 onClick={handleDeleteSelected}
                 className="bg-red-500 text-white hover:opacity-90"
               >
@@ -231,6 +285,7 @@ export default function SiteList() {
               </Button>
             )}
             <Button
+              data-cy="add-site-button"
               onClick={() => setShowAddModal(true)}
               className="bg-green-500 text-white"
             >
@@ -240,22 +295,20 @@ export default function SiteList() {
         )}
       </div>
 
-      <Table className="border bg-white">
+      <Table className="border bg-white" data-cy="sites-table">
         <TableHeader>
           <TableRow>
             <TableHead>
               {isManager && (
                 <Checkbox
-                  checked={
-                    selectedSites.length === currentSites.length &&
-                    currentSites.length > 0
-                  }
+                  data-cy="select-all-checkbox"
+                  checked={selectedSites.length === currentSites.length && currentSites.length > 0}
                   onCheckedChange={(checked) => handleSelectAll(checked)}
                 />
               )}
             </TableHead>
             <TableHead>
-              <button onClick={() => handleSort("namesite")} className="flex items-center">
+              <button data-cy="sort-namesite" onClick={() => handleSort("namesite")} className="flex items-center">
                 Site Name {renderSortIcon()}
               </button>
             </TableHead>
@@ -281,6 +334,7 @@ export default function SiteList() {
           {currentSites.map((site) => (
             <TableRow
               key={site.namesite}
+              data-cy={`site-row-${site.namesite}`}
               className="cursor-pointer hover:bg-gray-50 h-11" // Fixed height for all rows
               onClick={(e) => {
                 // Prevent navigation if clicking on checkbox or action buttons
@@ -296,27 +350,29 @@ export default function SiteList() {
               <TableCell> {/* Added consistent padding */}
                 {isManager && (
                   <Checkbox
+                    data-cy={`site-checkbox-${site.namesite}`}
                     checked={selectedSites.includes(site.namesite)}
                     onCheckedChange={(checked) => handleSelectRow(site.namesite, checked)}
                   />
                 )}
               </TableCell>
-              <TableCell className="py-4">{site.namesite}</TableCell>
-              <TableCell className="py-4">{site.location}</TableCell>
+              <TableCell data-cy={`site-name-${site.namesite}`} className="py-4">{site.namesite}</TableCell>
+              <TableCell data-cy="site-location" className="py-4">{site.location}</TableCell>
               <TableCell className="py-4">{site.supervisor}</TableCell>
               <TableCell className="py-4">{site.machinecount}</TableCell>
               {isManager && (
-                <TableCell>
+                <TableCell data-cy="site-actions">
                   <div className="flex items-center gap-2">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon">
-                          <MoreVertical className="h-4 w-4" />
+                          <MoreVertical className="h-4 w-4" data-cy="3dotmenu" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
                         <DropdownMenuItem>
                           <Button
+                            data-cy="edit-site-button"
                             onClick={() => {
                               setEditingSite(site);
                               setShowEditModal(true);
@@ -355,52 +411,59 @@ export default function SiteList() {
       </Table>
 
       {totalPages > 1 && (
-        <div className="flex justify-between items-center mt-4">
-          <Button onClick={prevPage} disabled={currentPage === 1}>
+        <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
+          <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
             Previous
           </Button>
-          <span>
+          <span data-cy="page-info">
             Page {currentPage} of {totalPages}
           </span>
-          <Button onClick={nextPage} disabled={currentPage === totalPages}>
+          <Button data-cy="next-page" onClick={nextPage} disabled={currentPage === totalPages}>
             Next
           </Button>
         </div>
       )}
 
       {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div data-cy="add-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
             <Input
+              data-cy="add-site-name-input"
               placeholder="Site Name (unique)"
               value={newSite.namesite}
               onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
               className="mb-4"
             />
             <Input
+              data-cy="add-site-location-input"
               placeholder="Location"
               value={newSite.location}
               onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
               className="mb-4"
+              input name="location"
             />
             <Input
+              data-cy="add-site-supervisor-input"
               placeholder="Supervisor"
               value={newSite.supervisor}
               onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
               className="mb-4"
+              input name="supervisor"
             />
             <Input
+              data-cy="add-site-machinecount-input"
               placeholder="Machine Count"
               value={newSite.machinecount}
               onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
               className="mb-4"
+              input name="machinecount"
             />
             <div className="flex justify-end gap-4">
-              <Button onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
+              <Button data-cy="cancel-add-site" onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
                 Cancel
               </Button>
-              <Button onClick={handleAddSite} className="bg-green-500 text-white">
+              <Button data-cy="confirm-add-site" onClick={handleAddSite} className="bg-green-500 text-white">
                 Add
               </Button>
             </div>
@@ -409,7 +472,7 @@ export default function SiteList() {
       )}
 
       {showEditModal && editingSite && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div data-cy="edit-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Site</h2>
             <Input
@@ -417,6 +480,7 @@ export default function SiteList() {
               value={editingSite.location}
               onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
               className="mb-4"
+              data-cy="edit-site-location-input"
             />
             <Input
               placeholder="Supervisor"
@@ -440,7 +504,7 @@ export default function SiteList() {
               >
                 Cancel
               </Button>
-              <Button onClick={handleEditSite} className="bg-blue-500 text-white">
+              <Button onClick={handleEditSite} className="bg-blue-500 text-white" data-cy="save-changes-button">
                 Save Changes
               </Button>
             </div>
