@@ -1,10 +1,8 @@
 describe('KPI Dashboard Page', () => {
   beforeEach(() => {
-    // Visit the home page first
+    // Visit the KPI page directly
+    cy.login()
     cy.visit('/kpi');
-    
-    // Click on the KPI card to navigate to KPI page
-    cy.get('[data-cy="kpi-header-card"]');
     
     // Verify we're on the KPI page by checking the header
     cy.get('[data-cy="kpi-main-title"]').should('be.visible')
