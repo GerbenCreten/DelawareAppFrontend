@@ -71,6 +71,8 @@ export default function MachineList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [machinesPerPage, setMachinesPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingSite, setEditingSite] = useState(null);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newMachine, setNewMachine] = useState({
@@ -82,12 +84,33 @@ export default function MachineList() {
     productionStatus: "Healthy",
   });
 
+  // Add state for edit modal
+  const [editingMachine, setEditingMachine] = useState(null);
+
+  // Add isManager state at the top with other state declarations
+  const [isManager] = useState(true); // Set this based on your auth logic // TODO:
+
   const calculateMachinesPerPage = () => {
     const rowHeight = 60;
     const headerHeight = 160;
     const availableHeight = window.innerHeight - headerHeight;
     const rowsPerPage = Math.floor(availableHeight / rowHeight);
     setMachinesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
+  };
+
+  const handleEditSite = () => {
+    if (!editingSite.namesite || !editingSite.location || !editingSite.supervisor || !editingSite.machinecount) {
+      alert("All fields are required to edit a site.");
+      return;
+    }
+
+    setSites((prevSites) =>
+      prevSites.map((site) =>
+        site.namesite === editingSite.namesite ? editingSite : site
+      )
+    );
+    setShowEditModal(false);
+    setEditingSite(null);
   };
 
   useEffect(() => {
@@ -194,10 +217,12 @@ export default function MachineList() {
   };
 
   const handleSelectAll = (checked) => {
+    if (!isManager) return;
     setSelectedMachines(checked ? currentMachines.map((machine) => machine.code) : []);
   };
 
   const handleSelectRow = (code, checked) => {
+    if (!isManager) return;
     setSelectedMachines((prev) =>
       checked
         ? [...new Set([...prev, code])]
@@ -213,6 +238,22 @@ export default function MachineList() {
           : machine
       )
     );
+  };
+
+  // Add handleEditMachine function
+  const handleEditMachine = () => {
+    if (!editingMachine.code || !editingMachine.location || !editingMachine.technician) {
+      alert("All fields are required to edit a machine.");
+      return;
+    }
+
+    setMachines((prevMachines) =>
+      prevMachines.map((machine) =>
+        machine.code === editingMachine.code ? editingMachine : machine
+      )
+    );
+    setShowEditModal(false);
+    setEditingMachine(null);
   };
 
   // This function renders the sort arrow icon
@@ -238,20 +279,26 @@ export default function MachineList() {
           className="w-3/12"
         />
         <div className="flex items-center gap-4">
-          {selectedMachines.length > 0 && (
-            <Button
-              onClick={handleDeleteSelected}
-              className="bg-red-500 text-white hover:opacity-90"
-            >
-              Delete Selected ({selectedMachines.length})
-            </Button>
+          {isManager && (
+            <>
+              {selectedMachines.length > 0 && (
+                <Button
+                  onClick={handleDeleteSelected}
+                  className="bg-red-500 text-white hover:opacity-90"
+                  data-cy="delete-selected-button"
+                >
+                  Delete Selected ({selectedMachines.length})
+                </Button>
+              )}
+              <Button
+                onClick={() => setShowAddModal(true)}
+                className="bg-green-500 text-white"
+                data-cy="add-machine-button"
+              >
+                Add Machine
+              </Button>
+            </>
           )}
-          <Button
-            onClick={() => setShowAddModal(true)}
-            className="bg-green-500 text-white"
-          >
-            Add Machine
-          </Button>
         </div>
       </div>
 
@@ -259,13 +306,16 @@ export default function MachineList() {
         <TableHeader>
           <TableRow>
             <TableHead>
-              <Checkbox
-                checked={
-                  selectedMachines.length === currentMachines.length &&
-                  currentMachines.length > 0
-                }
-                onCheckedChange={(checked) => handleSelectAll(checked)}
-              />
+              {isManager && (
+                <Checkbox
+                  checked={
+                    selectedMachines.length === currentMachines.length &&
+                    currentMachines.length > 0
+                  }
+                  onCheckedChange={(checked) => handleSelectAll(checked)}
+                />
+              )}
+              {!isManager && <span></span>}
             </TableHead>
             <TableHead>
               <button onClick={() => handleSort("code")} className="flex items-center">
@@ -304,10 +354,12 @@ export default function MachineList() {
           {currentMachines.map((machine) => (
             <TableRow key={machine.code}>
               <TableCell>
-                <Checkbox
-                  checked={selectedMachines.includes(machine.code)}
-                  onCheckedChange={(checked) => handleSelectRow(machine.code, checked)}
-                />
+                {isManager && (
+                  <Checkbox
+                    checked={selectedMachines.includes(machine.code)}
+                    onCheckedChange={(checked) => handleSelectRow(machine.code, checked)}
+                  />
+                )}
               </TableCell>
               <TableCell>{machine.code}</TableCell>
               <TableCell>{machine.location}</TableCell>
@@ -332,9 +384,11 @@ export default function MachineList() {
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" onClick={() => toggleStatus(machine.code)}>
-                    {machine.status === "Running" ? <Pause /> : <Play />}
-                  </Button>
+                  {isManager && (
+                    <Button variant="ghost" size="icon" onClick={() => toggleStatus(machine.code)}>
+                      {machine.status === "Running" ? <Pause /> : <Play />}
+                    </Button>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
@@ -342,6 +396,22 @@ export default function MachineList() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent>
+                      {isManager && (
+                        <DropdownMenuItem className="p-0">
+                          <Button
+                            data-cy="edit-machine-button"
+                            onClick={() => {
+                              setEditingMachine(machine);
+                              setShowEditModal(true);
+                            }}
+                            className="w-full justify-start"
+                            variant="ghost"
+                            size="sm"
+                          >
+                            Edit
+                          </Button>
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem className="p-0">
                         <Button
                           onClick={() => (window.location.href = `/machine/${machine.code}`)}
@@ -354,22 +424,24 @@ export default function MachineList() {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      const confirmed = window.confirm(
-                        `Are you sure you want to delete machine ${machine.code}?`
-                      );
-                      if (confirmed) {
-                        setMachines((prevMachines) =>
-                          prevMachines.filter((m) => m.code !== machine.code)
+                  {isManager && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        const confirmed = window.confirm(
+                          `Are you sure you want to delete machine ${machine.code}?`
                         );
-                      }
-                    }}
-                  >
-                    <Trash className="h-4 w-4 text-red-500" />
-                  </Button>
+                        if (confirmed) {
+                          setMachines((prevMachines) =>
+                            prevMachines.filter((m) => m.code !== machine.code)
+                          );
+                        }
+                      }}
+                    >
+                      <Trash className="h-4 w-4 text-red-500" />
+                    </Button>
+                  )}
                 </div>
               </TableCell>
             </TableRow>
@@ -419,6 +491,47 @@ export default function MachineList() {
               </Button>
               <Button onClick={handleAddMachine} className="bg-green-500 text-white">
                 Add
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showEditModal && editingMachine && (
+        <div data-cy="edit-machine-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+          <div className="bg-white rounded-lg p-6 w-96">
+            <h2 className="text-lg font-bold mb-4">Edit Machine</h2>
+            <Input
+              placeholder="Location"
+              value={editingMachine.location}
+              onChange={(e) => setEditingMachine({ ...editingMachine, location: e.target.value })}
+              className="mb-4"
+              data-cy="edit-machine-location-input"
+            />
+            <Input
+              placeholder="Technician"
+              value={editingMachine.technician}
+              onChange={(e) => setEditingMachine({ ...editingMachine, technician: e.target.value })}
+              className="mb-4"
+              data-cy="edit-machine-technician-input"
+            />
+            <div className="flex justify-end gap-4">
+              <Button
+                onClick={() => {
+                  setShowEditModal(false);
+                  setEditingMachine(null);
+                }}
+                className="bg-gray-500 text-white"
+                data-cy="cancel-edit-machine"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleEditMachine}
+                className="bg-blue-500 text-white"
+                data-cy="save-machine-changes"
+              >
+                Save Changes
               </Button>
             </div>
           </div>

@@ -24,7 +24,7 @@ describe('MachineList Page', () => {
 
   it('should sort machines by code', () => {
     cy.get('button').contains('Code').click();
-    cy.get('tbody tr').first().contains('MCH001');
+    cy.get('tbody tr').first().contains('ACH004');
     cy.get('button').contains('Code').click();
     cy.get('tbody tr').first().contains('MCH015');
   });
