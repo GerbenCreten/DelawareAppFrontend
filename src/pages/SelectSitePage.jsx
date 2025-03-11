@@ -384,6 +384,19 @@ export default function SiteList() {
                             Edit
                           </Button>
                         </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Button
+                            data-cy="admin-dashboard-button"
+                            onClick={() => {
+                              navigate('/adminpanel', { state: { siteId: site.namesite } });
+                            }}
+                            className="w-full justify-start"
+                            variant="ghost"
+                            size="sm"
+                          >
+                            Admin Dashboard
+                          </Button>
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                     <Button

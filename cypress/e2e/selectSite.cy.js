@@ -169,4 +169,19 @@ describe('SelectSitePage', () => {
       cy.get('[data-cy="site-row-B1"]').should('exist')
     })
   })
-})
+
+  describe('Navigation', () => {
+    it('should navigate to admin panel when clicking admin button', () => {
+      // Find and click the first 3-dot menu button
+      cy.get('[data-cy="3dotmenu"]')
+        .first()
+        .click({ force: true })
+      
+      // Click edit button in dropdown
+      cy.contains('Admin Dashboard')
+        .click()
+      cy.url().should('include', '/adminpanel');
+    });
+  });
+
+});
