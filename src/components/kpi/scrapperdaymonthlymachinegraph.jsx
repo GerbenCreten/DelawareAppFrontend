@@ -58,7 +58,7 @@ const ScrapPerMonthMachineGraph = (props) => {
     <Card {...props}>
       <CardHeader data-cy="scrap-graph-header">
         <CardTitle data-cy="scrap-graph-title">Machine scrap per day</CardTitle>
-        <CardDescription data-cy="scrap-graph-description">Past 7 days</CardDescription>
+        <CardDescription data-cy="scrap-graph-description">Past 7 months</CardDescription>
       </CardHeader>
       <CardContent data-cy="scrap-graph-content">
         <ChartContainer config={chartConfig} data-cy="scrap-chart-container">
