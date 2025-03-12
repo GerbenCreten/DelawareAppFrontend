@@ -115,13 +115,13 @@ const AddUser = ({ onClose, userId }) => {
           <CardContent className="p-6 space-y-4">
             {/* Name field */}
             <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">Last Name</Label>
               <Input
                 id="name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Enter Name"
+                placeholder="Enter Last Name"
                 required
               />
             </div>
