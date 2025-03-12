@@ -175,11 +175,10 @@ const MaintenanceForm = () => {
               Back
             </Button>
             <Button
-              className={`w-1/2 ml-2 ${
-                !technician || !date
+              className={`w-1/2 ml-2 ${!technician || !date
                   ? "bg-gray-500" // Gedeactiveerde knop als validatie mislukt
                   : "bg-green-600 hover:bg-green-700"
-              }`}
+                }`}
               onClick={handleSave}
               disabled={!technician || !date} // Validatie voor opslaan
             >

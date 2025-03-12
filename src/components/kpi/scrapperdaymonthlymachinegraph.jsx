@@ -15,13 +15,13 @@ import {
 } from "@/components/ui/chart"
 
 const chartData = [
-  { day: "Month 1", "Machine A": 186, "Machine B": 80, "Machine C": 120, "Machine D": 120 },
-  { day: "Month 2", "Machine A": 305, "Machine B": 200, "Machine C": 150, "Machine D": 120 },
-  { day: "Month 3", "Machine A": 237, "Machine B": 120, "Machine C": 190 },
-  { day: "Month 4", "Machine A": 73, "Machine B": 190 },
-  { day: "Month 5", "Machine A": 209, "Machine B": 130, "Machine C": 170 },
-  { day: "Month 6", "Machine A": 214, "Machine B": 140, "Machine C": 160 },
-  { day: "Month 7", "Machine A": 160, "Machine C": 200 },
+  { day: "Day 1", "Machine A": 186, "Machine B": 80, "Machine C": 120, "Machine D": 120 },
+  { day: "Day 2", "Machine A": 305, "Machine B": 200, "Machine C": 150, "Machine D": 120 },
+  { day: "Day 3", "Machine A": 237, "Machine B": 120, "Machine C": 190 },
+  { day: "Day 4", "Machine A": 73, "Machine B": 190 },
+  { day: "Day 5", "Machine A": 209, "Machine B": 130, "Machine C": 170 },
+  { day: "Day 6", "Machine A": 214, "Machine B": 140, "Machine C": 160 },
+  { day: "Day 7", "Machine A": 160, "Machine C": 200 },
 ]
 
 const getRandomColor = () => {
@@ -58,7 +58,7 @@ const ScrapPerMonthMachineGraph = (props) => {
     <Card {...props}>
       <CardHeader data-cy="scrap-graph-header">
         <CardTitle data-cy="scrap-graph-title">Machine scrap per day</CardTitle>
-        <CardDescription data-cy="scrap-graph-description">Past 7 months</CardDescription>
+        <CardDescription data-cy="scrap-graph-description">Past 7 days</CardDescription>
       </CardHeader>
       <CardContent data-cy="scrap-graph-content">
         <ChartContainer config={chartConfig} data-cy="scrap-chart-container">
