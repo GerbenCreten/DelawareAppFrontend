@@ -6,12 +6,12 @@ import React, {
   useContext,
   useEffect,
 } from "react";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { jwtDecode } from "jwt-decode";
 import { loginUser } from "../api/auth";
 
-  export const JWT_TOKEN_KEY = 'jwtToken';
+export const JWT_TOKEN_KEY = 'jwtToken';
 
 const AuthContext = createContext(undefined);
 
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem("jwtToken");
     setUser(null);
-    navigate("/login"); 
+    navigate("/login");
     toast.info("U bent uitgelogd.");
   }, [navigate]);
 
