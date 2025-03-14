@@ -17,54 +17,38 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import {
-  Trash,
-  MoreVertical,
-  ArrowUpDown,
-} from "lucide-react";
+import { Trash, MoreVertical, ArrowUpDown } from "lucide-react";
+import { fetchSites, createSite, updateSite, deleteSite } from "../api/sites";
 
-const mockData = [
-
-  { id: "fsd", namesite: "B1", location: "Aalst", supervisor: "Jeff", machinecount: "1" },
-  { id: "fds", namesite: "B2", location: "B", supervisor: "a", machinecount: "80" },
-  { id: "ht", namesite: "B3", location: "Aalst", supervisor: "z", machinecount: "100" },
-  { id: "ef", namesite: "A4", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "ery", namesite: "B5", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "htf", namesite: "B6", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "fh", namesite: "B7", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "esfr", namesite: "B8", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "etr", namesite: "B9", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "et", namesite: "B10", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "yu§è", namesite: "B11", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "sdfgb", namesite: "B12", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "gcv", namesite: "B13", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "cvbez", namesite: "B14", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "dfgygj", namesite: "B15", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "gdfsrkh", namesite: "B16", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-  { id: "fdggh", namesite: "B17", location: "Aalst", supervisor: "Jeff", machinecount: "80" },
-];
-
-export default function SiteList() {
+export default function SelectSite() {
   const navigate = useNavigate();
-  const [sites, setSites] = useState(mockData);
+
+  // sites should now include:
+  //   id, name, location (displayed city), addressId, coordinator (numeric id), responsible (display string), machineCount
+  const [sites, setSites] = useState([]);
   const [selectedSites, setSelectedSites] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [sitesPerPage, setSitesPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
-  const [isManager] = useState(true); // Set this based on your auth logic //TODO
+  const [isManager] = useState(true);
 
+  // For adding a site, assume the user supplies an Address ID directly.
   const [showAddModal, setShowAddModal] = useState(false);
   const [newSite, setNewSite] = useState({
-    namesite: "",
-    location: "",
-    supervisor: "",
-    machinecount: "",
+    name: "",
+    addressId: "", // numeric id (as string for input, then converted)
+    responsible: "", // you may want this to be a numeric input or a select in a real app
+    machineCount: "",
   });
 
+  // For editing a site, we store the full site object as returned from GET.
+  // That object includes both a display location and the underlying addressId,
+  // as well as a numeric coordinator id and the supervisor's display name.
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingSite, setEditingSite] = useState(null);
 
+  // Calculate rows per page based on available window height.
   const calculateSitesPerPage = () => {
     const rowHeight = 60;
     const headerHeight = 160;
@@ -81,6 +65,13 @@ export default function SiteList() {
     };
   }, []);
 
+  // Fetch sites on mount.
+  useEffect(() => {
+    fetchSites()
+      .then((data) => setSites(data))
+      .catch((error) => console.error("Error fetching sites:", error));
+  }, []);
+
   useEffect(() => {
     calculateSitesPerPage();
   }, [sites]);
@@ -95,88 +86,37 @@ export default function SiteList() {
 
   const filteredSites = React.useMemo(() => {
     if (!searchTerm) return sites;
-
-    const searchTermLower = searchTerm.toLowerCase().trim();
-
+    const term = searchTerm.toLowerCase().trim();
     return sites.filter((site) => {
-      // Extract numeric part from site name if it exists
-      const siteNameNumber = site.namesite.match(/\d+/);
-
       return (
-        // If searching for a number and site name has a number, compare numerically
-        (siteNameNumber && !isNaN(searchTermLower)
-          ? siteNameNumber[0] === searchTermLower
-          : site.namesite.toLowerCase().includes(searchTermLower)) ||
-        site.location.toLowerCase().includes(searchTermLower) ||
-        site.supervisor.toLowerCase().includes(searchTermLower) ||
-        site.machinecount.toString().includes(searchTermLower)
+        site.name.toLowerCase().includes(term) ||
+        site.location.toLowerCase().includes(term) ||
+        site.responsible.toLowerCase().includes(term) ||
+        site.machineCount.toString().includes(term)
       );
     });
   }, [sites, searchTerm]);
 
   const sortedSites = React.useMemo(() => {
-    let sortableSites = [...filteredSites];
+    let sortable = [...filteredSites];
     if (sortConfig.key) {
-      sortableSites.sort((a, b) => {
-        let aValue = a[sortConfig.key];
-        let bValue = b[sortConfig.key];
-
-        // Handle numeric sorting for machinecount
-        if (sortConfig.key === 'machinecount') {
-          const aNum = parseInt(aValue);
-          const bNum = parseInt(bValue);
+      sortable.sort((a, b) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        if (sortConfig.key === "machineCount") {
+          const aNum = parseInt(aValue, 10);
+          const bNum = parseInt(bValue, 10);
+          return sortConfig.direction === "ascending" ? aNum - bNum : bNum - aNum;
+        }
+        if (typeof aValue === "string" && typeof bValue === "string") {
           return sortConfig.direction === "ascending"
-            ? aNum - bNum
-            : bNum - aNum;
+            ? aValue.localeCompare(bValue)
+            : bValue.localeCompare(aValue);
         }
-
-        // Handle namesite sorting with letter-number combinations
-        if (sortConfig.key === 'namesite') {
-          // Split into letter and number parts
-          const aMatch = aValue.match(/([A-Za-z]+)(\d+)/);
-          const bMatch = bValue.match(/([A-Za-z]+)(\d+)/);
-
-          if (aMatch && bMatch) {
-            const [, aLetters, aNumber] = aMatch;
-            const [, bLetters, bNumber] = bMatch;
-
-            // First compare letters
-            const letterCompare = aLetters.localeCompare(bLetters);
-            if (letterCompare !== 0) {
-              return sortConfig.direction === "ascending"
-                ? letterCompare
-                : -letterCompare;
-            }
-
-            // If letters are same, compare numbers
-            const aNum = parseInt(aNumber);
-            const bNum = parseInt(bNumber);
-            return sortConfig.direction === "ascending"
-              ? aNum - bNum
-              : bNum - aNum;
-          }
-        }
-
-        // For other string columns (location, supervisor), compare character by character
-        const minLength = Math.min(aValue.length, bValue.length);
-
-        for (let i = 0; i < minLength; i++) {
-          if (aValue[i] !== bValue[i]) {
-            const comparison = aValue[i].localeCompare(bValue[i]);
-            return sortConfig.direction === "ascending"
-              ? comparison
-              : -comparison;
-          }
-        }
-
-        // If all characters match up to the minimum length, shorter string comes first
-        const lengthComparison = aValue.length - bValue.length;
-        return sortConfig.direction === "ascending"
-          ? lengthComparison
-          : -lengthComparison;
+        return 0;
       });
     }
-    return sortableSites;
+    return sortable;
   }, [filteredSites, sortConfig]);
 
   const indexOfLastSite = currentPage * sitesPerPage;
@@ -185,49 +125,74 @@ export default function SiteList() {
   const totalPages = Math.ceil(sortedSites.length / sitesPerPage);
 
   const nextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage((prevPage) => prevPage + 1);
-    }
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
   const prevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prevPage) => prevPage - 1);
-    }
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleAddSite = () => {
-    if (!newSite.namesite || !newSite.location || !newSite.supervisor || !newSite.machinecount) {
+    if (
+      !newSite.name ||
+      !newSite.addressId ||
+      !newSite.responsible ||
+      !newSite.machineCount
+    ) {
       alert("All fields are required to add a site.");
       return;
     }
-    if (sites.some((site) => site.namesite === newSite.namesite)) {
-      alert("Site name must be unique.");
-      return;
-    }
-    setSites((prevSites) => [...prevSites, newSite]);
-    setShowAddModal(false);
-    setNewSite({
-      namesite: "",
-      location: "",
-      supervisor: "",
-      machinecount: "",
-    });
+    const payload = {
+      name: newSite.name,
+      addressId: Number(newSite.addressId),
+      coordinator: Number(newSite.responsible),
+      machineCount: Number(newSite.machineCount),
+    };
+    createSite(payload)
+      .then((createdSite) => {
+        setSites((prev) => [...prev, createdSite]);
+        setShowAddModal(false);
+        setNewSite({
+          name: "",
+          addressId: "",
+          responsible: "",
+          machineCount: "",
+        });
+      })
+      .catch((error) => {
+        console.error("Error adding site:", error);
+      });
   };
 
+  // Update handler now uses the stored coordinator (numeric) value,
+  // rather than trying to convert a name.
   const handleEditSite = () => {
-    if (!editingSite.namesite || !editingSite.location || !editingSite.supervisor || !editingSite.machinecount) {
+    if (
+      !editingSite.name ||
+      !editingSite.location ||
+      !editingSite.machineCount
+    ) {
       alert("All fields are required to edit a site.");
       return;
     }
-
-    setSites((prevSites) =>
-      prevSites.map((site) =>
-        site.namesite === editingSite.namesite ? editingSite : site
-      )
-    );
-    setShowEditModal(false);
-    setEditingSite(null);
+    // Build the update payload using the stored addressId and coordinator.
+    const payload = {
+      name: editingSite.name,
+      addressId: editingSite.addressId, // stored numeric id from GET
+      coordinator: editingSite.coordinator, // stored numeric coordinator id
+      machineCount: Number(editingSite.machineCount),
+    };
+    updateSite(editingSite.id, payload)
+      .then((updatedSite) => {
+        setSites((prev) =>
+          prev.map((site) => (site.id === updatedSite.id ? updatedSite : site))
+        );
+        setShowEditModal(false);
+        setEditingSite(null);
+      })
+      .catch((error) => {
+        console.error("Error updating site:", error);
+      });
   };
 
   const handleDeleteSelected = () => {
@@ -235,31 +200,33 @@ export default function SiteList() {
       `Are you sure you want to delete ${selectedSites.length} selected sites?`
     );
     if (confirmed) {
-      setSites((prevSites) =>
-        prevSites.filter((site) => !selectedSites.includes(site.namesite))
-      );
+      selectedSites.forEach((siteId) => {
+        deleteSite(siteId).catch((error) =>
+          console.error("Error deleting site:", error)
+        );
+      });
+      setSites((prev) => prev.filter((site) => !selectedSites.includes(site.id)));
       setSelectedSites([]);
     }
   };
 
   const handleSelectAll = (checked) => {
-    setSelectedSites(checked ? currentSites.map((site) => site.namesite) : []);
+    setSelectedSites(checked ? currentSites.map((s) => s.id) : []);
   };
 
-  const handleSelectRow = (namesite, checked) => {
+  const handleSelectRow = (siteId, checked) => {
     setSelectedSites((prev) =>
-      checked
-        ? [...prev, namesite]
-        : prev.filter((selectedSite) => selectedSite !== namesite)
+      checked ? [...prev, siteId] : prev.filter((id) => id !== siteId)
     );
   };
 
-  const renderSortIcon = () => {
-    return <ArrowUpDown className="inline ml-1 h-3 w-3 text-gray-400" />;
-  };
+  const renderSortIcon = () => (
+    <ArrowUpDown className="inline ml-1 h-3 w-3 text-gray-400" />
+  );
 
   return (
-    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="site-list-container">
+    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="select-site-container">
+      {/* Top Bar */}
       <div className="flex items-center justify-between mb-4">
         <div className="w-96">
           <Input
@@ -295,6 +262,7 @@ export default function SiteList() {
         )}
       </div>
 
+      {/* Sites Table */}
       <Table className="border bg-white" data-cy="sites-table">
         <TableHeader>
           <TableRow>
@@ -302,28 +270,44 @@ export default function SiteList() {
               {isManager && (
                 <Checkbox
                   data-cy="select-all-checkbox"
-                  checked={selectedSites.length === currentSites.length && currentSites.length > 0}
+                  checked={
+                    selectedSites.length === currentSites.length &&
+                    currentSites.length > 0
+                  }
                   onCheckedChange={(checked) => handleSelectAll(checked)}
                 />
               )}
             </TableHead>
             <TableHead>
-              <button data-cy="sort-namesite" onClick={() => handleSort("namesite")} className="flex items-center">
+              <button
+                data-cy="sort-name"
+                onClick={() => handleSort("name")}
+                className="flex items-center"
+              >
                 Site Name {renderSortIcon()}
               </button>
             </TableHead>
             <TableHead>
-              <button onClick={() => handleSort("location")} className="flex items-center">
+              <button
+                onClick={() => handleSort("location")}
+                className="flex items-center"
+              >
                 Location {renderSortIcon()}
               </button>
             </TableHead>
             <TableHead>
-              <button onClick={() => handleSort("supervisor")} className="flex items-center">
+              <button
+                onClick={() => handleSort("responsible")}
+                className="flex items-center"
+              >
                 Supervisor {renderSortIcon()}
               </button>
             </TableHead>
             <TableHead>
-              <button onClick={() => handleSort("machinecount")} className="flex items-center">
+              <button
+                onClick={() => handleSort("machineCount")}
+                className="flex items-center"
+              >
                 Machine Count {renderSortIcon()}
               </button>
             </TableHead>
@@ -333,33 +317,36 @@ export default function SiteList() {
         <TableBody>
           {currentSites.map((site) => (
             <TableRow
-              key={site.namesite}
-              data-cy={`site-row-${site.namesite}`}
-              className="cursor-pointer hover:bg-gray-50 h-11" // Fixed height for all rows
+              key={site.id}
+              data-cy={`site-row-${site.id}`}
+              className="cursor-pointer hover:bg-gray-50 h-11"
               onClick={(e) => {
-                // Prevent navigation if clicking on checkbox or action buttons
                 if (
-                  e.target.closest('button') ||
-                  e.target.closest('[role="checkbox"]')
+                  e.target.closest("button") ||
+                  e.target.closest("[role='checkbox']")
                 ) {
                   return;
                 }
-                navigate('/home', { state: { siteId: site.namesite } });
+                navigate("/home", { state: { siteId: site.id } });
               }}
             >
-              <TableCell> {/* Added consistent padding */}
+              <TableCell>
                 {isManager && (
                   <Checkbox
-                    data-cy={`site-checkbox-${site.namesite}`}
-                    checked={selectedSites.includes(site.namesite)}
-                    onCheckedChange={(checked) => handleSelectRow(site.namesite, checked)}
+                    data-cy={`site-checkbox-${site.id}`}
+                    checked={selectedSites.includes(site.id)}
+                    onCheckedChange={(checked) => handleSelectRow(site.id, checked)}
                   />
                 )}
               </TableCell>
-              <TableCell data-cy={`site-name-${site.namesite}`} className="py-4">{site.namesite}</TableCell>
-              <TableCell data-cy="site-location" className="py-4">{site.location}</TableCell>
-              <TableCell className="py-4">{site.supervisor}</TableCell>
-              <TableCell className="py-4">{site.machinecount}</TableCell>
+              <TableCell data-cy={`site-name-${site.id}`} className="py-4">
+                {site.name}
+              </TableCell>
+              <TableCell data-cy="site-location" className="py-4">
+                {site.location}
+              </TableCell>
+              <TableCell className="py-4">{site.responsible}</TableCell>
+              <TableCell className="py-4">{site.machineCount}</TableCell>
               {isManager && (
                 <TableCell data-cy="site-actions">
                   <div className="flex items-center gap-2">
@@ -388,7 +375,9 @@ export default function SiteList() {
                           <Button
                             data-cy="admin-dashboard-button"
                             onClick={() => {
-                              navigate('/adminpanel', { state: { siteId: site.namesite } });
+                              navigate("/adminpanel", {
+                                state: { siteId: site.id },
+                              });
                             }}
                             className="w-full justify-start"
                             variant="ghost"
@@ -404,12 +393,18 @@ export default function SiteList() {
                       size="icon"
                       onClick={() => {
                         const confirmed = window.confirm(
-                          `Are you sure you want to delete site ${site.namesite}?`
+                          `Are you sure you want to delete site "${site.name}"?`
                         );
                         if (confirmed) {
-                          setSites((prevSites) =>
-                            prevSites.filter((s) => s.namesite !== site.namesite)
-                          );
+                          deleteSite(site.id)
+                            .then(() => {
+                              setSites((prev) =>
+                                prev.filter((s) => s.id !== site.id)
+                              );
+                            })
+                            .catch((error) =>
+                              console.error("Error deleting site:", error)
+                            );
                         }
                       }}
                     >
@@ -423,6 +418,7 @@ export default function SiteList() {
         </TableBody>
       </Table>
 
+      {/* Pagination Controls */}
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
           <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
@@ -437,46 +433,62 @@ export default function SiteList() {
         </div>
       )}
 
+      {/* Add Site Modal */}
       {showAddModal && (
-        <div data-cy="add-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div
+          data-cy="add-site-modal"
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center"
+        >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
             <Input
               data-cy="add-site-name-input"
-              placeholder="Site Name (unique)"
-              value={newSite.namesite}
-              onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
+              placeholder="Site Name"
+              value={newSite.name}
+              onChange={(e) => setNewSite({ ...newSite, name: e.target.value })}
+              className="mb-4"
+            />
+            {/* For adding, user inputs the numeric Address ID */}
+            <Input
+              data-cy="add-site-addressid-input"
+              placeholder="Address ID"
+              value={newSite.addressId}
+              onChange={(e) =>
+                setNewSite({ ...newSite, addressId: e.target.value })
+              }
               className="mb-4"
             />
             <Input
-              data-cy="add-site-location-input"
-              placeholder="Location"
-              value={newSite.location}
-              onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
+              data-cy="add-site-responsible-input"
+              placeholder="Supervisor (Coordinator ID)"
+              value={newSite.responsible}
+              onChange={(e) =>
+                setNewSite({ ...newSite, responsible: e.target.value })
+              }
               className="mb-4"
-              input name="location"
-            />
-            <Input
-              data-cy="add-site-supervisor-input"
-              placeholder="Supervisor"
-              value={newSite.supervisor}
-              onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
-              className="mb-4"
-              input name="supervisor"
             />
             <Input
               data-cy="add-site-machinecount-input"
               placeholder="Machine Count"
-              value={newSite.machinecount}
-              onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
+              value={newSite.machineCount}
+              onChange={(e) =>
+                setNewSite({ ...newSite, machineCount: e.target.value })
+              }
               className="mb-4"
-              input name="machinecount"
             />
             <div className="flex justify-end gap-4">
-              <Button data-cy="cancel-add-site" onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
+              <Button
+                data-cy="cancel-add-site"
+                onClick={() => setShowAddModal(false)}
+                className="bg-gray-500 text-white"
+              >
                 Cancel
               </Button>
-              <Button data-cy="confirm-add-site" onClick={handleAddSite} className="bg-green-500 text-white">
+              <Button
+                data-cy="confirm-add-site"
+                onClick={handleAddSite}
+                className="bg-green-500 text-white"
+              >
                 Add
               </Button>
             </div>
@@ -484,28 +496,49 @@ export default function SiteList() {
         </div>
       )}
 
+      {/* Edit Site Modal */}
       {showEditModal && editingSite && (
-        <div data-cy="edit-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div
+          data-cy="edit-site-modal"
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center"
+        >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Site</h2>
             <Input
+              placeholder="Site Name"
+              value={editingSite.name}
+              onChange={(e) =>
+                setEditingSite({ ...editingSite, name: e.target.value })
+              }
+              className="mb-4"
+              data-cy="edit-site-name-input"
+            />
+            {/* Display the human‑readable location */}
+            <Input
               placeholder="Location"
               value={editingSite.location}
-              onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
+              onChange={(e) =>
+                setEditingSite({ ...editingSite, location: e.target.value })
+              }
               className="mb-4"
               data-cy="edit-site-location-input"
             />
+            {/* Show Supervisor as read‑only so that we use the stored numeric coordinator */}
             <Input
               placeholder="Supervisor"
-              value={editingSite.supervisor}
-              onChange={(e) => setEditingSite({ ...editingSite, supervisor: e.target.value })}
+              value={editingSite.responsible}
+              disabled
               className="mb-4"
+              data-cy="edit-site-responsible-input"
             />
             <Input
               placeholder="Machine Count"
-              value={editingSite.machinecount}
-              onChange={(e) => setEditingSite({ ...editingSite, machinecount: e.target.value })}
+              value={editingSite.machineCount}
+              onChange={(e) =>
+                setEditingSite({ ...editingSite, machineCount: e.target.value })
+              }
               className="mb-4"
+              data-cy="edit-site-machinecount-input"
             />
             <div className="flex justify-end gap-4">
               <Button
@@ -517,7 +550,11 @@ export default function SiteList() {
               >
                 Cancel
               </Button>
-              <Button onClick={handleEditSite} className="bg-blue-500 text-white" data-cy="save-changes-button">
+              <Button
+                onClick={handleEditSite}
+                className="bg-blue-500 text-white"
+                data-cy="save-changes-button"
+              >
                 Save Changes
               </Button>
             </div>
