@@ -22,6 +22,9 @@ import {
   MoreVertical,
   ArrowUpDown,
 } from "lucide-react";
+import { useGlobal } from "../contexts/Site.context";
+
+
 
 const mockData = [
 
@@ -45,6 +48,7 @@ const mockData = [
 ];
 
 export default function SiteList() {
+  const { globalVar, setGlobalVar } = useGlobal();
   const navigate = useNavigate();
   const [sites, setSites] = useState(mockData);
   const [selectedSites, setSelectedSites] = useState([]);
@@ -344,7 +348,8 @@ export default function SiteList() {
                 ) {
                   return;
                 }
-                navigate('/home', { state: { siteId: site.namesite } });
+                setGlobalVar(site.namesite)
+                navigate('/home');
               }}
             >
               <TableCell> {/* Added consistent padding */}
@@ -388,7 +393,8 @@ export default function SiteList() {
                           <Button
                             data-cy="admin-dashboard-button"
                             onClick={() => {
-                              navigate('/adminpanel', { state: { siteId: site.namesite } });
+                              setGlobalVar(site.namesite)
+                              navigate('/adminpanel');
                             }}
                             className="w-full justify-start"
                             variant="ghost"
@@ -423,107 +429,113 @@ export default function SiteList() {
         </TableBody>
       </Table>
 
-      {totalPages > 1 && (
-        <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
-          <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
-            Previous
-          </Button>
-          <span data-cy="page-info">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button data-cy="next-page" onClick={nextPage} disabled={currentPage === totalPages}>
-            Next
-          </Button>
-        </div>
-      )}
+      {
+        totalPages > 1 && (
+          <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
+            <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
+              Previous
+            </Button>
+            <span data-cy="page-info">
+              Page {currentPage} of {totalPages}
+            </span>
+            <Button data-cy="next-page" onClick={nextPage} disabled={currentPage === totalPages}>
+              Next
+            </Button>
+          </div>
+        )
+      }
 
-      {showAddModal && (
-        <div data-cy="add-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg p-6 w-96">
-            <h2 className="text-lg font-bold mb-4">Add New Site</h2>
-            <Input
-              data-cy="add-site-name-input"
-              placeholder="Site Name (unique)"
-              value={newSite.namesite}
-              onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              data-cy="add-site-location-input"
-              placeholder="Location"
-              value={newSite.location}
-              onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
-              className="mb-4"
-              input name="location"
-            />
-            <Input
-              data-cy="add-site-supervisor-input"
-              placeholder="Supervisor"
-              value={newSite.supervisor}
-              onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
-              className="mb-4"
-              input name="supervisor"
-            />
-            <Input
-              data-cy="add-site-machinecount-input"
-              placeholder="Machine Count"
-              value={newSite.machinecount}
-              onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
-              className="mb-4"
-              input name="machinecount"
-            />
-            <div className="flex justify-end gap-4">
-              <Button data-cy="cancel-add-site" onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
-                Cancel
-              </Button>
-              <Button data-cy="confirm-add-site" onClick={handleAddSite} className="bg-green-500 text-white">
-                Add
-              </Button>
+      {
+        showAddModal && (
+          <div data-cy="add-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+            <div className="bg-white rounded-lg p-6 w-96">
+              <h2 className="text-lg font-bold mb-4">Add New Site</h2>
+              <Input
+                data-cy="add-site-name-input"
+                placeholder="Site Name (unique)"
+                value={newSite.namesite}
+                onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
+                className="mb-4"
+              />
+              <Input
+                data-cy="add-site-location-input"
+                placeholder="Location"
+                value={newSite.location}
+                onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
+                className="mb-4"
+                input name="location"
+              />
+              <Input
+                data-cy="add-site-supervisor-input"
+                placeholder="Supervisor"
+                value={newSite.supervisor}
+                onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
+                className="mb-4"
+                input name="supervisor"
+              />
+              <Input
+                data-cy="add-site-machinecount-input"
+                placeholder="Machine Count"
+                value={newSite.machinecount}
+                onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
+                className="mb-4"
+                input name="machinecount"
+              />
+              <div className="flex justify-end gap-4">
+                <Button data-cy="cancel-add-site" onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
+                  Cancel
+                </Button>
+                <Button data-cy="confirm-add-site" onClick={handleAddSite} className="bg-green-500 text-white">
+                  Add
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
-      {showEditModal && editingSite && (
-        <div data-cy="edit-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg p-6 w-96">
-            <h2 className="text-lg font-bold mb-4">Edit Site</h2>
-            <Input
-              placeholder="Location"
-              value={editingSite.location}
-              onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
-              className="mb-4"
-              data-cy="edit-site-location-input"
-            />
-            <Input
-              placeholder="Supervisor"
-              value={editingSite.supervisor}
-              onChange={(e) => setEditingSite({ ...editingSite, supervisor: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              placeholder="Machine Count"
-              value={editingSite.machinecount}
-              onChange={(e) => setEditingSite({ ...editingSite, machinecount: e.target.value })}
-              className="mb-4"
-            />
-            <div className="flex justify-end gap-4">
-              <Button
-                onClick={() => {
-                  setShowEditModal(false);
-                  setEditingSite(null);
-                }}
-                className="bg-gray-500 text-white"
-              >
-                Cancel
-              </Button>
-              <Button onClick={handleEditSite} className="bg-blue-500 text-white" data-cy="save-changes-button">
-                Save Changes
-              </Button>
+      {
+        showEditModal && editingSite && (
+          <div data-cy="edit-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+            <div className="bg-white rounded-lg p-6 w-96">
+              <h2 className="text-lg font-bold mb-4">Edit Site</h2>
+              <Input
+                placeholder="Location"
+                value={editingSite.location}
+                onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
+                className="mb-4"
+                data-cy="edit-site-location-input"
+              />
+              <Input
+                placeholder="Supervisor"
+                value={editingSite.supervisor}
+                onChange={(e) => setEditingSite({ ...editingSite, supervisor: e.target.value })}
+                className="mb-4"
+              />
+              <Input
+                placeholder="Machine Count"
+                value={editingSite.machinecount}
+                onChange={(e) => setEditingSite({ ...editingSite, machinecount: e.target.value })}
+                className="mb-4"
+              />
+              <div className="flex justify-end gap-4">
+                <Button
+                  onClick={() => {
+                    setShowEditModal(false);
+                    setEditingSite(null);
+                  }}
+                  className="bg-gray-500 text-white"
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleEditSite} className="bg-blue-500 text-white" data-cy="save-changes-button">
+                  Save Changes
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )
+      }
+    </div >
   );
 }
