@@ -471,25 +471,49 @@ export default function MachineList() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Machine</h2>
-            <Input
-              placeholder="Code (unique)"
-              value={newMachine.code}
-              onChange={(e) => setNewMachine({ ...newMachine, code: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              placeholder="Location"
-              value={newMachine.location}
-              onChange={(e) => setNewMachine({ ...newMachine, location: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              placeholder="Technician"
-              value={newMachine.technician}
-              onChange={(e) => setNewMachine({ ...newMachine, technician: e.target.value })}
-              className="mb-4"
-            />
-            <div className="flex justify-end gap-4">
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="machineCode" className="block text-sm font-medium text-gray-700 mb-1">
+                  Machine Code *
+                </label>
+                <Input
+                  id="machineCode"
+                  placeholder="Code (unique)"
+                  value={newMachine.code}
+                  onChange={(e) => setNewMachine({ ...newMachine, code: e.target.value })}
+                  data-cy="add-machine-code-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="machineLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <Input
+                  id="machineLocation"
+                  placeholder="Location"
+                  value={newMachine.location}
+                  onChange={(e) => setNewMachine({ ...newMachine, location: e.target.value })}
+                  data-cy="add-machine-location-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="machineTechnician" className="block text-sm font-medium text-gray-700 mb-1">
+                  Technician *
+                </label>
+                <Input
+                  id="machineTechnician"
+                  placeholder="Technician"
+                  value={newMachine.technician}
+                  onChange={(e) => setNewMachine({ ...newMachine, technician: e.target.value })}
+                  data-cy="add-machine-technician-input"
+                />
+              </div>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+              <p className="text-sm text-gray-500">
+                Default values: Status: Running, Uptime: 100%, Production Status: Healthy
+              </p>
+            </div>
+            <div className="flex justify-end gap-4 mt-6">
               <Button onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
                 Cancel
               </Button>
@@ -504,22 +528,35 @@ export default function MachineList() {
       {showEditModal && editingMachine && (
         <div data-cy="edit-machine-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h2 className="text-lg font-bold mb-4">Edit Machine</h2>
-            <Input
-              placeholder="Location"
-              value={editingMachine.location}
-              onChange={(e) => setEditingMachine({ ...editingMachine, location: e.target.value })}
-              className="mb-4"
-              data-cy="edit-machine-location-input"
-            />
-            <Input
-              placeholder="Technician"
-              value={editingMachine.technician}
-              onChange={(e) => setEditingMachine({ ...editingMachine, technician: e.target.value })}
-              className="mb-4"
-              data-cy="edit-machine-technician-input"
-            />
-            <div className="flex justify-end gap-4">
+            <h2 className="text-lg font-bold mb-4">Edit Machine: {editingMachine.code}</h2>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="editLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <Input
+                  id="editLocation"
+                  placeholder="Enter machine location"
+                  value={editingMachine.location}
+                  onChange={(e) => setEditingMachine({ ...editingMachine, location: e.target.value })}
+                  data-cy="edit-machine-location-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="editTechnician" className="block text-sm font-medium text-gray-700 mb-1">
+                  Technician *
+                </label>
+                <Input
+                  id="editTechnician"
+                  placeholder="Enter technician name"
+                  value={editingMachine.technician}
+                  onChange={(e) => setEditingMachine({ ...editingMachine, technician: e.target.value })}
+                  data-cy="edit-machine-technician-input"
+                />
+              </div>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+            </div>
+            <div className="flex justify-end gap-4 mt-6">
               <Button
                 onClick={() => {
                   setShowEditModal(false);

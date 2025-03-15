@@ -446,37 +446,61 @@ export default function SiteList() {
         <div data-cy="add-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
-            <Input
-              data-cy="add-site-name-input"
-              placeholder="Site Name (unique)"
-              value={newSite.namesite}
-              onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              data-cy="add-site-location-input"
-              placeholder="Location"
-              value={newSite.location}
-              onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
-              className="mb-4"
-              input name="location"
-            />
-            <Input
-              data-cy="add-site-supervisor-input"
-              placeholder="Supervisor"
-              value={newSite.supervisor}
-              onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
-              className="mb-4"
-              input name="supervisor"
-            />
-            <Input
-              data-cy="add-site-machinecount-input"
-              placeholder="Machine Count"
-              value={newSite.machinecount}
-              onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
-              className="mb-4"
-              input name="machinecount"
-            />
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="siteName" className="block text-sm font-medium text-gray-700 mb-1">
+                  Site Name *
+                </label>
+                <Input
+                  id="siteName"
+                  data-cy="add-site-name-input"
+                  placeholder="Enter unique site name"
+                  value={newSite.namesite}
+                  onChange={(e) => setNewSite({ ...newSite, namesite: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <Input
+                  id="location"
+                  data-cy="add-site-location-input"
+                  placeholder="Enter site location"
+                  value={newSite.location}
+                  onChange={(e) => setNewSite({ ...newSite, location: e.target.value })}
+                  name="location"
+                />
+              </div>
+              <div>
+                <label htmlFor="supervisor" className="block text-sm font-medium text-gray-700 mb-1">
+                  Supervisor *
+                </label>
+                <Input
+                  id="supervisor"
+                  data-cy="add-site-supervisor-input"
+                  placeholder="Enter supervisor name"
+                  value={newSite.supervisor}
+                  onChange={(e) => setNewSite({ ...newSite, supervisor: e.target.value })}
+                  name="supervisor"
+                />
+              </div>
+              <div>
+                <label htmlFor="machineCount" className="block text-sm font-medium text-gray-700 mb-1">
+                  Machine Count *
+                </label>
+                <Input
+                  id="machineCount"
+                  data-cy="add-site-machinecount-input"
+                  placeholder="Enter number of machines"
+                  value={newSite.machinecount}
+                  onChange={(e) => setNewSite({ ...newSite, machinecount: e.target.value })}
+                  name="machinecount"
+                  type="number"
+                />
+              </div>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+            </div>
             <div className="flex justify-end gap-4">
               <Button data-cy="cancel-add-site" onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
                 Cancel
@@ -492,26 +516,45 @@ export default function SiteList() {
       {showEditModal && editingSite && (
         <div data-cy="edit-site-modal" className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h2 className="text-lg font-bold mb-4">Edit Site</h2>
-            <Input
-              placeholder="Location"
-              value={editingSite.location}
-              onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
-              className="mb-4"
-              data-cy="edit-site-location-input"
-            />
-            <Input
-              placeholder="Supervisor"
-              value={editingSite.supervisor}
-              onChange={(e) => setEditingSite({ ...editingSite, supervisor: e.target.value })}
-              className="mb-4"
-            />
-            <Input
-              placeholder="Machine Count"
-              value={editingSite.machinecount}
-              onChange={(e) => setEditingSite({ ...editingSite, machinecount: e.target.value })}
-              className="mb-4"
-            />
+            <h2 className="text-lg font-bold mb-4">Edit Site: {editingSite.namesite}</h2>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="editLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <Input
+                  id="editLocation"
+                  placeholder="Enter site location"
+                  value={editingSite.location}
+                  onChange={(e) => setEditingSite({ ...editingSite, location: e.target.value })}
+                  data-cy="edit-site-location-input"
+                />
+              </div>
+              <div>
+                <label htmlFor="editSupervisor" className="block text-sm font-medium text-gray-700 mb-1">
+                  Supervisor *
+                </label>
+                <Input
+                  id="editSupervisor"
+                  placeholder="Enter supervisor name"
+                  value={editingSite.supervisor}
+                  onChange={(e) => setEditingSite({ ...editingSite, supervisor: e.target.value })}
+                />
+              </div>
+              <div>
+                <label htmlFor="editMachineCount" className="block text-sm font-medium text-gray-700 mb-1">
+                  Machine Count *
+                </label>
+                <Input
+                  id="editMachineCount"
+                  placeholder="Enter number of machines"
+                  value={editingSite.machinecount}
+                  onChange={(e) => setEditingSite({ ...editingSite, machinecount: e.target.value })}
+                  type="number"
+                />
+              </div>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+            </div>
             <div className="flex justify-end gap-4">
               <Button
                 onClick={() => {
