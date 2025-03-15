@@ -63,17 +63,19 @@ export const AuthProvider = ({ children }) => {
         role: decoded.role || "",
       };
       setUser(user);
-      toast.success("Inloggen succesvol!");
+      toast.success("Login successful!");
+
       return true;
     } catch (error) {
-      console.error("Inloggen mislukt:", error);
-      if (error.response && error.response.status === 401) {
-        toast.error("Ongeldige e-mail of wachtwoord.");
-      } else if (error.response && error.response.status >= 500) {
-        toast.error("Serverfout. Probeer het later opnieuw.");
+      console.error("Login failed:", error);
+
+      if (error.response?.status === 401) {
+        toast.error("Invalid email or password.");
+      } else if (error.response?.status >= 500) {
+        toast.error("Server error. Please try again later.");
       } else {
         toast.error(
-          "Er is een netwerkfout opgetreden. Controleer uw verbinding en probeer het opnieuw."
+          "A network error occurred. Please check your connection and try again."
         );
       }
       return false;
@@ -84,7 +86,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem(JWT_TOKEN_KEY);
     setUser(null);
     navigate("/login");
-    toast.info("U bent uitgelogd.");
+    toast.info("You have been logged out.");
   }, [navigate]);
 
   const value = useMemo(
