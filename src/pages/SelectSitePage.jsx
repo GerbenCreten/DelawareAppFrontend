@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner"; 
+
 import {
   Table,
   TableHeader,
@@ -27,11 +29,11 @@ import {
   fetchLocations,
 } from "../api/sites";
 import { fetchResponsibleUsers } from "../api/users";
-import { useAuth } from "../contexts/Auth.context"; 
+import { useAuth } from "../contexts/Auth.context";
 
 export default function SelectSite() {
   const navigate = useNavigate();
-  const { user } = useAuth(); 
+  const { user } = useAuth();
 
   const [sites, setSites] = useState([]);
   const [selectedSites, setSelectedSites] = useState([]);
@@ -53,6 +55,9 @@ export default function SelectSite() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingSite, setEditingSite] = useState(null);
 
+  const isManager = user?.role === "Manager";
+  const isAdmin = user?.role === "Admin";
+
   useEffect(() => {
     loadSites();
   }, []);
@@ -63,6 +68,7 @@ export default function SelectSite() {
       setSites(data);
     } catch (error) {
       console.error("Error fetching sites:", error);
+      toast.error("Failed to load sites.");
     }
   }
 
@@ -74,7 +80,6 @@ export default function SelectSite() {
       const rowsPerPage = Math.floor(availableHeight / rowHeight);
       setSitesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
     }
-
     calculateSitesPerPage();
     window.addEventListener("resize", calculateSitesPerPage);
     return () => window.removeEventListener("resize", calculateSitesPerPage);
@@ -102,11 +107,12 @@ export default function SelectSite() {
   }, [sites, searchTerm]);
 
   const sortedSites = React.useMemo(() => {
-    let sortable = [...filteredSites];
+    const data = [...filteredSites];
     if (sortConfig.key) {
-      sortable.sort((a, b) => {
+      data.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
+
         if (sortConfig.key === "machineCount") {
           const aNum = parseInt(aValue, 10);
           const bNum = parseInt(bValue, 10);
@@ -120,7 +126,7 @@ export default function SelectSite() {
         return 0;
       });
     }
-    return sortable;
+    return data;
   }, [filteredSites, sortConfig]);
 
   const totalPages = Math.ceil(sortedSites.length / sitesPerPage);
@@ -136,8 +142,6 @@ export default function SelectSite() {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
-  const isManager = user?.role === "Manager";
-  const isAdmin = user?.role === "Admin";
 
   const handleOpenAddModal = async () => {
     try {
@@ -147,13 +151,14 @@ export default function SelectSite() {
       setLocations(locs);
     } catch (err) {
       console.error("Error fetching data for add modal:", err);
+      toast.error("Failed to fetch user/locations.");
     }
     setShowAddModal(true);
   };
 
   const handleAddSite = async () => {
     if (!newSite.name || !newSite.addressId || !newSite.responsible) {
-      alert("All fields are required to add a site.");
+      toast.error("All fields are required to add a site.");
       return;
     }
     try {
@@ -162,6 +167,7 @@ export default function SelectSite() {
         addressId: Number(newSite.addressId),
         coordinator: Number(newSite.responsible),
       });
+      toast.success(`Site "${newSite.name}" added successfully!`);
 
       const updatedSites = await fetchSites();
       setSites(updatedSites);
@@ -170,6 +176,7 @@ export default function SelectSite() {
       setNewSite({ name: "", addressId: "", responsible: "" });
     } catch (error) {
       console.error("Error adding site:", error);
+      toast.error("Failed to add site.");
     }
   };
 
@@ -181,6 +188,7 @@ export default function SelectSite() {
       setLocations(locs);
     } catch (err) {
       console.error("Error fetching data for edit modal:", err);
+      toast.error("Failed to fetch user/locations for edit.");
     }
     setEditingSite(site);
     setShowEditModal(true);
@@ -188,7 +196,7 @@ export default function SelectSite() {
 
   const handleEditSite = async () => {
     if (!editingSite.name || !editingSite.location) {
-      alert("Name and Location are required to edit a site.");
+      toast.error("Name and Location are required to edit a site.");
       return;
     }
     const payload = {
@@ -198,6 +206,8 @@ export default function SelectSite() {
     };
     try {
       const updatedSite = await updateSite(editingSite.id, payload);
+      toast.success(`Site "${updatedSite.name}" updated successfully!`);
+
       setSites((prev) =>
         prev.map((s) => (s.id === updatedSite.id ? updatedSite : s))
       );
@@ -205,24 +215,28 @@ export default function SelectSite() {
       setEditingSite(null);
     } catch (error) {
       console.error("Error updating site:", error);
+      toast.error("Failed to update site.");
     }
   };
 
   const handleDeleteSelected = () => {
+    if (selectedSites.length === 0) return;
     const confirmed = window.confirm(
       `Are you sure you want to delete ${selectedSites.length} selected sites?`
     );
-    if (confirmed) {
-      selectedSites.forEach(async (siteId) => {
-        try {
-          await deleteSite(siteId);
-        } catch (error) {
-          console.error("Error deleting site:", error);
-        }
-      });
-      setSites((prev) => prev.filter((site) => !selectedSites.includes(site.id)));
-      setSelectedSites([]);
-    }
+    if (!confirmed) return;
+
+    selectedSites.forEach(async (siteId) => {
+      try {
+        await deleteSite(siteId);
+      } catch (error) {
+        console.error("Error deleting site:", error);
+        toast.error("Failed to delete some sites.");
+      }
+    });
+    toast.success(`Successfully deleted ${selectedSites.length} sites`);
+    setSites((prev) => prev.filter((site) => !selectedSites.includes(site.id)));
+    setSelectedSites([]);
   };
 
   const handleSelectAll = (checked) => {
@@ -240,213 +254,228 @@ export default function SelectSite() {
   );
 
   return (
-    <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="select-site-container">
-      <div className="flex items-center justify-between mb-4">
-        <div className="w-96">
-          <Input
-            data-cy="search-input"
-            placeholder="Search site..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="w-full"
-          />
-        </div>
-        {isManager && (
-          <div className="flex items-center gap-4">
-            {selectedSites.length > 0 && (
+    <>
+      <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="select-site-container">
+        <div className="flex items-center justify-between mb-4">
+          <div className="w-96">
+            <Input
+              data-cy="search-input"
+              placeholder="Search site..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full"
+            />
+          </div>
+          {isManager && (
+            <div className="flex items-center gap-4">
+              {selectedSites.length > 0 && (
+                <Button
+                  data-cy="delete-selected-button"
+                  onClick={handleDeleteSelected}
+                  className="bg-red-500 text-white hover:opacity-90"
+                >
+                  Delete Selected ({selectedSites.length})
+                </Button>
+              )}
               <Button
-                data-cy="delete-selected-button"
-                onClick={handleDeleteSelected}
-                className="bg-red-500 text-white hover:opacity-90"
+                data-cy="add-site-button"
+                onClick={handleOpenAddModal}
+                className="bg-green-500 text-white"
               >
-                Delete Selected ({selectedSites.length})
+                Add Site
               </Button>
-            )}
+            </div>
+          )}
+        </div>
+
+        <Table className="border bg-white" data-cy="sites-table">
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                {isManager && (
+                  <Checkbox
+                    data-cy="select-all-checkbox"
+                    checked={
+                      selectedSites.length === currentSites.length &&
+                      currentSites.length > 0
+                    }
+                    onCheckedChange={(checked) => handleSelectAll(checked)}
+                  />
+                )}
+              </TableHead>
+              <TableHead>
+                <button
+                  data-cy="sort-name"
+                  onClick={() => handleSort("name")}
+                  className="flex items-center"
+                >
+                  Site Name {renderSortIcon()}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  onClick={() => handleSort("location")}
+                  className="flex items-center"
+                >
+                  Location {renderSortIcon()}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  onClick={() => handleSort("responsible")}
+                  className="flex items-center"
+                >
+                  Supervisor {renderSortIcon()}
+                </button>
+              </TableHead>
+              <TableHead>
+                <button
+                  onClick={() => handleSort("machineCount")}
+                  className="flex items-center"
+                >
+                  Machine Count {renderSortIcon()}
+                </button>
+              </TableHead>
+              {isManager && <TableHead>Actions</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {currentSites.map((site) => (
+              <TableRow
+                key={site.id}
+                data-cy={`site-row-${site.id}`}
+                className="cursor-pointer hover:bg-gray-50 h-11"
+                onClick={(e) => {
+                  if (
+                    e.target.closest("button") ||
+                    e.target.closest("[role='checkbox']")
+                  ) {
+                    return;
+                  }
+                  navigate("/home", { state: { siteId: site.id } });
+                }}
+              >
+                <TableCell>
+                  {isManager && (
+                    <Checkbox
+                      data-cy={`site-checkbox-${site.id}`}
+                      checked={selectedSites.includes(site.id)}
+                      onCheckedChange={(checked) => handleSelectRow(site.id, checked)}
+                    />
+                  )}
+                </TableCell>
+                <TableCell data-cy={`site-name-${site.id}`} className="py-4">
+                  {site.name}
+                </TableCell>
+                <TableCell data-cy="site-location" className="py-4">
+                  {site.location}
+                </TableCell>
+                <TableCell className="py-4">{site.responsible}</TableCell>
+                <TableCell className="py-4">{site.machineCount}</TableCell>
+                {isManager && (
+                  <TableCell data-cy="site-actions">
+                    <div className="flex items-center gap-2">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="h-4 w-4" data-cy="3dotmenu" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                          <DropdownMenuItem>
+                            <Button
+                              data-cy="edit-site-button"
+                              onClick={() => handleOpenEditModal(site)}
+                              className="w-full justify-start"
+                              variant="ghost"
+                              size="sm"
+                            >
+                              Edit
+                            </Button>
+                          </DropdownMenuItem>
+                          {isAdmin && (
+                            <DropdownMenuItem>
+                              <Button
+                                data-cy="admin-dashboard-button"
+                                onClick={() => {
+                                  navigate("/adminpanel", {
+                                    state: { siteId: site.id },
+                                  });
+                                }}
+                                className="w-full justify-start"
+                                variant="ghost"
+                                size="sm"
+                              >
+                                Admin Dashboard
+                              </Button>
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={async () => {
+                          const confirmed = window.confirm(
+                            `Are you sure you want to delete site "${site.name}"?`
+                          );
+                          if (confirmed) {
+                            try {
+                              await deleteSite(site.id);
+                              setSites((prev) =>
+                                prev.filter((s) => s.id !== site.id)
+                              );
+                              toast.success(`Site "${site.name}" deleted.`);
+                            } catch (error) {
+                              console.error("Error deleting site:", error);
+                              toast.error("Failed to delete site.");
+                            }
+                          }
+                        }}
+                      >
+                        <Trash className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        {totalPages > 1 && (
+          <div
+            className="flex justify-between items-center mt-4"
+            data-cy="pagination-controls"
+          >
             <Button
-              data-cy="add-site-button"
-              onClick={handleOpenAddModal}
-              className="bg-green-500 text-white"
+              data-cy="prev-page"
+              onClick={prevPage}
+              disabled={currentPage === 1}
             >
-              Add Site
+              Previous
+            </Button>
+            <span data-cy="page-info">
+              Page {currentPage} of {totalPages}
+            </span>
+            <Button
+              data-cy="next-page"
+              onClick={nextPage}
+              disabled={currentPage === totalPages}
+            >
+              Next
             </Button>
           </div>
         )}
       </div>
 
-      <Table className="border bg-white" data-cy="sites-table">
-        <TableHeader>
-          <TableRow>
-            <TableHead>
-              {isManager && (
-                <Checkbox
-                  data-cy="select-all-checkbox"
-                  checked={
-                    selectedSites.length === currentSites.length &&
-                    currentSites.length > 0
-                  }
-                  onCheckedChange={(checked) => handleSelectAll(checked)}
-                />
-              )}
-            </TableHead>
-            <TableHead>
-              <button
-                data-cy="sort-name"
-                onClick={() => handleSort("name")}
-                className="flex items-center"
-              >
-                Site Name {renderSortIcon()}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button
-                onClick={() => handleSort("location")}
-                className="flex items-center"
-              >
-                Location {renderSortIcon()}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button
-                onClick={() => handleSort("responsible")}
-                className="flex items-center"
-              >
-                Supervisor {renderSortIcon()}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button
-                onClick={() => handleSort("machineCount")}
-                className="flex items-center"
-              >
-                Machine Count {renderSortIcon()}
-              </button>
-            </TableHead>
-            {isManager && <TableHead>Actions</TableHead>}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {currentSites.map((site) => (
-            <TableRow
-              key={site.id}
-              data-cy={`site-row-${site.id}`}
-              className="cursor-pointer hover:bg-gray-50 h-11"
-              onClick={(e) => {
-                if (
-                  e.target.closest("button") ||
-                  e.target.closest("[role='checkbox']")
-                ) {
-                  return;
-                }
-                navigate("/home", { state: { siteId: site.id } });
-              }}
-            >
-              <TableCell>
-                {isManager && (
-                  <Checkbox
-                    data-cy={`site-checkbox-${site.id}`}
-                    checked={selectedSites.includes(site.id)}
-                    onCheckedChange={(checked) => handleSelectRow(site.id, checked)}
-                  />
-                )}
-              </TableCell>
-              <TableCell data-cy={`site-name-${site.id}`} className="py-4">
-                {site.name}
-              </TableCell>
-              <TableCell data-cy="site-location" className="py-4">
-                {site.location}
-              </TableCell>
-              <TableCell className="py-4">{site.responsible}</TableCell>
-              <TableCell className="py-4">{site.machineCount}</TableCell>
-              {isManager && (
-                <TableCell data-cy="site-actions">
-                  <div className="flex items-center gap-2">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="h-4 w-4" data-cy="3dotmenu" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent>
-                        {}
-                        <DropdownMenuItem>
-                          <Button
-                            data-cy="edit-site-button"
-                            onClick={() => handleOpenEditModal(site)}
-                            className="w-full justify-start"
-                            variant="ghost"
-                            size="sm"
-                          >
-                            Edit
-                          </Button>
-                        </DropdownMenuItem>
-                        {}
-                        {isAdmin && (
-                          <DropdownMenuItem>
-                            <Button
-                              data-cy="admin-dashboard-button"
-                              onClick={() => {
-                                navigate("/adminpanel", { state: { siteId: site.id } });
-                              }}
-                              className="w-full justify-start"
-                              variant="ghost"
-                              size="sm"
-                            >
-                              Admin Dashboard
-                            </Button>
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={async () => {
-                        const confirmed = window.confirm(
-                          `Are you sure you want to delete site "${site.name}"?`
-                        );
-                        if (confirmed) {
-                          try {
-                            await deleteSite(site.id);
-                            setSites((prev) =>
-                              prev.filter((s) => s.id !== site.id)
-                            );
-                          } catch (error) {
-                            console.error("Error deleting site:", error);
-                          }
-                        }
-                      }}
-                    >
-                      <Trash className="h-4 w-4 text-red-500" />
-                    </Button>
-                  </div>
-                </TableCell>
-              )}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-
-      {totalPages > 1 && (
-        <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
-          <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
-            Previous
-          </Button>
-          <span data-cy="page-info">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button data-cy="next-page" onClick={nextPage} disabled={currentPage === totalPages}>
-            Next
-          </Button>
-        </div>
-      )}
-
       {showAddModal && (
         <div
           data-cy="add-site-modal"
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/30"
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
@@ -464,7 +493,9 @@ export default function SelectSite() {
             <select
               className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
               value={newSite.addressId}
-              onChange={(e) => setNewSite({ ...newSite, addressId: e.target.value })}
+              onChange={(e) =>
+                setNewSite({ ...newSite, addressId: e.target.value })
+              }
               data-cy="add-site-location-dropdown"
             >
               <option value="">-- Select a Location --</option>
@@ -513,7 +544,7 @@ export default function SelectSite() {
       {showEditModal && editingSite && (
         <div
           data-cy="edit-site-modal"
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center"
+          className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-black/30"
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Site</h2>
@@ -584,6 +615,6 @@ export default function SelectSite() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
