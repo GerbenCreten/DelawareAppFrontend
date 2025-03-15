@@ -15,7 +15,11 @@ const AddUser = ({ onClose, userId }) => {
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [address, setAddress] = useState("");
+  const [country, setCountry] = useState(""); // New country field
+  const [place, setPlace] = useState(""); // New place field
+  const [street, setStreet] = useState(""); // New street field
+  const [number, setNumber] = useState(""); // New number field
+  const [postcode, setPostcode] = useState(""); // New postcode field
   const [email, setEmail] = useState("");
   const [gsm, setGsm] = useState("");
   const [password, setPassword] = useState(""); // New password field
@@ -46,7 +50,11 @@ const AddUser = ({ onClose, userId }) => {
           setName(userData.lastname);
           setFirstName(userData.firstname);
           setBirthDate(userData.dateOfBirth.split('T')[0]);
-          setAddress(userData.addressId);
+          setCountry(userData.country);
+          setPlace(userData.place);
+          setStreet(userData.street);
+          setNumber(userData.number);
+          setPostcode(userData.postcode);
           setEmail(userData.email);
           setGsm(userData.phone);
           setRole(Object.keys(roleMapping).find(key => roleMapping[key] === userData.roleId));
@@ -65,6 +73,11 @@ const AddUser = ({ onClose, userId }) => {
       firstname: firstName,
       lastname: name,
       birthDate,
+      country,
+      place,
+      street,
+      number,
+      postcode,
       email,
       gsm,
       addressId: 1, // Assuming addressId is 1 for now
@@ -151,15 +164,67 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Address field */}
+            {/* Country field */}
             <div className="space-y-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="country">Country</Label>
               <Input
-                id="address"
-                type="number"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="Enter Address"
+                id="country"
+                type="text"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="Enter Country"
+                required
+              />
+            </div>
+
+            {/* Place field */}
+            <div className="space-y-2">
+              <Label htmlFor="place">Place</Label>
+              <Input
+                id="place"
+                type="text"
+                value={place}
+                onChange={(e) => setPlace(e.target.value)}
+                placeholder="Enter Place"
+                required
+              />
+            </div>
+
+            {/* Street field */}
+            <div className="space-y-2">
+              <Label htmlFor="street">Street</Label>
+              <Input
+                id="street"
+                type="text"
+                value={street}
+                onChange={(e) => setStreet(e.target.value)}
+                placeholder="Enter Street"
+                required
+              />
+            </div>
+
+            {/* Number field */}
+            <div className="space-y-2">
+              <Label htmlFor="number">Number</Label>
+              <Input
+                id="number"
+                type="text"
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                placeholder="Enter Number"
+                required
+              />
+            </div>
+
+            {/* Postcode field */}
+            <div className="space-y-2">
+              <Label htmlFor="postcode">Postcode</Label>
+              <Input
+                id="postcode"
+                type="text"
+                value={postcode}
+                onChange={(e) => setPostcode(e.target.value)}
+                placeholder="Enter Postcode"
                 required
               />
             </div>
