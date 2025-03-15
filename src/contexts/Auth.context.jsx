@@ -6,12 +6,12 @@ import React, {
   useContext,
   useEffect,
 } from "react";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { jwtDecode } from "jwt-decode";
 import { loginUser } from "../api/auth";
 
-  export const JWT_TOKEN_KEY = 'jwtToken';
+export const JWT_TOKEN_KEY = 'jwtToken';
 
 const AuthContext = createContext(undefined);
 
@@ -67,20 +67,20 @@ export const AuthProvider = ({ children }) => {
       };
 
       setUser(user);
-      toast.success("Inloggen succesvol!");
+      toast.success("Login successful!");
 
       return true;
     } catch (error) {
-      console.error("Inloggen mislukt:", error);
+      console.error("Login failed:", error);
 
       if (error.response?.status === 401) {
-        toast.error("Ongeldige e-mail of wachtwoord.");
+        toast.error("Invalid email or password.");
       } else if (error.response?.status >= 500) {
-        toast.error("Serverfout. Probeer het later opnieuw.");
+        toast.error("Server error. Please try again later.");
       } else {
         console.log(error);
         toast.error(
-          "Er is een netwerkfout opgetreden. Controleer uw verbinding en probeer het opnieuw."
+          "A network error occurred. Please check your connection and try again."
         );
       }
       return false;
@@ -90,8 +90,8 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem("jwtToken");
     setUser(null);
-    navigate("/login"); 
-    toast.info("U bent uitgelogd.");
+    navigate("/login");
+    toast.info("You have been logged out.");
   }, [navigate]);
 
   const value = useMemo(
