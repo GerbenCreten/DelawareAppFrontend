@@ -22,6 +22,7 @@ import {
   MoreVertical,
   ArrowUpDown,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const mockData = [
 
@@ -198,11 +199,11 @@ export default function SiteList() {
 
   const handleAddSite = () => {
     if (!newSite.namesite || !newSite.location || !newSite.supervisor || !newSite.machinecount) {
-      alert("All fields are required to add a site.");
+      toast.error("All fields are required to add a site");
       return;
     }
     if (sites.some((site) => site.namesite === newSite.namesite)) {
-      alert("Site name must be unique.");
+      toast.error("Site name must be unique");
       return;
     }
     setSites((prevSites) => [...prevSites, newSite]);
@@ -213,11 +214,12 @@ export default function SiteList() {
       supervisor: "",
       machinecount: "",
     });
+    toast.success(`Site ${newSite.namesite} has been added successfully`);
   };
 
   const handleEditSite = () => {
     if (!editingSite.namesite || !editingSite.location || !editingSite.supervisor || !editingSite.machinecount) {
-      alert("All fields are required to edit a site.");
+      toast.error("All fields are required");
       return;
     }
 
@@ -228,6 +230,7 @@ export default function SiteList() {
     );
     setShowEditModal(false);
     setEditingSite(null);
+    toast.success(`Site ${editingSite.namesite} has been updated successfully`);
   };
 
   const handleDeleteSelected = () => {
@@ -239,6 +242,7 @@ export default function SiteList() {
         prevSites.filter((site) => !selectedSites.includes(site.namesite))
       );
       setSelectedSites([]);
+      toast.success(`Successfully deleted ${selectedSites.length} sites`);
     }
   };
 
@@ -410,6 +414,7 @@ export default function SiteList() {
                           setSites((prevSites) =>
                             prevSites.filter((s) => s.namesite !== site.namesite)
                           );
+                          toast.success(`Site ${site.namesite} has been deleted successfully`);
                         }
                       }}
                     >
