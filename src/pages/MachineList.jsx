@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { toast, Toaster } from "sonner";
 import {
   Table,
   TableHeader,
@@ -232,11 +233,18 @@ export default function MachineList() {
 
   const toggleStatus = (code) => {
     setMachines((prevMachines) =>
-      prevMachines.map((machine) =>
-        machine.code === code
-          ? { ...machine, status: machine.status === "Running" ? "Stopped" : "Running" }
-          : machine
-      )
+      prevMachines.map((machine) => {
+        if (machine.code === code) {
+          const newStatus = machine.status === "Running" ? "Stopped" : "Running";
+          if (newStatus === "Running") {
+            toast.success(`Machine ${code} is now running`);
+          } else {
+            toast.warning(`Machine ${code} has been stopped`);
+          }
+          return { ...machine, status: newStatus };
+        }
+        return machine;
+      })
     );
   };
 
@@ -268,6 +276,7 @@ export default function MachineList() {
 
   return (
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
+      <Toaster />
       <div className="flex items-center justify-between mb-4">
         <Input
           placeholder="Search machine..."
