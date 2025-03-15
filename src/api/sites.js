@@ -1,8 +1,6 @@
-// apiFile.js
 import apiClient from "./axiosInstance";
 
 export const fetchSites = () => {
-  // This ensures we return just the array
   return apiClient.get("/sites").then((response) => response.data.items);
 };
 
@@ -16,4 +14,8 @@ export const updateSite = (id, updatedSiteData) => {
 
 export const deleteSite = (id) => {
   return apiClient.delete(`/sites/${id}`).then((res) => res.data);
+};
+
+export const fetchLocations = () => {
+  return apiClient.get("/sites/locations").then((response) => response.data.items);
 };

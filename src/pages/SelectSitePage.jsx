@@ -18,63 +18,67 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { Trash, MoreVertical, ArrowUpDown } from "lucide-react";
-import { fetchSites, createSite, updateSite, deleteSite } from "../api/sites";
+
+import {
+  fetchSites,
+  createSite,
+  updateSite,
+  deleteSite,
+  fetchLocations,
+} from "../api/sites";
+import { fetchResponsibleUsers } from "../api/users";
+import { useAuth } from "../contexts/Auth.context"; 
 
 export default function SelectSite() {
   const navigate = useNavigate();
+  const { user } = useAuth(); 
 
-  // sites should now include:
-  //   id, name, location (displayed city), addressId, coordinator (numeric id), responsible (display string), machineCount
   const [sites, setSites] = useState([]);
   const [selectedSites, setSelectedSites] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [sitesPerPage, setSitesPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
-  const [isManager] = useState(true);
 
-  // For adding a site, assume the user supplies an Address ID directly.
+  const [responsibleUsers, setResponsibleUsers] = useState([]);
+  const [locations, setLocations] = useState([]);
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [newSite, setNewSite] = useState({
     name: "",
-    addressId: "", // numeric id (as string for input, then converted)
-    responsible: "", // you may want this to be a numeric input or a select in a real app
-    machineCount: "",
+    addressId: "",
+    responsible: "",
   });
 
-  // For editing a site, we store the full site object as returned from GET.
-  // That object includes both a display location and the underlying addressId,
-  // as well as a numeric coordinator id and the supervisor's display name.
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingSite, setEditingSite] = useState(null);
 
-  // Calculate rows per page based on available window height.
-  const calculateSitesPerPage = () => {
-    const rowHeight = 60;
-    const headerHeight = 160;
-    const availableHeight = window.innerHeight - headerHeight;
-    const rowsPerPage = Math.floor(availableHeight / rowHeight);
-    setSitesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
-  };
+  useEffect(() => {
+    loadSites();
+  }, []);
+
+  async function loadSites() {
+    try {
+      const data = await fetchSites();
+      setSites(data);
+    } catch (error) {
+      console.error("Error fetching sites:", error);
+    }
+  }
 
   useEffect(() => {
+    function calculateSitesPerPage() {
+      const rowHeight = 60;
+      const headerHeight = 160;
+      const availableHeight = window.innerHeight - headerHeight;
+      const rowsPerPage = Math.floor(availableHeight / rowHeight);
+      setSitesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
+    }
+
     calculateSitesPerPage();
     window.addEventListener("resize", calculateSitesPerPage);
-    return () => {
-      window.removeEventListener("resize", calculateSitesPerPage);
-    };
+    return () => window.removeEventListener("resize", calculateSitesPerPage);
   }, []);
-
-  // Fetch sites on mount.
-  useEffect(() => {
-    fetchSites()
-      .then((data) => setSites(data))
-      .catch((error) => console.error("Error fetching sites:", error));
-  }, []);
-
-  useEffect(() => {
-    calculateSitesPerPage();
-  }, [sites]);
 
   const handleSort = (key) => {
     let direction = "ascending";
@@ -119,80 +123,89 @@ export default function SelectSite() {
     return sortable;
   }, [filteredSites, sortConfig]);
 
-  const indexOfLastSite = currentPage * sitesPerPage;
-  const indexOfFirstSite = indexOfLastSite - sitesPerPage;
-  const currentSites = sortedSites.slice(indexOfFirstSite, indexOfLastSite);
   const totalPages = Math.ceil(sortedSites.length / sitesPerPage);
+  const currentSites = sortedSites.slice(
+    (currentPage - 1) * sitesPerPage,
+    currentPage * sitesPerPage
+  );
 
   const nextPage = () => {
     if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
-
   const prevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
-  const handleAddSite = () => {
-    if (
-      !newSite.name ||
-      !newSite.addressId ||
-      !newSite.responsible ||
-      !newSite.machineCount
-    ) {
+  const isManager = user?.role === "Manager";
+  const isAdmin = user?.role === "Admin";
+
+  const handleOpenAddModal = async () => {
+    try {
+      const users = await fetchResponsibleUsers();
+      setResponsibleUsers(users);
+      const locs = await fetchLocations();
+      setLocations(locs);
+    } catch (err) {
+      console.error("Error fetching data for add modal:", err);
+    }
+    setShowAddModal(true);
+  };
+
+  const handleAddSite = async () => {
+    if (!newSite.name || !newSite.addressId || !newSite.responsible) {
       alert("All fields are required to add a site.");
       return;
     }
-    const payload = {
-      name: newSite.name,
-      addressId: Number(newSite.addressId),
-      coordinator: Number(newSite.responsible),
-      machineCount: Number(newSite.machineCount),
-    };
-    createSite(payload)
-      .then((createdSite) => {
-        setSites((prev) => [...prev, createdSite]);
-        setShowAddModal(false);
-        setNewSite({
-          name: "",
-          addressId: "",
-          responsible: "",
-          machineCount: "",
-        });
-      })
-      .catch((error) => {
-        console.error("Error adding site:", error);
+    try {
+      await createSite({
+        name: newSite.name,
+        addressId: Number(newSite.addressId),
+        coordinator: Number(newSite.responsible),
       });
+
+      const updatedSites = await fetchSites();
+      setSites(updatedSites);
+
+      setShowAddModal(false);
+      setNewSite({ name: "", addressId: "", responsible: "" });
+    } catch (error) {
+      console.error("Error adding site:", error);
+    }
   };
 
-  // Update handler now uses the stored coordinator (numeric) value,
-  // rather than trying to convert a name.
-  const handleEditSite = () => {
-    if (
-      !editingSite.name ||
-      !editingSite.location ||
-      !editingSite.machineCount
-    ) {
-      alert("All fields are required to edit a site.");
+  const handleOpenEditModal = async (site) => {
+    try {
+      const users = await fetchResponsibleUsers();
+      setResponsibleUsers(users);
+      const locs = await fetchLocations();
+      setLocations(locs);
+    } catch (err) {
+      console.error("Error fetching data for edit modal:", err);
+    }
+    setEditingSite(site);
+    setShowEditModal(true);
+  };
+
+  const handleEditSite = async () => {
+    if (!editingSite.name || !editingSite.location) {
+      alert("Name and Location are required to edit a site.");
       return;
     }
-    // Build the update payload using the stored addressId and coordinator.
     const payload = {
       name: editingSite.name,
-      addressId: editingSite.addressId, // stored numeric id from GET
-      coordinator: editingSite.coordinator, // stored numeric coordinator id
-      machineCount: Number(editingSite.machineCount),
+      addressId: Number(editingSite.addressId),
+      coordinator: Number(editingSite.coordinator),
     };
-    updateSite(editingSite.id, payload)
-      .then((updatedSite) => {
-        setSites((prev) =>
-          prev.map((site) => (site.id === updatedSite.id ? updatedSite : site))
-        );
-        setShowEditModal(false);
-        setEditingSite(null);
-      })
-      .catch((error) => {
-        console.error("Error updating site:", error);
-      });
+    try {
+      const updatedSite = await updateSite(editingSite.id, payload);
+      setSites((prev) =>
+        prev.map((s) => (s.id === updatedSite.id ? updatedSite : s))
+      );
+      setShowEditModal(false);
+      setEditingSite(null);
+    } catch (error) {
+      console.error("Error updating site:", error);
+    }
   };
 
   const handleDeleteSelected = () => {
@@ -200,10 +213,12 @@ export default function SelectSite() {
       `Are you sure you want to delete ${selectedSites.length} selected sites?`
     );
     if (confirmed) {
-      selectedSites.forEach((siteId) => {
-        deleteSite(siteId).catch((error) =>
-          console.error("Error deleting site:", error)
-        );
+      selectedSites.forEach(async (siteId) => {
+        try {
+          await deleteSite(siteId);
+        } catch (error) {
+          console.error("Error deleting site:", error);
+        }
       });
       setSites((prev) => prev.filter((site) => !selectedSites.includes(site.id)));
       setSelectedSites([]);
@@ -226,7 +241,6 @@ export default function SelectSite() {
 
   return (
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden" data-cy="select-site-container">
-      {/* Top Bar */}
       <div className="flex items-center justify-between mb-4">
         <div className="w-96">
           <Input
@@ -253,7 +267,7 @@ export default function SelectSite() {
             )}
             <Button
               data-cy="add-site-button"
-              onClick={() => setShowAddModal(true)}
+              onClick={handleOpenAddModal}
               className="bg-green-500 text-white"
             >
               Add Site
@@ -262,7 +276,6 @@ export default function SelectSite() {
         )}
       </div>
 
-      {/* Sites Table */}
       <Table className="border bg-white" data-cy="sites-table">
         <TableHeader>
           <TableRow>
@@ -357,13 +370,11 @@ export default function SelectSite() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
+                        {}
                         <DropdownMenuItem>
                           <Button
                             data-cy="edit-site-button"
-                            onClick={() => {
-                              setEditingSite(site);
-                              setShowEditModal(true);
-                            }}
+                            onClick={() => handleOpenEditModal(site)}
                             className="w-full justify-start"
                             variant="ghost"
                             size="sm"
@@ -371,40 +382,40 @@ export default function SelectSite() {
                             Edit
                           </Button>
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
-                          <Button
-                            data-cy="admin-dashboard-button"
-                            onClick={() => {
-                              navigate("/adminpanel", {
-                                state: { siteId: site.id },
-                              });
-                            }}
-                            className="w-full justify-start"
-                            variant="ghost"
-                            size="sm"
-                          >
-                            Admin Dashboard
-                          </Button>
-                        </DropdownMenuItem>
+                        {}
+                        {isAdmin && (
+                          <DropdownMenuItem>
+                            <Button
+                              data-cy="admin-dashboard-button"
+                              onClick={() => {
+                                navigate("/adminpanel", { state: { siteId: site.id } });
+                              }}
+                              className="w-full justify-start"
+                              variant="ghost"
+                              size="sm"
+                            >
+                              Admin Dashboard
+                            </Button>
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => {
+                      onClick={async () => {
                         const confirmed = window.confirm(
                           `Are you sure you want to delete site "${site.name}"?`
                         );
                         if (confirmed) {
-                          deleteSite(site.id)
-                            .then(() => {
-                              setSites((prev) =>
-                                prev.filter((s) => s.id !== site.id)
-                              );
-                            })
-                            .catch((error) =>
-                              console.error("Error deleting site:", error)
+                          try {
+                            await deleteSite(site.id);
+                            setSites((prev) =>
+                              prev.filter((s) => s.id !== site.id)
                             );
+                          } catch (error) {
+                            console.error("Error deleting site:", error);
+                          }
                         }
                       }}
                     >
@@ -418,7 +429,6 @@ export default function SelectSite() {
         </TableBody>
       </Table>
 
-      {/* Pagination Controls */}
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4" data-cy="pagination-controls">
           <Button data-cy="prev-page" onClick={prevPage} disabled={currentPage === 1}>
@@ -433,7 +443,6 @@ export default function SelectSite() {
         </div>
       )}
 
-      {/* Add Site Modal */}
       {showAddModal && (
         <div
           data-cy="add-site-modal"
@@ -441,6 +450,8 @@ export default function SelectSite() {
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
+
+            <label className="text-sm text-gray-700">Site Name</label>
             <Input
               data-cy="add-site-name-input"
               placeholder="Site Name"
@@ -448,34 +459,37 @@ export default function SelectSite() {
               onChange={(e) => setNewSite({ ...newSite, name: e.target.value })}
               className="mb-4"
             />
-            {/* For adding, user inputs the numeric Address ID */}
-            <Input
-              data-cy="add-site-addressid-input"
-              placeholder="Address ID"
+
+            <label className="text-sm text-gray-700">Location</label>
+            <select
+              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
               value={newSite.addressId}
-              onChange={(e) =>
-                setNewSite({ ...newSite, addressId: e.target.value })
-              }
-              className="mb-4"
-            />
-            <Input
-              data-cy="add-site-responsible-input"
-              placeholder="Supervisor (Coordinator ID)"
+              onChange={(e) => setNewSite({ ...newSite, addressId: e.target.value })}
+              data-cy="add-site-location-dropdown"
+            >
+              <option value="">-- Select a Location --</option>
+              {locations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.place}
+                </option>
+              ))}
+            </select>
+
+            <label className="text-sm text-gray-700">Supervisor (Coordinator)</label>
+            <select
+              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
               value={newSite.responsible}
-              onChange={(e) =>
-                setNewSite({ ...newSite, responsible: e.target.value })
-              }
-              className="mb-4"
-            />
-            <Input
-              data-cy="add-site-machinecount-input"
-              placeholder="Machine Count"
-              value={newSite.machineCount}
-              onChange={(e) =>
-                setNewSite({ ...newSite, machineCount: e.target.value })
-              }
-              className="mb-4"
-            />
+              onChange={(e) => setNewSite({ ...newSite, responsible: e.target.value })}
+              data-cy="add-site-responsible-dropdown"
+            >
+              <option value="">-- Select a Supervisor --</option>
+              {responsibleUsers.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.firstname} {u.lastname}
+                </option>
+              ))}
+            </select>
+
             <div className="flex justify-end gap-4">
               <Button
                 data-cy="cancel-add-site"
@@ -496,7 +510,6 @@ export default function SelectSite() {
         </div>
       )}
 
-      {/* Edit Site Modal */}
       {showEditModal && editingSite && (
         <div
           data-cy="edit-site-modal"
@@ -504,6 +517,8 @@ export default function SelectSite() {
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Site</h2>
+
+            <label className="text-sm text-gray-700">Site Name</label>
             <Input
               placeholder="Site Name"
               value={editingSite.name}
@@ -513,33 +528,41 @@ export default function SelectSite() {
               className="mb-4"
               data-cy="edit-site-name-input"
             />
-            {/* Display the human‑readable location */}
-            <Input
-              placeholder="Location"
-              value={editingSite.location}
+
+            <label className="text-sm text-gray-700">Location</label>
+            <select
+              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
+              value={editingSite.addressId}
               onChange={(e) =>
-                setEditingSite({ ...editingSite, location: e.target.value })
+                setEditingSite({ ...editingSite, addressId: e.target.value })
               }
-              className="mb-4"
-              data-cy="edit-site-location-input"
-            />
-            {/* Show Supervisor as read‑only so that we use the stored numeric coordinator */}
-            <Input
-              placeholder="Supervisor"
-              value={editingSite.responsible}
-              disabled
-              className="mb-4"
-              data-cy="edit-site-responsible-input"
-            />
-            <Input
-              placeholder="Machine Count"
-              value={editingSite.machineCount}
+              data-cy="edit-site-location-dropdown"
+            >
+              <option value="">-- Select a Location --</option>
+              {locations.map((loc) => (
+                <option key={loc.id} value={loc.id}>
+                  {loc.place}
+                </option>
+              ))}
+            </select>
+
+            <label className="text-sm text-gray-700">Supervisor (Coordinator)</label>
+            <select
+              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
+              value={editingSite.coordinator}
               onChange={(e) =>
-                setEditingSite({ ...editingSite, machineCount: e.target.value })
+                setEditingSite({ ...editingSite, coordinator: e.target.value })
               }
-              className="mb-4"
-              data-cy="edit-site-machinecount-input"
-            />
+              data-cy="edit-site-responsible-dropdown"
+            >
+              <option value="">-- Select a Supervisor --</option>
+              {responsibleUsers.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.firstname} {u.lastname}
+                </option>
+              ))}
+            </select>
+
             <div className="flex justify-end gap-4">
               <Button
                 onClick={() => {
