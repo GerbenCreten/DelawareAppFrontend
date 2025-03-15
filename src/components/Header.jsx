@@ -5,12 +5,13 @@ import { useGlobal } from "../contexts/Site.context";
 import Deleware from "../assets/DelawarelogonoBG.png"
 
 const Header = ({ hideLogoutButton }) => {
-  const { globalVar } = useGlobal();
+  const { globalVar, setGlobalVar } = useGlobal();
   const { isAuthed, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogoutClick = () => {
+    setGlobalVar(null);
     logout();
     navigate("/login");
   };
