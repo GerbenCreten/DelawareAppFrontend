@@ -1,12 +1,11 @@
 import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useGlobal } from "../contexts/Site.context";
 
 const Home = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const siteId = location.state?.siteId;
-  const selectedSite = siteId
-    || "No Site Selected";
+  const { globalVar } = useGlobal();
+  const selectedSite = globalVar || "No Site Selected";
 
   const handleKpiClick = () => {
     navigate("/kpi");
