@@ -251,11 +251,11 @@ const AdminPanel = () => {
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
-                        <TableBody>
+                        <TableBody data-cy="user-table">
                             {filteredUsers.map((user) => (
-                                <TableRow key={user.id}>
-                                    <TableCell>{user.name}</TableCell>
-                                    <TableCell>
+                                <TableRow key={user.id} data-cy="user-card">
+                                    <TableCell data-cy={`user-name-${user.id}`}>{user.name}</TableCell>
+                                    <TableCell data-cy={`user-role-${user.id}`}>
                                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
                                             {user.role}
                                         </span>

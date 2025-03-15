@@ -167,19 +167,14 @@ const AddUser = ({ onClose, userId }) => {
             {/* Country field */}
             <div className="space-y-2">
               <Label htmlFor="country">Country</Label>
-              <select
+              <Input
                 id="country"
-                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none"
+                type="text"
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
+                placeholder="Enter Country"
                 required
-              >
-                <option value="">Select Country</option>
-                <option value="Belgium">Belgium</option>
-                <option value="Netherlands">Netherlands</option>
-                <option value="Germany">Germany</option>
-                <option value="France">France</option>
-              </select>
+              />
             </div>
 
             {/* Place field */}
