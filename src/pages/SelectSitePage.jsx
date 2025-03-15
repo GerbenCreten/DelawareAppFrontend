@@ -481,49 +481,63 @@ export default function SelectSite() {
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Site</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Site Name *
+                </label>
+                <Input
+                  data-cy="add-site-name-input"
+                  placeholder="Site Name"
+                  value={newSite.name}
+                  onChange={(e) => setNewSite({ ...newSite, name: e.target.value })}
+                />
+              </div>
 
-            <label className="text-sm text-gray-700">Site Name</label>
-            <Input
-              data-cy="add-site-name-input"
-              placeholder="Site Name"
-              value={newSite.name}
-              onChange={(e) => setNewSite({ ...newSite, name: e.target.value })}
-              className="mb-4"
-            />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <select
+                  className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                  value={newSite.addressId}
+                  onChange={(e) =>
+                    setNewSite({ ...newSite, addressId: e.target.value })
+                  }
+                  data-cy="add-site-location-dropdown"
+                >
+                  <option value="">-- Select a Location --</option>
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.place}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <label className="text-sm text-gray-700">Location</label>
-            <select
-              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
-              value={newSite.addressId}
-              onChange={(e) =>
-                setNewSite({ ...newSite, addressId: e.target.value })
-              }
-              data-cy="add-site-location-dropdown"
-            >
-              <option value="">-- Select a Location --</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.place}
-                </option>
-              ))}
-            </select>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Supervisor (Coordinator) *
+                </label>
+                <select
+                  className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                  value={newSite.responsible}
+                  onChange={(e) => setNewSite({ ...newSite, responsible: e.target.value })}
+                  data-cy="add-site-responsible-dropdown"
+                >
+                  <option value="">-- Select a Supervisor --</option>
+                  {responsibleUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.firstname} {u.lastname}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <label className="text-sm text-gray-700">Supervisor (Coordinator)</label>
-            <select
-              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
-              value={newSite.responsible}
-              onChange={(e) => setNewSite({ ...newSite, responsible: e.target.value })}
-              data-cy="add-site-responsible-dropdown"
-            >
-              <option value="">-- Select a Supervisor --</option>
-              {responsibleUsers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.firstname} {u.lastname}
-                </option>
-              ))}
-            </select>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+            </div>
 
-            <div className="flex justify-end gap-4">
+            <div className="flex justify-end gap-4 mt-6">
               <Button
                 data-cy="cancel-add-site"
                 onClick={() => setShowAddModal(false)}
@@ -550,53 +564,67 @@ export default function SelectSite() {
         >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Site</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Site Name *
+                </label>
+                <Input
+                  placeholder="Site Name"
+                  value={editingSite.name}
+                  onChange={(e) =>
+                    setEditingSite({ ...editingSite, name: e.target.value })
+                  }
+                  data-cy="edit-site-name-input"
+                />
+              </div>
 
-            <label className="text-sm text-gray-700">Site Name</label>
-            <Input
-              placeholder="Site Name"
-              value={editingSite.name}
-              onChange={(e) =>
-                setEditingSite({ ...editingSite, name: e.target.value })
-              }
-              className="mb-4"
-              data-cy="edit-site-name-input"
-            />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Location *
+                </label>
+                <select
+                  className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                  value={editingSite.addressId}
+                  onChange={(e) =>
+                    setEditingSite({ ...editingSite, addressId: e.target.value })
+                  }
+                  data-cy="edit-site-location-dropdown"
+                >
+                  <option value="">-- Select a Location --</option>
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.place}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <label className="text-sm text-gray-700">Location</label>
-            <select
-              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
-              value={editingSite.addressId}
-              onChange={(e) =>
-                setEditingSite({ ...editingSite, addressId: e.target.value })
-              }
-              data-cy="edit-site-location-dropdown"
-            >
-              <option value="">-- Select a Location --</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.place}
-                </option>
-              ))}
-            </select>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Supervisor (Coordinator) *
+                </label>
+                <select
+                  className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
+                  value={editingSite.coordinator}
+                  onChange={(e) =>
+                    setEditingSite({ ...editingSite, coordinator: e.target.value })
+                  }
+                  data-cy="edit-site-responsible-dropdown"
+                >
+                  <option value="">-- Select a Supervisor --</option>
+                  {responsibleUsers.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.firstname} {u.lastname}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <label className="text-sm text-gray-700">Supervisor (Coordinator)</label>
-            <select
-              className="w-full mb-4 border border-gray-300 rounded px-2 py-1 focus:outline-none"
-              value={editingSite.coordinator}
-              onChange={(e) =>
-                setEditingSite({ ...editingSite, coordinator: e.target.value })
-              }
-              data-cy="edit-site-responsible-dropdown"
-            >
-              <option value="">-- Select a Supervisor --</option>
-              {responsibleUsers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.firstname} {u.lastname}
-                </option>
-              ))}
-            </select>
+              <p className="text-sm text-gray-500 italic">* Required fields</p>
+            </div>
 
-            <div className="flex justify-end gap-4">
+            <div className="flex justify-end gap-4 mt-6">
               <Button
                 onClick={() => {
                   setShowEditModal(false);
