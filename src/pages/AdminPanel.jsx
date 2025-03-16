@@ -125,13 +125,17 @@ const AdminPanel = () => {
 
     const handleNextPage = () => {
         console.log("Next page clicked" + currentPage);
-        setCurrentPage(currentPage + 1);
+        if (currentPage < productsData.totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
         // Functionality will be added later
     };
 
     const handlePreviousPage = () => {
         console.log("Previous page clicked");
-        setCurrentPage(currentPage - 1);
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
         // Functionality will be added later
     };
 
