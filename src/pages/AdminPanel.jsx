@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { AlignJustify, ArrowDown, ArrowUp, Check, ChevronDown, Edit, Filter, Search, Trash2 } from "lucide-react"
 import { Plus } from "lucide-react"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import {
     Popover,
@@ -47,14 +47,24 @@ const AdminPanel = () => {
     const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
     const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
     const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
+    const [totalPages, setTotalPages] = useState(1); // Add this line
     const [editUserId, setEditUserId] = useState(null); // Add state for edit user ID
     const apiUrl = `users/pages/${currentPage}`;
+    //TODO: add get totalPages
 
     const {
         data: productsData = [],
         isLoading,
         error,
     } = useSWR(apiUrl, getAll);
+
+    // Add this effect to update totalPages when data is received
+    useEffect(() => {
+        if (productsData.totalPages) {
+            setTotalPages(productsData.totalPages);
+        }
+    }, [productsData]);
+
     const data = productsData.items || [];
 
     const allRoles = [
@@ -288,6 +298,9 @@ const AdminPanel = () => {
                                             >
                                                 Previous
                                             </Button>
+                                            <span className="text-sm text-gray-600">
+                                                Page {currentPage} of {totalPages}
+                                            </span>
                                             <Button
                                                 onClick={handleNextPage}
                                                 disabled={filteredUsers.length < 10}
