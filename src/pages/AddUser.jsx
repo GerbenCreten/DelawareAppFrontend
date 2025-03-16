@@ -80,7 +80,6 @@ const AddUser = ({ onClose, userId }) => {
       postcode,
       email,
       gsm,
-      addressId: 1, // Assuming addressId is 1 for now
       roleid: roleMapping[role], // Map role name to role ID
       status: status === "Active", // Convert status to boolean
     };
