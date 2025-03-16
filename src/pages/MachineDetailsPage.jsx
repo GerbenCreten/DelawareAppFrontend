@@ -75,31 +75,31 @@ const MachineDetailPage = () => {
                 <TableBody>
                   <TableRow>
                     <TableCell className="font-medium">Site</TableCell>
-                    <TableCell>{machine.siteName}</TableCell>
+                    <TableCell data-cy="siteName">{machine.siteName}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Code</TableCell>
-                    <TableCell>{machine.code}</TableCell>
+                    <TableCell data-cy="machineCode">{machine.code}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Location</TableCell>
-                    <TableCell>{`${machine.location.building} ${machine.location.floor}-${machine.location.room} (${machine.location.spot})`}</TableCell>
+                    <TableCell data-cy="location">{`${machine.location.building} ${machine.location.floor}-${machine.location.room} (${machine.location.spot})`}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Product Info</TableCell>
-                    <TableCell>{machine.productionInfo}</TableCell>
+                    <TableCell data-cy="productionInfo">{machine.productionInfo}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Status</TableCell>
-                    <TableCell>{machine.status}</TableCell>
+                    <TableCell data-cy="status">{machine.status}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Production status</TableCell>
-                    <TableCell>{machine.productionStatus}</TableCell>
+                    <TableCell data-cy="productionStatus">{machine.productionStatus}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">Uptime</TableCell>
-                    <TableCell>{machine.uptime}</TableCell>
+                    <TableCell data-cy="uptime">{machine.uptime}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -116,27 +116,27 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
-                    <TableCell>{/* Add logic to calculate days since last maintenance */}</TableCell>
+                    <TableCell data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Next Maintenance">Next Maintenance</TableCell>
-                    <TableCell className="flex items-center">
+                    <TableCell className="flex items-center" data-cy="nextMaintenance">
                       <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
                       >
-                        {machine.nextMaintenance} <Calendar className="ml-1 h-4 w-4" />
+                        {machine.nextMaintenance}<Calendar className="ml-1 h-4 w-4" />
                       </span>
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Last Maintenance">Last Maintenance</TableCell>
-                    <TableCell className="flex items-center">
+                    <TableCell className="flex items-center"  data-cy="lastMaintenance">
                       <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
                       >
-                        {machine.lastMaintenance} <Calendar className="ml-1 h-4 w-4" />
+                        {machine.lastMaintenance}<Calendar className="ml-1 h-4 w-4" />
                       </span>
                     </TableCell>
                   </TableRow>
