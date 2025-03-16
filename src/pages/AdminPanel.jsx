@@ -281,19 +281,15 @@ const AdminPanel = () => {
                                 ))}
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-center">
-                                        <div className="flex justify-center items-center gap-2">
+                                        <div className="flex justify-between items-center mt-4">
                                             <Button
-                                                variant="outline"
                                                 onClick={handlePreviousPage}
-                                                className="rounded-full border-black"
                                                 disabled={currentPage === 1}
                                             >
                                                 Previous
                                             </Button>
                                             <Button
-                                                variant="outline"
                                                 onClick={handleNextPage}
-                                                className="rounded-full border-black"
                                                 disabled={filteredUsers.length < 10}
                                             >
                                                 Next
