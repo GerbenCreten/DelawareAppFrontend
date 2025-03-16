@@ -10,10 +10,10 @@ import NotFoundPage from "./pages/NotFound";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import PrivateRoute from "./components/PrivateRoute";
+import RequireSite from "./components/RequireSite";
 import Header from "./components/Header";
 import Kpi from "./pages/Kpi";
 import AdminPanel from "./pages/AdminPanel";
-
 
 function App() {
   const location = useLocation();
@@ -33,7 +33,11 @@ function App() {
         <Route element={<PrivateRoute />}>
           <Route path="/home" element={<Home />} />
           <Route path="/selectsite" element={<SelectSitePage />} />
-          <Route path="/machinelist" element={<MachineList />} />
+
+          <Route element={<RequireSite />}>
+            <Route path="/machinelist" element={<MachineList />} />
+          </Route>
+
           <Route path="/machine/:machineId" element={<MachineDetails />} />
           <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
           <Route path="/kpi" element={<Kpi />} />
