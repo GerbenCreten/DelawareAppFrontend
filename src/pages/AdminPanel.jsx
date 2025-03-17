@@ -57,14 +57,16 @@ const AdminPanel = () => {
         selectedRoles: selectedRoles,
         statusFilter: statusFilter
     };
-    console.log("filterData", filterData);
+    useEffect(() => {
+        queryDatabase();
+    
+    }, []);
     const {
         data: productsData = [],
         isLoading,
         error,
         trigger: fetchProducts,
     } = useSWRMutation([apiUrl], post);
-    
     // Add this effect to update totalPages when data is received
     useEffect(() => {
         if (productsData.totalPages) {
@@ -131,20 +133,21 @@ const AdminPanel = () => {
     };
 
     const handleNextPage = () => {
-        console.log("Next page clicked" + currentPage);
         if (currentPage < productsData.totalPages) {
-            setCurrentPage(currentPage + 1);
+            setCurrentPage(prevPage => prevPage + 1);
         }
-        // Functionality will be added later
     };
 
     const handlePreviousPage = () => {
-        console.log("Previous page clicked");
         if (currentPage > 1) {
-            setCurrentPage(currentPage - 1);
+            setCurrentPage(prevPage => prevPage - 1);
         }
-        // Functionality will be added later
     };
+
+    // Add useEffect to call queryDatabase when currentPage changes
+    useEffect(() => {
+        queryDatabase();
+    }, [currentPage]);
 
     // Count selected roles
     const selectedRoleCount = Object.values(selectedRoles).filter(Boolean).length;
@@ -175,6 +178,7 @@ const AdminPanel = () => {
 
     const queryDatabase = () => {
         // Get selected roles list
+        console.log("Querying db for page " + currentPage);
         const selectedRolesList = Object.entries(selectedRoles)
             .filter(([_, isSelected]) => isSelected)
             .map(([roleName]) => {
@@ -186,8 +190,12 @@ const AdminPanel = () => {
         const filterData = {
             searchTerm: searchTerm,
             selectedRoles: selectedRolesList,
-            statusFilter: statusFilter
+            page: currentPage,
         };
+
+        if (statusFilter !== "all") {
+            filterData.statusFilter = statusFilter;
+        }
 
         console.log("Querying database with filters:", filterData);
         // Trigger SWR revalidation
