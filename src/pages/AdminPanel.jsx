@@ -175,9 +175,13 @@ const AdminPanel = () => {
 
         return nameMatch && roleMatch && statusMatch;
     });
-
+    const searchItems = () => {
+        setCurrentPage(1);
+        queryDatabase();
+    };
     const queryDatabase = () => {
         // Get selected roles list
+
         console.log("Querying db for page " + currentPage);
         const selectedRolesList = Object.entries(selectedRoles)
             .filter(([_, isSelected]) => isSelected)
@@ -260,7 +264,7 @@ const AdminPanel = () => {
                             </Select>
                         </div>
                         <div className="flex items-center gap-4">
-                            <Button onClick={queryDatabase}>
+                            <Button onClick={searchItems}>
                                 Query Database
                             </Button>
                             <Button
