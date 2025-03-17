@@ -37,7 +37,7 @@ import {
 import AddUser from "./AddUser"
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
-import { getAll } from "../api";
+import { getAll, post } from "../api";
 import AsyncData from "@/Components/AsyncData";
 
 const AdminPanel = () => {
@@ -49,15 +49,22 @@ const AdminPanel = () => {
     const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
     const [totalPages, setTotalPages] = useState(1); // Add this line
     const [editUserId, setEditUserId] = useState(null); // Add state for edit user ID
-    const apiUrl = `users/pages/${currentPage}`;
+    // const apiUrl = `users/pages/${currentPage}`;
+    const apiUrl = `users/search`;
     //TODO: add get totalPages
-
+    const filterData = {
+        searchTerm: searchTerm,
+        selectedRoles: selectedRoles,
+        statusFilter: statusFilter
+    };
+    console.log("filterData", filterData);
     const {
         data: productsData = [],
         isLoading,
         error,
-    } = useSWR(apiUrl, getAll);
-
+        trigger: fetchProducts,
+    } = useSWRMutation([apiUrl], post);
+    
     // Add this effect to update totalPages when data is received
     useEffect(() => {
         if (productsData.totalPages) {
@@ -82,10 +89,10 @@ const AdminPanel = () => {
         setSelectedRoles(initialRoles);
     }, [allRoles.length]);
 
-    const handleRoleChange = (role) => {
+    const handleRoleChange = (roleId, roleName) => {
         setSelectedRoles(prev => ({
             ...prev,
-            [role]: !prev[role]
+            [roleName]: !prev[roleName]
         }));
     };
 
@@ -170,16 +177,21 @@ const AdminPanel = () => {
         // Get selected roles list
         const selectedRolesList = Object.entries(selectedRoles)
             .filter(([_, isSelected]) => isSelected)
-            .map(([roleName]) => roleName);
+            .map(([roleName]) => {
+                const role = allRoles.find(r => r.name === roleName);
+                return { id: role.id, name: roleName };
+            });
 
         // Format filter data
         const filterData = {
-            searchTerm: searchTerm || "(none)",
-            selectedRoles: selectedRolesList.length > 0 ? selectedRolesList : "(none)",
+            searchTerm: searchTerm,
+            selectedRoles: selectedRolesList,
             statusFilter: statusFilter
         };
 
         console.log("Querying database with filters:", filterData);
+        // Trigger SWR revalidation
+        fetchProducts(filterData);
     };
 
     return (
@@ -219,7 +231,7 @@ const AdminPanel = () => {
                                                 <Checkbox
                                                     id={`role-${i}`}
                                                     checked={selectedRoles[role.name] || false}
-                                                    onCheckedChange={() => handleRoleChange(role.name)}
+                                                    onCheckedChange={() => handleRoleChange(role.id, role.name)}
                                                 />
                                                 <Label htmlFor={`role-${i}`}>{role.name}</Label>
                                             </div>
