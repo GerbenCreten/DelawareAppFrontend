@@ -4,8 +4,8 @@ import { useGlobal } from "../contexts/Site.context";
 
 const Home = () => {
   const navigate = useNavigate();
-  const { globalVar } = useGlobal();
-  const selectedSite = globalVar || "No Site Selected";
+  const { site } = useGlobal();
+  const selectedSite = site ? site.name : "No Site Selected";
 
   const handleKpiClick = () => {
     navigate("/kpi");

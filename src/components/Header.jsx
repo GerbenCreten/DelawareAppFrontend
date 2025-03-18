@@ -2,24 +2,23 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/Auth.context";
 import { useGlobal } from "../contexts/Site.context";
-import Deleware from "../assets/DelawarelogonoBG.png"
+import Deleware from "../assets/DelawarelogonoBG.png";
 
 const Header = ({ hideLogoutButton }) => {
-  const { globalVar, setGlobalVar } = useGlobal();
+  const { site, setSite } = useGlobal();
   const { isAuthed, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogoutClick = () => {
-    setGlobalVar(null);
+    // Clear the site from global context and logout the user
+    setSite(null);
     logout();
     navigate("/login");
   };
 
   const handleLogoClick = () => {
-
-
-    if (globalVar && isAuthed) {
+    if (site && isAuthed) {
       navigate("/home");
     }
   };
@@ -43,29 +42,38 @@ const Header = ({ hideLogoutButton }) => {
         {isAuthed && (
           <>
             <button
-              onClick={() => navigate('/selectsite')}
-              className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${location.pathname === '/selectsite' ? 'border-white' : 'border-transparent'
-                } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
+              onClick={() => navigate("/selectsite")}
+              className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${
+                location.pathname === "/selectsite"
+                  ? "border-white"
+                  : "border-transparent"
+              } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
               data-cy="select-site"
             >
               Select Site
             </button>
 
-            {globalVar && (
+            {site && (
               <>
                 <button
-                  onClick={() => navigate('/machinelist')}
-                  className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${location.pathname === '/machinelist' ? 'border-white' : 'border-transparent'
-                    } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
+                  onClick={() => navigate("/machinelist")}
+                  className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${
+                    location.pathname === "/machinelist"
+                      ? "border-white"
+                      : "border-transparent"
+                  } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
                   data-cy="machine-list"
                 >
                   Machine List
                 </button>
 
                 <button
-                  onClick={() => navigate('/kpi')}
-                  className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${location.pathname === '/kpi' ? 'border-white' : 'border-transparent'
-                    } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
+                  onClick={() => navigate("/kpi")}
+                  className={`px-4 py-2 text-white transition-all duration-200 border-b-2 ${
+                    location.pathname === "/kpi"
+                      ? "border-white"
+                      : "border-transparent"
+                  } hover:border-white/50 font-medium whitespace-nowrap text-xl`}
                   data-cy="kpis"
                 >
                   KPIs

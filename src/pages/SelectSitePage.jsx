@@ -33,7 +33,7 @@ import { useAuth } from "../contexts/Auth.context";
 import { useGlobal } from "../contexts/Site.context";
 
 export default function SelectSite() {
-  const { setGlobalVar } = useGlobal();
+  const { setSite } = useGlobal();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -143,7 +143,6 @@ export default function SelectSite() {
   const prevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
-
 
   const handleOpenAddModal = async () => {
     try {
@@ -357,7 +356,7 @@ export default function SelectSite() {
                   ) {
                     return;
                   }
-                  setGlobalVar(site.name)
+                  setSite({ id: site.id, name: site.name });
                   navigate("/home");
                 }}
               >
@@ -404,7 +403,7 @@ export default function SelectSite() {
                               <Button
                                 data-cy="admin-dashboard-button"
                                 onClick={() => {
-                                  setGlobalVar(site.name)
+                                  setSite({ id: site.id, name: site.name });
                                   navigate("/adminpanel");
                                 }}
                                 className="w-full justify-start"
