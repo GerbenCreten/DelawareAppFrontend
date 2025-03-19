@@ -116,7 +116,7 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
-                    <TableCell data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance}</TableCell>
+                    <TableCell data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Next Maintenance">Next Maintenance</TableCell>
@@ -131,7 +131,7 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium" name="Last Maintenance">Last Maintenance</TableCell>
-                    <TableCell className="flex items-center"  data-cy="lastMaintenance">
+                    <TableCell className="flex items-center" data-cy="lastMaintenance">
                       <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
