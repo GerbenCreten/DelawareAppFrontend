@@ -6,7 +6,7 @@ import Deleware from "../assets/DelawarelogonoBG.png"
 
 const Header = ({ hideLogoutButton }) => {
   const { globalVar, setGlobalVar } = useGlobal();
-  const { isAuthed, logout } = useAuth();
+  const { isAuthed, logout, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -17,17 +17,18 @@ const Header = ({ hideLogoutButton }) => {
   };
 
   const handleLogoClick = () => {
-
-
     if (globalVar && isAuthed) {
       navigate("/home");
     }
   };
+  if (!user || !user.name) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <header
       data-cy="top-bar"
-      className="flex items-center justify-between h-16 px-8 text-white shadow-lg bg-red-600"
+      className="flex items-center justify-between h-16 px-8 text-white shadow-lg bg-gradient-to-r from-red-500 to-red-700"
     >
       <div data-cy="delaware-logo" className="text-2xl font-bold">
         <img
@@ -38,7 +39,6 @@ const Header = ({ hideLogoutButton }) => {
           draggable="false"
         />
       </div>
-
       <nav className="flex items-center justify-end flex-grow space-x-8 mx-6">
         {isAuthed && (
           <>
@@ -85,6 +85,12 @@ const Header = ({ hideLogoutButton }) => {
           Logout
         </button>
       )}
+      <div className="flex items-center ml-4">
+        <div className="w-10 h-10 bg-white text-red-700 rounded-full flex items-center justify-center text-xl font-semibold
+         select-none cursor-pointer">
+          {user.name.charAt(0)}
+        </div>
+      </div>
     </header>
   );
 };
