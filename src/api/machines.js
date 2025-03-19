@@ -1,11 +1,11 @@
-import apiClient from './axiosInstance';
+import apiClient from "./axiosInstance";
 
 export const fetchMachines = async (siteId) => {
   try {
-    const response = await apiClient.get('/machines', { params: { siteId } });
+    const response = await apiClient.get("/machines", { params: { siteId } });
     return response.data;
   } catch (error) {
-    console.error('Error fetching machines:', error);
+    console.error("Error fetching machines:", error);
     throw error;
   }
 };
@@ -15,17 +15,17 @@ export const fetchMachineById = async (machineId) => {
     const response = await apiClient.get(`/machines/${machineId}`);
     return response.data;
   } catch (error) {
-    console.error('Error fetching machine by id:', error);
+    console.error("Error fetching machine by id:", error);
     throw error;
   }
 };
 
 export const createMachine = async (machineData) => {
   try {
-    const response = await apiClient.post('/machines', machineData);
+    const response = await apiClient.post("/machines", machineData);
     return response.data;
   } catch (error) {
-    console.error('Error creating machine:', error);
+    console.error("Error creating machine:", error);
     throw error;
   }
 };
@@ -35,27 +35,39 @@ export const updateMachine = async (machineId, machineData) => {
     const response = await apiClient.put(`/machines/${machineId}`, machineData);
     return response.data;
   } catch (error) {
-    console.error('Error updating machine:', error);
+    console.error("Error updating machine:", error);
     throw error;
   }
 };
 
 export const updateMachineStatus = async (machineId, status) => {
-    try {
-      const response = await apiClient.patch(`/machines/${machineId}/status`, { status });
-      return response.data;
-    } catch (error) {
-      console.error("Error updating machine status:", error);
-      throw error;
-    }
-  };
+  try {
+    const response = await apiClient.patch(`/machines/${machineId}/status`, { status });
+    return response.data;
+  } catch (error) {
+    console.error("Error updating machine status:", error);
+    throw error;
+  }
+};
 
 export const deleteMachine = async (machineId) => {
   try {
     const response = await apiClient.delete(`/machines/${machineId}`);
     return response.data;
   } catch (error) {
-    console.error('Error deleting machine:', error);
+    console.error("Error deleting machine:", error);
+    throw error;
+  }
+};
+
+export const fetchLocations = async (siteId) => {
+  try {
+    const response = await apiClient.get("/machines/locations", {
+      params: { siteId },
+    });
+    return response.data; 
+  } catch (error) {
+    console.error("Error fetching locations:", error);
     throw error;
   }
 };
