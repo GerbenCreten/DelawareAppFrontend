@@ -4,7 +4,8 @@ export async function fetchResponsibleUsers() {
   const response = await apiClient.get("/users/responsible");
   return response.data.items;
 }
-export async function fetchPersonalUser(){
-  const response = await apiClient.get("/users/me");
+
+export async function fetchTechnicians() {
+  const response = await apiClient.get("/users/technicians");
   return response.data.items;
 }
