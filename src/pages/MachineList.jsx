@@ -54,14 +54,15 @@ export default function MachineList() {
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
 
   // Modal state – for adding and editing machines
+  // Notice newMachine does not need uptime, as it is computed later by backend.
   const [showAddModal, setShowAddModal] = useState(false);
   const [newMachine, setNewMachine] = useState({
     code: "",
     locationId: "",
     technicianId: "",
     status: "Running",
-    uptime: "100%",
     productionStatus: "Healthy",
+    productionInfo: "",
   });
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingMachine, setEditingMachine] = useState(null);
@@ -95,7 +96,6 @@ export default function MachineList() {
 
   const loadDropdownData = async () => {
     try {
-      // fetchLocations expects a siteId query parameter
       const locs = await fetchLocations(site.id);
       setLocations(locs);
       const techs = await fetchTechnicians();
@@ -106,7 +106,7 @@ export default function MachineList() {
     }
   };
 
-  // Dynamically calculate machines per page based on available height
+  // Calculate machines per page based on available height
   useEffect(() => {
     const calculateMachinesPerPage = () => {
       const rowHeight = 60;
@@ -178,17 +178,24 @@ export default function MachineList() {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
-  // Add machine handler – using dropdown values
+  // Add machine handler – using dropdown values (productionInfo now included)
   const handleAddMachine = async () => {
     if (!newMachine.code || !newMachine.locationId || !newMachine.technicianId) {
       toast.error("All fields are required to add a machine.");
       return;
     }
     try {
-      const createdMachine = await apiCreateMachine({
-        ...newMachine,
+      // Build payload explicitly (do not include uptime)
+      const payload = {
+        code: newMachine.code,
         siteId: site.id,
-      });
+        status: newMachine.status,
+        productionStatus: newMachine.productionStatus,
+        productionInfo: newMachine.productionInfo,
+        locationId: Number(newMachine.locationId),
+        technicianId: Number(newMachine.technicianId),
+      };
+      const createdMachine = await apiCreateMachine(payload);
       setMachines((prev) => [...prev, createdMachine]);
       toast.success(`Machine "${newMachine.code}" added successfully.`);
       setShowAddModal(false);
@@ -197,8 +204,8 @@ export default function MachineList() {
         locationId: "",
         technicianId: "",
         status: "Running",
-        uptime: "100%",
         productionStatus: "Healthy",
+        productionInfo: "",
       });
     } catch (error) {
       console.error("Error adding machine:", error);
@@ -271,29 +278,30 @@ export default function MachineList() {
     setShowEditModal(true);
   };
 
-  // Save changes from edit modal – construct payload with allowed keys only
+  // Save changes from edit modal – construct payload with allowed keys only (exclude uptime)
   const handleEditMachine = async () => {
     if (!editingMachine.code || !editingMachine.locationId || !editingMachine.technicianId) {
       toast.error("All fields are required to edit a machine.");
       return;
     }
     try {
-      const { id, code, status, productionStatus, productionInfo, locationId, technicianId } = editingMachine;
       const payload = {
-        code,
-        status,
-        productionStatus,
-        productionInfo,
-        locationId: Number(locationId),
-        technicianId: Number(technicianId),
+        code: editingMachine.code,
+        status: editingMachine.status,
+        productionStatus: editingMachine.productionStatus,
+        productionInfo: editingMachine.productionInfo,
+        locationId: Number(editingMachine.locationId),
+        technicianId: Number(editingMachine.technicianId),
       };
-      const updatedMachine = await updateMachine(id, payload);
+      const updatedMachine = await updateMachine(editingMachine.id, payload);
       setMachines((prev) =>
-        prev.map((machine) => (machine.id === id ? updatedMachine : machine))
+        prev.map((machine) =>
+          machine.id === editingMachine.id ? updatedMachine : machine
+        )
       );
       setShowEditModal(false);
       setEditingMachine(null);
-      toast.success(`Machine "${code}" updated successfully`);
+      toast.success(`Machine "${editingMachine.code}" updated successfully`);
     } catch (error) {
       console.error("Error updating machine:", error);
       toast.error("Failed to update machine.");
@@ -554,6 +562,17 @@ export default function MachineList() {
                   ))}
                 </select>
               </div>
+              <div>
+                <label htmlFor="productionInfo" className="block text-sm font-medium text-gray-700 mb-1">
+                  Production Info *
+                </label>
+                <Input
+                  id="productionInfo"
+                  placeholder="Enter production info"
+                  value={newMachine.productionInfo}
+                  onChange={(e) => setNewMachine({ ...newMachine, productionInfo: e.target.value })}
+                />
+              </div>
               <p className="text-sm text-gray-500 italic">* Required fields</p>
               <p className="text-sm text-gray-500">
                 Default values: Status: Running, Uptime: 100%, Production Status: Healthy
@@ -616,6 +635,17 @@ export default function MachineList() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label htmlFor="editProductionInfo" className="block text-sm font-medium text-gray-700 mb-1">
+                  Production Info *
+                </label>
+                <Input
+                  id="editProductionInfo"
+                  placeholder="Enter production info"
+                  value={editingMachine.productionInfo}
+                  onChange={(e) => setEditingMachine({ ...editingMachine, productionInfo: e.target.value })}
+                />
               </div>
               <p className="text-sm text-gray-500 italic">* Required fields</p>
             </div>
