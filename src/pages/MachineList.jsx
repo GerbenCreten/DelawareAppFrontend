@@ -31,7 +31,7 @@ import {
 } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 
-export default function MachineList() {
+function MachineList() {
   const navigate = useNavigate();
   const { site } = useGlobal();
   const { user } = useAuth();
@@ -85,8 +85,8 @@ export default function MachineList() {
       const machineArray = Array.isArray(data)
         ? data
         : data.items
-        ? data.items
-        : [];
+          ? data.items
+          : [];
       setMachines(machineArray);
     } catch (error) {
       console.error("Error fetching machines:", error);
@@ -351,7 +351,9 @@ export default function MachineList() {
 
       <Table className="border bg-white">
         <TableHeader>
-          <TableRow>
+          <TableRow
+
+          >
             <TableHead>
               {isResponsible ? (
                 <Checkbox
@@ -400,7 +402,11 @@ export default function MachineList() {
         </TableHeader>
         <TableBody>
           {currentMachines.map((machine) => (
-            <TableRow key={machine.id || machine.code}>
+            <TableRow
+              key={machine.id || machine.code}
+              className="cursor-pointer hover:bg-gray-50"
+              onClick={() => navigate(`/machine/${machine.id}`)}
+            >
               <TableCell>
                 {isResponsible && (
                   <Checkbox
@@ -410,8 +416,8 @@ export default function MachineList() {
                 )}
               </TableCell>
               <TableCell
-                onClick={() => navigate(`/machine/${machine.id}`)}
-                className="cursor-pointer hover:underline"
+
+
               >
                 {machine.code}
               </TableCell>
@@ -669,3 +675,4 @@ export default function MachineList() {
     </div>
   );
 }
+export default MachineList;
