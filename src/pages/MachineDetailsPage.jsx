@@ -30,11 +30,6 @@ const MachineDetailPage = () => {
     () => fetchMachineById(machineId)
   );
 
-  // Handle navigatie voor "Back"
-  const handleBack = () => {
-    navigate("/machinelist");
-  };
-
   // Handle navigatie naar MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
@@ -51,58 +46,48 @@ const MachineDetailPage = () => {
   if (error) return <div>Error loading machine details</div>;
 
   return (
-    <div className="container mx-auto py-6">
+    <div className="container mx-auto py-6 text-center">
       <Toaster />
-
-      <Button
-        variant="outline"
-        className="mb-4"
-        onClick={handleBack}
-      >
-        <ChevronLeft className="mr-2 h-4 w-4" />
-        Back to Machine List
-      </Button>
-
       <Card className="shadow-md">
         <CardHeader>
-          <CardTitle>Machine Details: {machine.code}</CardTitle>
-          <CardDescription>Technical information and maintenance status</CardDescription>
+          <CardTitle className="text-2xl">Machine Details: {machine.code}</CardTitle>
+          <CardDescription className="text-lg">Technical information and maintenance status</CardDescription>
         </CardHeader>
 
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Machine Information Table */}
             <div>
-              <h3 className="text-lg font-semibold mb-2">Machine Information</h3>
+              <h3 className="text-xl font-semibold mb-4 pb-2 border-b-2 border-gray-200 text-center">Machine Information</h3>
               <Table>
                 <TableBody>
                   <TableRow>
-                    <TableCell className="font-medium">Site</TableCell>
-                    <TableCell data-cy="siteName">{machine.siteName}</TableCell>
+                    <TableCell className="font-medium text-lg">Site</TableCell>
+                    <TableCell className="text-lg" data-cy="siteName">{machine.siteName}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Code</TableCell>
-                    <TableCell data-cy="machineCode">{machine.code}</TableCell>
+                    <TableCell className="font-medium text-lg">Code</TableCell>
+                    <TableCell className="text-lg" data-cy="machineCode">{machine.code}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Location</TableCell>
-                    <TableCell data-cy="location">{`${machine.location.building} ${machine.location.floor}-${machine.location.room} (${machine.location.spot})`}</TableCell>
+                    <TableCell className="font-medium text-lg">Location</TableCell>
+                    <TableCell className="text-lg" data-cy="location">{`${machine.location.building} ${machine.location.floor}-${machine.location.room} (${machine.location.spot})`}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Product Info</TableCell>
-                    <TableCell data-cy="productionInfo">{machine.productionInfo}</TableCell>
+                    <TableCell className="font-medium text-lg">Product Info</TableCell>
+                    <TableCell className="text-lg" data-cy="productionInfo">{machine.productionInfo}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Status</TableCell>
-                    <TableCell data-cy="status">{machine.status}</TableCell>
+                    <TableCell className="font-medium text-lg">Status</TableCell>
+                    <TableCell className="text-lg" data-cy="status">{machine.status}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Production status</TableCell>
-                    <TableCell data-cy="productionStatus">{machine.productionStatus}</TableCell>
+                    <TableCell className="font-medium text-lg">Production status</TableCell>
+                    <TableCell className="text-lg" data-cy="productionStatus">{machine.productionStatus}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium">Uptime</TableCell>
-                    <TableCell data-cy="uptime">{machine.uptime}</TableCell>
+                    <TableCell className="font-medium text-lg">Uptime</TableCell>
+                    <TableCell className="text-lg" data-cy="uptime">{machine.uptime}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -110,36 +95,36 @@ const MachineDetailPage = () => {
 
             {/* Maintenance Information Table */}
             <div>
-              <h3 className="text-lg font-semibold mb-2">Maintenance Information</h3>
+              <h3 className="text-xl font-semibold mb-4 pb-2 border-b-2 border-gray-200 text-center">Maintenance Information</h3>
               <Table>
                 <TableBody>
                   <TableRow>
-                    <TableCell className="font-medium">Technician</TableCell>
-                    <TableCell>{`${machine.technician.firstname} ${machine.technician.lastname}`}</TableCell>
+                    <TableCell className="font-medium text-lg">Technician</TableCell>
+                    <TableCell className="text-lg">{`${machine.technician.firstname} ${machine.technician.lastname}`}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
-                    <TableCell data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
+                    <TableCell className="font-medium text-lg" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
+                    <TableCell className="text-lg" data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium" name="Next Maintenance">Next Maintenance</TableCell>
-                    <TableCell className="flex items-center" data-cy="nextMaintenance">
+                    <TableCell className="font-medium text-lg" name="Next Maintenance">Next Maintenance</TableCell>
+                    <TableCell className="flex items-center text-lg" data-cy="nextMaintenance">
                       <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
                       >
-                        {machine.nextMaintenance}<Calendar className="ml-1 h-4 w-4" />
+                        {machine.nextMaintenance}<Calendar className="ml-1 h-5 w-5" />
                       </span>
                     </TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium" name="Last Maintenance">Last Maintenance</TableCell>
-                    <TableCell className="flex items-center" data-cy="lastMaintenance">
+                    <TableCell className="font-medium text-lg" name="Last Maintenance">Last Maintenance</TableCell>
+                    <TableCell className="flex items-center text-lg" data-cy="lastMaintenance">
                       <span
                         className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                         onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
                       >
-                        {machine.lastMaintenance}<Calendar className="ml-1 h-4 w-4" />
+                        {machine.lastMaintenance}<Calendar className="ml-1 h-5 w-5" />
                       </span>
                     </TableCell>
                   </TableRow>
