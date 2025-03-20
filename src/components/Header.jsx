@@ -6,7 +6,7 @@ import Deleware from "../assets/DelawarelogonoBG.png";
 
 const Header = ({ hideLogoutButton }) => {
   const { site, setSite } = useGlobal();
-  const { isAuthed, logout } = useAuth();
+  const { isAuthed, logout, user  } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -23,6 +23,13 @@ const Header = ({ hideLogoutButton }) => {
     }
   };
 
+  if (!user || !user.name) {
+ 
+
+    return <div>Loading...</div>;
+ 
+
+  }
   return (
     <header
       data-cy="top-bar"
@@ -93,6 +100,20 @@ const Header = ({ hideLogoutButton }) => {
           Logout
         </button>
       )}
+       <div className="flex items-center ml-4">
+<div className="w-10 h-10 bg-white text-red-700 rounded-full flex items-center justify-center text-xl font-semibold
+
+
+ select-none cursor-pointer">
+
+
+  {user.name.charAt(0)}
+
+
+</div>
+
+
+</div>
     </header>
   );
 };
