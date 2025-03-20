@@ -33,7 +33,13 @@ const MachineDetailPage = () => {
   // Handle navigatie naar MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
-      toast.error("No report ID is available for this maintenance report.");
+      // If no reportId, create a new maintenance report
+      navigate(`/maintenance/new`, {
+        state: {
+          machineId: machine.id,
+          machineCode: machine.code
+        }
+      });
       return;
     }
 
@@ -42,14 +48,41 @@ const MachineDetailPage = () => {
     });
   };
 
+  // Helper function to render maintenance date cell
+  const renderMaintenanceCell = (date, reportId, type) => {
+    if (!date) {
+      return type === 'next' ? (
+        <TableCell className="flex items-center text-lg">
+          <span
+            className="text-green-600 hover:text-green-800 cursor-pointer flex items-center"
+            onClick={() => goToMaintenanceReport(null)}
+          >
+            Create new report <Calendar className="ml-1 h-5 w-5" />
+          </span>
+        </TableCell>
+      ) : null;
+    }
+
+    return (
+      <TableCell className="flex items-center text-lg" data-cy={`${type}Maintenance`}>
+        <span
+          className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
+          onClick={() => goToMaintenanceReport(reportId)}
+        >
+          {date}<Calendar className="ml-1 h-5 w-5" />
+        </span>
+      </TableCell>
+    );
+  };
+
   if (isLoading) return <div>Loading...</div>;
   if (error) return <div>Error loading machine details</div>;
 
   return (
-    <div className="container mx-auto py-6 text-center">
+    <div className="container mx-auto py-6">
       <Toaster />
       <Card className="shadow-md">
-        <CardHeader>
+        <CardHeader className="text-center">
           <CardTitle className="text-2xl">Machine Details: {machine.code}</CardTitle>
           <CardDescription className="text-lg">Technical information and maintenance status</CardDescription>
         </CardHeader>
@@ -108,26 +141,16 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg" name="Next Maintenance">Next Maintenance</TableCell>
-                    <TableCell className="flex items-center text-lg" data-cy="nextMaintenance">
-                      <span
-                        className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
-                        onClick={() => goToMaintenanceReport(machine.nextMaintenanceReportId)}
-                      >
-                        {machine.nextMaintenance}<Calendar className="ml-1 h-5 w-5" />
-                      </span>
-                    </TableCell>
+                    {renderMaintenanceCell(machine.nextMaintenance, machine.nextMaintenanceReportId, 'next')}
                   </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium text-lg" name="Last Maintenance">Last Maintenance</TableCell>
-                    <TableCell className="flex items-center text-lg" data-cy="lastMaintenance">
-                      <span
-                        className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
-                        onClick={() => goToMaintenanceReport(machine.lastMaintenanceReportId)}
-                      >
-                        {machine.lastMaintenance}<Calendar className="ml-1 h-5 w-5" />
-                      </span>
-                    </TableCell>
-                  </TableRow>
+                  {machine.lastMaintenance && (
+                    <TableRow>
+                      <TableCell className="font-medium text-lg" name="Last Maintenance">
+                        Last Maintenance
+                      </TableCell>
+                      {renderMaintenanceCell(machine.lastMaintenance, machine.lastMaintenanceReportId, 'last')}
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </div>
