@@ -36,7 +36,7 @@ const MaintenanceForm = () => {
 
     const data = {
       id,
-      machineId, // Gebruik de machineId die uit de state komt
+      machineId,
       technician,
       status,
       startTime,
@@ -69,7 +69,7 @@ const MaintenanceForm = () => {
       <Card className="max-w-lg w-full shadow-lg rounded-lg">
         {/* Formulier header */}
         <CardHeader className="bg-red-600 text-white p-6 rounded-t-lg text-center">
-          <h1 className="text-2xl font-bold">Maintenance Report {id}</h1>
+          <h1 className="text-2xl font-bold">Maintenance Report {id !== "new" ? machineId : null}</h1>
           <h2 className="text-lg font-medium">
             Machine ID: {machineId}
           </h2>
