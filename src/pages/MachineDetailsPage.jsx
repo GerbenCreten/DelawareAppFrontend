@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { toast, Toaster } from "sonner";
@@ -18,14 +18,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronLeft, Calendar } from "lucide-react";
-import { getById } from "../api";
+import { fetchMachineById } from "../api/machines";
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
+  const { machineId } = useParams(); // Add this to get the ID from URL params
 
-  // Fetch machine data from the backend
-  const apiUrl = "machines/1";
-  const { data: machine = {}, isLoading, error } = useSWR(apiUrl, getById);
+  // Update the data fetching to use fetchMachineById
+  const { data: machine = {}, isLoading, error } = useSWR(
+    machineId ? `machines/${machineId}` : null,
+    () => fetchMachineById(machineId)
+  );
 
   // Handle navigatie voor "Back"
   const handleBack = () => {
