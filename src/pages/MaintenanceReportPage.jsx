@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner"; // Voor meldingen
 import AddUser from "./AddUser";
+import { createService } from "../api/service";
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
@@ -27,31 +28,38 @@ const MaintenanceForm = () => {
   const [report, setReport] = useState(null);
 
   // Opslaan van onderhoudsrapport
-  const handleSave = () => {
-    // Controle op verplichte velden
-    if (!technician || !date) {
-      toast.error("Date and Technician fields are required!");
-      return;
+  const handleSave = async () => {
+    try {
+      if (!technician || !date) {
+        toast.error("Date and Technician fields are required!");
+        return;
+      }
+
+      if (id === "new") {
+        const serviceData = {
+          machineId,
+          technicianId: 1, // You'll need to get the actual technician ID
+          status,
+          startTime,
+          endTime,
+          reason,
+          comment,
+          date,
+          report
+        };
+
+        await createService(serviceData);
+        toast.success("Maintenance report has been created!");
+      } else {
+        // Handle update case here
+        toast.error("Update not implemented yet");
+      }
+
+      navigate(-1);
+    } catch (error) {
+      console.error("Error saving maintenance report:", error);
+      toast.error("Failed to save maintenance report: " + error.message);
     }
-
-    const data = {
-      id,
-      machineId,
-      technician,
-      status,
-      startTime,
-      endTime,
-      reason,
-      comment,
-      date,
-      report,
-    };
-
-    console.log("Form data saved:", data);
-
-    // Succesmelding
-    toast.success("Maintenance report has been saved!");
-    navigate(-1); // Navigeer na opslaan terug naar de machinepagina
   };
 
   // Upload bestand met validatie
