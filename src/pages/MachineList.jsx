@@ -462,9 +462,8 @@ export default function MachineList() {
                             Edit
                           </Button>
                         </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button
+                        <DropdownMenuItem className="p-0">
+                        <Button
                       variant="ghost"
                       size="icon"
                       onClick={async () => {
@@ -487,6 +486,10 @@ export default function MachineList() {
                     >
                       <Trash className="h-4 w-4 text-red-500" />
                     </Button>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                   
                   </div>
                 </TableCell>
               )}
