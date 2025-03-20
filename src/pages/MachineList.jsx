@@ -317,38 +317,36 @@ export default function MachineList() {
 
   return (
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
-      <div className="flex items-center justify-between mb-4">
-        <Input
-          placeholder="Search machine..."
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="w-3/12"
-        />
-        <h1 className="text-2xl font-bold text-left">Machine list</h1>
-        <div className="flex items-center gap-4">
-          {isResponsible && (
-            <>
-              {selectedMachines.length > 0 && (
-                <Button
-                  onClick={handleDeleteSelected}
-                  className="bg-red-500 text-white hover:opacity-90"
-                >
-                  Delete Selected ({selectedMachines.length})
-                </Button>
-              )}
-              <Button
-                onClick={() => setShowAddModal(true)}
-                className="bg-green-500 text-white"
-              >
-                Add Machine
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+    <div className="flex items-center mb-4">
+  <Input
+    placeholder="Search machine..."
+    value={searchTerm}
+    onChange={(e) => {
+      setSearchTerm(e.target.value);
+      setCurrentPage(1);
+    }}
+    className="w-3/12"
+  />
+  <h1 className="text-2xl font-regular text-left ml-4">Machine list</h1>
+  {isResponsible && (
+    <div className="flex items-center gap-4 ml-auto">
+      {selectedMachines.length > 0 && (
+        <Button
+          onClick={handleDeleteSelected}
+          className="bg-red-500 text-white hover:opacity-90"
+        >
+          Delete Selected ({selectedMachines.length})
+        </Button>
+      )}
+      <Button
+        onClick={() => setShowAddModal(true)}
+        className="bg-green-500 text-white"
+      >
+        Add Machine
+      </Button>
+    </div>
+  )}
+</div>
       <Table className="border bg-white">
         <TableHeader>
           <TableRow>
