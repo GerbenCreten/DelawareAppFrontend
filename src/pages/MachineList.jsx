@@ -327,6 +327,7 @@ export default function MachineList() {
           }}
           className="w-3/12"
         />
+        <h1 className="text-2xl font-bold text-left">Machine list</h1>
         <div className="flex items-center gap-4">
           {isResponsible && (
             <>
@@ -348,7 +349,6 @@ export default function MachineList() {
           )}
         </div>
       </div>
-
       <Table className="border bg-white">
         <TableHeader>
           <TableRow>
