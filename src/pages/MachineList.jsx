@@ -81,7 +81,7 @@ export default function MachineList() {
 
   const loadMachines = async () => {
     try {
-      const data = await fetchMachines(site.id);
+      const data = await fetchMachines(site.id, sortConfig.key, sortConfig.direction);
       const machineArray = Array.isArray(data)
         ? data
         : data.items
@@ -129,11 +129,12 @@ export default function MachineList() {
   }, [machines]);
 
   const handleSort = (key) => {
-    let direction = "ascending";
-    if (sortConfig.key === key && sortConfig.direction === "ascending") {
-      direction = "descending";
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
     setSortConfig({ key, direction });
+    loadMachines();
   };
 
   const filteredMachines = machines.filter((machine) =>
@@ -368,31 +369,15 @@ export default function MachineList() {
                 Code {renderSortArrow("code")}
               </button>
             </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("location")} className="flex items-center">
-                Location {renderSortArrow("location")}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("status")} className="flex items-center">
-                Status {renderSortArrow("status")}
-              </button>
-            </TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>
               <button onClick={() => handleSort("technician")} className="flex items-center">
                 Technician {renderSortArrow("technician")}
               </button>
             </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("uptime")} className="flex items-center">
-                Uptime {renderSortArrow("uptime")}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("productionStatus")} className="flex items-center">
-                Production Status {renderSortArrow("productionStatus")}
-              </button>
-            </TableHead>
+            <TableHead>Uptime</TableHead>
+            <TableHead>Production Status</TableHead>
             {isResponsible && <TableHead>Actions</TableHead>}
           </TableRow>
         </TableHeader>
