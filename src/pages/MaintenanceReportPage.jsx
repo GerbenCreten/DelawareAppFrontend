@@ -9,7 +9,7 @@ import { toast } from "sonner"; // Voor meldingen
 import { fetchLocations } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 import { useGlobal } from "../contexts/Site.context";
-
+import { createService } from "../api/service";
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
@@ -50,31 +50,42 @@ const MaintenanceForm = () => {
       }
 
       if (id === "new") {
+        // Create FormData if there's a file to upload
+        const formData = new FormData();
+
         const serviceData = {
           machineId,
-          technicianId: 1, // You'll need to get the actual technician ID
+          technicianId: newMachine.technicianId,
           status,
           startTime,
           endTime,
           reason,
           comment,
           date,
-          report
         };
 
-        await createService(serviceData);
+        // Add all service data to FormData
+        Object.keys(serviceData).forEach(key => {
+          formData.append(key, serviceData[key]);
+        });
+
+        // Add the report file if it exists
+        if (report) {
+          formData.append('report', report);
+        }
+
+        await createService(formData);
         toast.success("Maintenance report has been created!");
+        navigate(-1);
       } else {
-        // Handle update case here
         toast.error("Update not implemented yet");
       }
-
-      navigate(-1);
     } catch (error) {
       console.error("Error saving maintenance report:", error);
       toast.error("Failed to save maintenance report: " + error.message);
     }
   };
+
   useEffect(() => {
     if (site && site.id) {
       loadDropdownData();
