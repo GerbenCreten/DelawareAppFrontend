@@ -5,22 +5,21 @@ import { Label } from "@/components/ui/label.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
-import { toast } from "sonner"; // Voor meldingen
+import { toast } from "sonner"; // For notifications
 import { fetchLocations } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 import { useGlobal } from "../contexts/Site.context";
-import { createService } from "../api/service";
+import { createService, fetchServiceById, updateService } from "../api/service";
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
-  const { id } = useParams(); // Haal het rapport-ID uit de URL
-  const location = useLocation(); // Haal aanvullende gegevens uit de location (bijv. machineId)
+  const { id } = useParams(); // Get the report ID from the URL
+  const location = useLocation(); // Get additional data from the location (e.g., machineId)
   const { site } = useGlobal();
-  // Haal de machineId op uit de state die is meegegeven bij de navigatie
-  const machineId = location.state?.machineId || "unknown"; // Voeg een fallback toe als machineId ontbreekt
+  const machineId = location.state?.machineId || "unknown"; // Fallback if machineId is missing
 
-  // Formulier velden met useState
-  const [technician, setTechnician] = useState("Hase van Berkel");
+  // Form fields with useState
+  const [technicianId, setTechnicianId] = useState("");
   const [status, setStatus] = useState("Completed");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -28,60 +27,30 @@ const MaintenanceForm = () => {
   const [comments, setComments] = useState("");
   const [date, setDate] = useState("");
   const [report, setReport] = useState(null);
+
   // Dropdown data for locations and technicians
   const [locations, setLocations] = useState([]);
   const [technicians, setTechnicians] = useState([]);
 
-  const [newMachine, setNewMachine] = useState({
-    code: "",
-    locationId: "",
-    technicianId: 0,
-    status: "Running",
-    productionStatus: "Healthy",
-    productionInfo: "",
-  });
-
-  // Opslaan van onderhoudsrapport
-  const handleSave = async () => {
-    try {
-      if (!technician || !date) {
-        toast.error("Date and Technician fields are required!");
-        return;
-      }
-
-      if (id === "new") {
-        const formData = new FormData();
-
-        // Add all service data to FormData
-        formData.append("machineId", Number(machineId));
-        formData.append("technicianId", Number(newMachine.technicianId));
-        formData.append("status", status);
-        formData.append("startTime", startTime);
-        formData.append("endTime", endTime);
-        formData.append("reason", reason);
-        formData.append("comments", comments);
-        formData.append("date", date);
-
-        // Add the uploaded file (PDF)
-        if (report) {
-          formData.append("report", report);
-        } else {
-          toast.error("Please upload a PDF file!");
-          return;
-        }
-
-        // Send the FormData to the backend
-        await createService(formData);
-        toast.success("Maintenance report has been created!");
-        navigate(-1);
-      } else {
-        toast.error("Update not implemented yet");
-      }
-    } catch (error) {
-      console.error("Error saving maintenance report:", error);
-      toast.error("Failed to save maintenance report: " + error.message);
+  useEffect(() => {
+    if (id !== "new") {
+      // Fetch the service details by ID
+      fetchServiceById(id)
+        .then((service) => {
+          setTechnicianId(service.technicianId);
+          setStatus(service.status);
+          setStartTime(service.startTime);
+          setEndTime(service.endTime);
+          setReason(service.reason);
+          setComments(service.comments);
+          setDate(service.date.split("T")[0]); // Format date to YYYY-MM-DD
+        })
+        .catch((error) => {
+          console.error("Error fetching service details:", error);
+          toast.error("Failed to load service details.");
+        });
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     if (site && site.id) {
@@ -101,7 +70,41 @@ const MaintenanceForm = () => {
     }
   };
 
-  // Upload bestand met validatie
+  const handleSave = async () => {
+    try {
+      if (!technicianId || !date) {
+        toast.error("Date and Technician fields are required!");
+        return;
+      }
+
+      const formData = {
+        machineId: Number(machineId),
+        technicianId: Number(technicianId),
+        status,
+        startTime,
+        endTime,
+        reason,
+        comments,
+        date,
+      };
+
+      if (id === "new") {
+        // Create a new service
+        await createService(formData);
+        toast.success("Maintenance report has been created!");
+      } else {
+        // Update an existing service
+        await updateService(id, formData);
+        toast.success("Maintenance report has been updated!");
+      }
+
+      navigate(-1); // Go back to the previous page
+    } catch (error) {
+      console.error("Error saving maintenance report:", error);
+      toast.error("Failed to save maintenance report: " + error.message);
+    }
+  };
+
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile && !selectedFile.name.endsWith(".pdf")) {
@@ -114,25 +117,22 @@ const MaintenanceForm = () => {
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
       <Card className="max-w-lg w-full shadow-lg rounded-lg">
-        {/* Formulier header */}
         <CardHeader className="bg-red-600 text-white p-6 rounded-t-lg text-center">
-          <h1 className="text-2xl font-bold">Maintenance Report {id !== "new" ? machineId : null}</h1>
-          <h2 className="text-lg font-medium">
-            Machine ID: {machineId}
-          </h2>
+          <h1 className="text-2xl font-bold">
+            Maintenance Report {id !== "new" ? `#${id}` : null}
+          </h1>
+          <h2 className="text-lg font-medium">Machine ID: {machineId}</h2>
         </CardHeader>
 
-        {/* Formulier content */}
         <CardContent className="p-6 space-y-4">
-          {/* Technicus veld */}
           <div>
             <label htmlFor="machineTechnician" className="block text-sm font-medium text-gray-700 mb-1">
               Technician *
             </label>
             <select
               id="machineTechnician"
-              value={newMachine.technicianId}
-              onChange={(e) => setNewMachine({ ...newMachine, technicianId: e.target.value })}
+              value={technicianId}
+              onChange={(e) => setTechnicianId(e.target.value)}
               className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
             >
               <option value="">-- Select a Technician --</option>
@@ -144,7 +144,6 @@ const MaintenanceForm = () => {
             </select>
           </div>
 
-          {/* Status selectie */}
           <div className="space-y-2">
             <Label htmlFor="status">Status</Label>
             <select
@@ -159,7 +158,6 @@ const MaintenanceForm = () => {
             </select>
           </div>
 
-          {/* Starttijd */}
           <div className="space-y-2">
             <Label htmlFor="startTime">Start Time</Label>
             <Input
@@ -170,7 +168,6 @@ const MaintenanceForm = () => {
             />
           </div>
 
-          {/* Eindtijd */}
           <div className="space-y-2">
             <Label htmlFor="endTime">End Time</Label>
             <Input
@@ -181,7 +178,6 @@ const MaintenanceForm = () => {
             />
           </div>
 
-          {/* Reden veld */}
           <div className="space-y-2">
             <Label htmlFor="reason">Reason for Maintenance</Label>
             <Textarea
@@ -192,7 +188,6 @@ const MaintenanceForm = () => {
             />
           </div>
 
-          {/* Commentaar veld */}
           <div className="space-y-2">
             <Label htmlFor="comment">Comments</Label>
             <Textarea
@@ -203,7 +198,6 @@ const MaintenanceForm = () => {
             />
           </div>
 
-          {/* Datum veld */}
           <div className="space-y-2">
             <Label htmlFor="date">Maintenance Date</Label>
             <Input
@@ -214,13 +208,11 @@ const MaintenanceForm = () => {
             />
           </div>
 
-          {/* Bestand upload */}
           <div className="space-y-2">
             <Label htmlFor="report">Upload Maintenance Report</Label>
             <Input id="report" type="file" onChange={handleFileChange} />
           </div>
 
-          {/* Actieknoppen */}
           <div className="flex justify-between mt-4">
             <Button
               variant="outline"
@@ -230,12 +222,12 @@ const MaintenanceForm = () => {
               Back
             </Button>
             <Button
-              className={`w-1/2 ml-2 ${!technician || !date
-                ? "bg-gray-500" // Gedeactiveerde knop als validatie mislukt
+              className={`w-1/2 ml-2 ${!technicianId || !date
+                ? "bg-gray-500"
                 : "bg-green-600 hover:bg-green-700"
                 }`}
               onClick={handleSave}
-              disabled={!technician || !date} // Validatie voor opslaan
+              disabled={!technicianId || !date}
             >
               Save
             </Button>

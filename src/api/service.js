@@ -16,3 +16,13 @@ export const fetchServicesByMachineId = async (machineId) => {
   const response = await apiClient.get(`/services?machineId=${machineId}`);
   return response.data;
 };
+
+export const fetchServiceById = async (serviceId) => {
+  const response = await apiClient.get(`/services/${serviceId}`);
+  return response.data;
+};
+
+export const updateService = async (serviceId, serviceData) => {
+  const response = await apiClient.put(`/services/${serviceId}`, serviceData);
+  return response.data;
+};
