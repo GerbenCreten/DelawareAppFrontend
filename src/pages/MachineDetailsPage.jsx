@@ -39,6 +39,13 @@ const MachineDetailPage = () => {
   );
 
   const { nextService, lastService, allServices = [] } = maintenanceData;
+  //test for no report
+  // const { nextService, lastService, allServices = [] } = {
+  //   nextService: null,
+  //   lastService: null,
+  //   allServices: [],
+  // };
+
 
   // Handle navigation to MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
