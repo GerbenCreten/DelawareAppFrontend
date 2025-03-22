@@ -52,6 +52,7 @@ export default function MachineList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [machinesPerPage, setMachinesPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
+  const [totalPages, setTotalPages] = useState(1);
 
   // Modal state – for adding and editing machines
   // Notice newMachine does not need uptime, as it is computed later by backend.
@@ -79,15 +80,12 @@ export default function MachineList() {
     }
   }, [site]);
 
-  const loadMachines = async () => {
+  const loadMachines = async (page = 1) => {
     try {
-      const data = await fetchMachines(site.id);
-      const machineArray = Array.isArray(data)
-        ? data
-        : data.items
-        ? data.items
-        : [];
+      const data = await fetchMachines(site.id, sortConfig.key, sortConfig.direction, page, searchTerm);
+      const machineArray = Array.isArray(data.items) ? data.items : [];
       setMachines(machineArray);
+      setTotalPages(data.totalPages || 1); // Update totalPages from backend response
     } catch (error) {
       console.error("Error fetching machines:", error);
       toast.error("Failed to load machines.");
@@ -128,12 +126,24 @@ export default function MachineList() {
     setMachinesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
   }, [machines]);
 
-  const handleSort = (key) => {
-    let direction = "ascending";
-    if (sortConfig.key === key && sortConfig.direction === "ascending") {
-      direction = "descending";
+  const handleSort = async (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
     }
-    setSortConfig({ key, direction });
+    const newSortConfig = { key, direction };
+    setSortConfig(newSortConfig);
+    setCurrentPage(1); // Reset to first page
+
+    try {
+      const data = await fetchMachines(site.id, key, direction, 1);
+      const machineArray = Array.isArray(data.items) ? data.items : [];
+      setMachines(machineArray);
+      setTotalPages(data.totalPages || 1);
+    } catch (error) {
+      console.error("Error fetching machines:", error);
+      toast.error("Failed to load machines.");
+    }
   };
 
   const filteredMachines = machines.filter((machine) =>
@@ -143,39 +153,25 @@ export default function MachineList() {
         value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     )
   );
+  
+  // Previously we sliced sorted machines for pagination.
+  // Now use filteredMachines directly since backend returns correct page.
+  const currentMachines = filteredMachines;  // new: use fetched page data directly
 
-  const sortedMachines = React.useMemo(() => {
-    let sortableMachines = [...filteredMachines];
-    if (sortConfig.key) {
-      sortableMachines.sort((a, b) => {
-        let aValue = a[sortConfig.key];
-        let bValue = b[sortConfig.key];
-        if (sortConfig.key === "uptime") {
-          aValue = parseFloat(aValue.replace("%", ""));
-          bValue = parseFloat(bValue.replace("%", ""));
-        } else if (typeof aValue === "string" && typeof bValue === "string") {
-          aValue = aValue.toLowerCase();
-          bValue = bValue.toLowerCase();
-        }
-        if (aValue < bValue) return sortConfig.direction === "ascending" ? -1 : 1;
-        if (aValue > bValue) return sortConfig.direction === "ascending" ? 1 : -1;
-        return 0;
-      });
+  const nextPage = async () => {
+    if (currentPage < totalPages) {
+      const newPage = currentPage + 1;
+      await loadMachines(newPage);
+      setCurrentPage(newPage);
     }
-    return sortableMachines;
-  }, [filteredMachines, sortConfig]);
-
-  const indexOfLastMachine = currentPage * machinesPerPage;
-  const indexOfFirstMachine = indexOfLastMachine - machinesPerPage;
-  const currentMachines = sortedMachines.slice(indexOfFirstMachine, indexOfLastMachine);
-  const totalPages = Math.ceil(sortedMachines.length / machinesPerPage);
-
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  const prevPage = async () => {
+    if (currentPage > 1) {
+      const newPage = currentPage - 1;
+      await loadMachines(newPage);
+      setCurrentPage(newPage);
+    }
   };
 
   // Add machine handler – using dropdown values (productionInfo now included)
@@ -317,38 +313,39 @@ export default function MachineList() {
 
   return (
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
-      <div className="flex items-center justify-between mb-4">
-        <Input
-          placeholder="Search machine..."
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="w-3/12"
-        />
-        <div className="flex items-center gap-4">
-          {isResponsible && (
-            <>
-              {selectedMachines.length > 0 && (
-                <Button
-                  onClick={handleDeleteSelected}
-                  className="bg-red-500 text-white hover:opacity-90"
-                >
-                  Delete Selected ({selectedMachines.length})
-                </Button>
-              )}
-              <Button
-                onClick={() => setShowAddModal(true)}
-                className="bg-green-500 text-white"
-              >
-                Add Machine
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
-
+    <div className="flex items-center mb-4">
+  <Input
+    placeholder="Search machine..."
+    value={searchTerm}
+    onChange={(e) => {
+      setSearchTerm(e.target.value);
+      setCurrentPage(1);
+    }}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") loadMachines(1);
+    }}
+    className="w-3/12"
+  />
+  <h1 className="text-2xl font-regular text-left ml-4">Machine list</h1>
+  {isResponsible && (
+    <div className="flex items-center gap-4 ml-auto">
+      {selectedMachines.length > 0 && (
+        <Button
+          onClick={handleDeleteSelected}
+          className="bg-red-500 text-white hover:opacity-90"
+        >
+          Delete Selected ({selectedMachines.length})
+        </Button>
+      )}
+      <Button
+        onClick={() => setShowAddModal(true)}
+        className="bg-green-500 text-white"
+      >
+        Add Machine
+      </Button>
+    </div>
+  )}
+</div>
       <Table className="border bg-white">
         <TableHeader>
           <TableRow>
@@ -370,31 +367,15 @@ export default function MachineList() {
                 Code {renderSortArrow("code")}
               </button>
             </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("location")} className="flex items-center">
-                Location {renderSortArrow("location")}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("status")} className="flex items-center">
-                Status {renderSortArrow("status")}
-              </button>
-            </TableHead>
+            <TableHead>Location</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>
               <button onClick={() => handleSort("technician")} className="flex items-center">
                 Technician {renderSortArrow("technician")}
               </button>
             </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("uptime")} className="flex items-center">
-                Uptime {renderSortArrow("uptime")}
-              </button>
-            </TableHead>
-            <TableHead>
-              <button onClick={() => handleSort("productionStatus")} className="flex items-center">
-                Production Status {renderSortArrow("productionStatus")}
-              </button>
-            </TableHead>
+            <TableHead>Uptime</TableHead>
+            <TableHead>Production Status</TableHead>
             {isResponsible && <TableHead>Actions</TableHead>}
           </TableRow>
         </TableHeader>
@@ -462,9 +443,8 @@ export default function MachineList() {
                             Edit
                           </Button>
                         </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button
+                        <DropdownMenuItem className="p-0">
+                        <Button
                       variant="ghost"
                       size="icon"
                       onClick={async () => {
@@ -487,6 +467,10 @@ export default function MachineList() {
                     >
                       <Trash className="h-4 w-4 text-red-500" />
                     </Button>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                   
                   </div>
                 </TableCell>
               )}
