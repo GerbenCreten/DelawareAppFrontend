@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
@@ -6,14 +6,16 @@ import { Textarea } from "@/components/ui/textarea.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
 import { toast } from "sonner"; // Voor meldingen
-import AddUser from "./AddUser";
-import { createService } from "../api/service";
+import { fetchLocations } from "../api/machines";
+import { fetchTechnicians } from "../api/users";
+import { useGlobal } from "../contexts/Site.context";
+
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
   const { id } = useParams(); // Haal het rapport-ID uit de URL
   const location = useLocation(); // Haal aanvullende gegevens uit de location (bijv. machineId)
-
+  const { site } = useGlobal();
   // Haal de machineId op uit de state die is meegegeven bij de navigatie
   const machineId = location.state?.machineId || "unknown"; // Voeg een fallback toe als machineId ontbreekt
 
@@ -26,6 +28,18 @@ const MaintenanceForm = () => {
   const [comment, setComment] = useState("");
   const [date, setDate] = useState("");
   const [report, setReport] = useState(null);
+  // Dropdown data for locations and technicians
+  const [locations, setLocations] = useState([]);
+  const [technicians, setTechnicians] = useState([]);
+
+  const [newMachine, setNewMachine] = useState({
+    code: "",
+    locationId: "",
+    technicianId: "",
+    status: "Running",
+    productionStatus: "Healthy",
+    productionInfo: "",
+  });
 
   // Opslaan van onderhoudsrapport
   const handleSave = async () => {
@@ -61,6 +75,23 @@ const MaintenanceForm = () => {
       toast.error("Failed to save maintenance report: " + error.message);
     }
   };
+  useEffect(() => {
+    if (site && site.id) {
+      loadDropdownData();
+    }
+  }, [site]);
+
+  const loadDropdownData = async () => {
+    try {
+      const locs = await fetchLocations(site.id);
+      setLocations(locs);
+      const techs = await fetchTechnicians();
+      setTechnicians(techs);
+    } catch (err) {
+      console.error("Error loading dropdown data:", err);
+      toast.error("Failed to load dropdown options.");
+    }
+  };
 
   // Upload bestand met validatie
   const handleFileChange = (event) => {
@@ -86,15 +117,23 @@ const MaintenanceForm = () => {
         {/* Formulier content */}
         <CardContent className="p-6 space-y-4">
           {/* Technicus veld */}
-          <div className="space-y-2">
-            <Label htmlFor="technician">Technician</Label>
-            <Input
-              id="technician"
-              type="text"
-              value={technician}
-              onChange={(e) => setTechnician(e.target.value)}
-              placeholder="Enter Technician Name"
-            />
+          <div>
+            <label htmlFor="machineTechnician" className="block text-sm font-medium text-gray-700 mb-1">
+              Technician *
+            </label>
+            <select
+              id="machineTechnician"
+              value={newMachine.technicianId}
+              onChange={(e) => setNewMachine({ ...newMachine, technicianId: e.target.value })}
+              className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
+            >
+              <option value="">-- Select a Technician --</option>
+              {technicians.map((tech) => (
+                <option key={tech.id} value={tech.id}>
+                  {tech.firstname} {tech.lastname}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Status selectie */}
