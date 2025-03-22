@@ -1,13 +1,11 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import useSWR from "swr";
-import { Button } from "@/components/ui/button";
-import { toast, Toaster } from "sonner";
+import { Toaster } from "sonner";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -17,28 +15,41 @@ import {
   TableCell,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronLeft, Calendar } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { fetchMachineById } from "../api/machines";
+import { fetchServicesByMachineId } from "../api/service";
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
   const { machineId } = useParams(); // Add this to get the ID from URL params
 
-  // Update the data fetching to use fetchMachineById
-  const { data: machine = {}, isLoading, error } = useSWR(
+  // Fetch machine details
+  const { data: machine = {}, isLoading: isMachineLoading, error: machineError } = useSWR(
     machineId ? `machines/${machineId}` : null,
     () => fetchMachineById(machineId)
   );
 
-  // Handle navigatie naar MaintenanceReportPage
+  // Fetch maintenance services
+  const { data: services = [], isLoading: isServicesLoading, error: servicesError } = useSWR(
+    machineId ? `services/${machineId}` : null,
+    async () => {
+      const response = await fetchServicesByMachineId(machineId);
+      return Array.isArray(response) ? response : []; // Ensure services is always an array
+    }
+  );
+
+  // Determine the closest next and last services
+  const nextService = services.find((service) => service.type === "next");
+  const lastService = services.find((service) => service.type === "last");
+
+  // Handle navigation to MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
-      // If no reportId, create a new maintenance report
       navigate(`/maintenance/new`, {
         state: {
           machineId: machine.id,
-          machineCode: machine.code
-        }
+          machineCode: machine.code,
+        },
       });
       return;
     }
@@ -48,10 +59,10 @@ const MachineDetailPage = () => {
     });
   };
 
-  // Helper function to render maintenance date cell
-  const renderMaintenanceCell = (date, reportId, type) => {
-    if (!date) {
-      return type === 'next' ? (
+  // Helper function to render maintenance cell
+  const renderMaintenanceCell = (service, type) => {
+    if (!service) {
+      return type === "next" ? (
         <TableCell className="flex items-center text-lg">
           <span
             className="text-green-600 hover:text-green-800 cursor-pointer flex items-center"
@@ -67,16 +78,16 @@ const MachineDetailPage = () => {
       <TableCell className="flex items-center text-lg" data-cy={`${type}Maintenance`}>
         <span
           className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
-          onClick={() => goToMaintenanceReport(reportId)}
+          onClick={() => goToMaintenanceReport(service.id)}
         >
-          {date}<Calendar className="ml-1 h-5 w-5" />
+          {service.date} <Calendar className="ml-1 h-5 w-5" />
         </span>
       </TableCell>
     );
   };
 
-  if (isLoading) return <div>Loading...</div>;
-  if (error) return <div>Error loading machine details</div>;
+  if (isMachineLoading || isServicesLoading) return <div>Loading...</div>;
+  if (machineError || servicesError) return <div>Error loading data</div>;
 
   return (
     <div className="container mx-auto py-6">
@@ -141,14 +152,14 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg" name="Next Maintenance">Next Maintenance</TableCell>
-                    {renderMaintenanceCell(machine.nextMaintenance, machine.nextMaintenanceReportId, 'next')}
+                    {renderMaintenanceCell(nextService, "next")}
                   </TableRow>
-                  {machine.lastMaintenance && (
+                  {lastService && (
                     <TableRow>
                       <TableCell className="font-medium text-lg" name="Last Maintenance">
                         Last Maintenance
                       </TableCell>
-                      {renderMaintenanceCell(machine.lastMaintenance, machine.lastMaintenanceReportId, 'last')}
+                      {renderMaintenanceCell(lastService, "last")}
                     </TableRow>
                   )}
                 </TableBody>

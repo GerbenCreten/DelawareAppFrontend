@@ -11,28 +11,8 @@ export const createService = async (serviceData) => {
   }
 };
 
-export const getServiceById = async (serviceId) => {
-  try {
-    const response = await apiClient.get(`${API_URL}/services/${serviceId}`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    throw new Error(error.response?.data?.message || 'Error fetching service');
-  }
-};
-
-export const getServicesByMachine = async (machineId) => {
-  try {
-    const response = await apiClient.get(`${API_URL}/services/machine/${machineId}`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    });
-    return response.data;
-  } catch (error) {
-    throw new Error(error.response?.data?.message || 'Error fetching services');
-  }
+export const fetchServicesByMachineId = async (machineId) => {
+  if (!machineId) throw new Error("Machine ID is required");
+  const response = await apiClient.get(`/services?machineId=${machineId}`);
+  return response.data;
 };
