@@ -1,4 +1,4 @@
-import axios from 'axios';
+import apiClient from "./axiosInstance";
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9000/api';
 
@@ -14,7 +14,7 @@ export const createService = async (serviceData) => {
       }
     });
 
-    const response = await axios.post(`${API_URL}/services`, formData, {
+    const response = await apiClient.post(`${API_URL}/services`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -28,7 +28,7 @@ export const createService = async (serviceData) => {
 
 export const getServiceById = async (serviceId) => {
   try {
-    const response = await axios.get(`${API_URL}/services/${serviceId}`, {
+    const response = await apiClient.get(`${API_URL}/services/${serviceId}`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
@@ -41,7 +41,7 @@ export const getServiceById = async (serviceId) => {
 
 export const getServicesByMachine = async (machineId) => {
   try {
-    const response = await axios.get(`${API_URL}/services/machine/${machineId}`, {
+    const response = await apiClient.get(`${API_URL}/services/machine/${machineId}`, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
       },
