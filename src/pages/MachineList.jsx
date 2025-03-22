@@ -52,6 +52,7 @@ export default function MachineList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [machinesPerPage, setMachinesPerPage] = useState(5);
   const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
+  const [totalPages, setTotalPages] = useState(1);
 
   // Modal state – for adding and editing machines
   // Notice newMachine does not need uptime, as it is computed later by backend.
@@ -79,15 +80,12 @@ export default function MachineList() {
     }
   }, [site]);
 
-  const loadMachines = async () => {
+  const loadMachines = async (page = 1) => {
     try {
-      const data = await fetchMachines(site.id, sortConfig.key, sortConfig.direction);
-      const machineArray = Array.isArray(data)
-        ? data
-        : data.items
-        ? data.items
-        : [];
+      const data = await fetchMachines(site.id, sortConfig.key, sortConfig.direction, page, searchTerm);
+      const machineArray = Array.isArray(data.items) ? data.items : [];
       setMachines(machineArray);
+      setTotalPages(data.totalPages || 1); // Update totalPages from backend response
     } catch (error) {
       console.error("Error fetching machines:", error);
       toast.error("Failed to load machines.");
@@ -128,13 +126,24 @@ export default function MachineList() {
     setMachinesPerPage(rowsPerPage > 0 ? rowsPerPage : 1);
   }, [machines]);
 
-  const handleSort = (key) => {
+  const handleSort = async (key) => {
     let direction = "asc";
     if (sortConfig.key === key && sortConfig.direction === "asc") {
       direction = "desc";
     }
-    setSortConfig({ key, direction });
-    loadMachines();
+    const newSortConfig = { key, direction };
+    setSortConfig(newSortConfig);
+    setCurrentPage(1); // Reset to first page
+
+    try {
+      const data = await fetchMachines(site.id, key, direction, 1);
+      const machineArray = Array.isArray(data.items) ? data.items : [];
+      setMachines(machineArray);
+      setTotalPages(data.totalPages || 1);
+    } catch (error) {
+      console.error("Error fetching machines:", error);
+      toast.error("Failed to load machines.");
+    }
   };
 
   const filteredMachines = machines.filter((machine) =>
@@ -144,39 +153,25 @@ export default function MachineList() {
         value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     )
   );
+  
+  // Previously we sliced sorted machines for pagination.
+  // Now use filteredMachines directly since backend returns correct page.
+  const currentMachines = filteredMachines;  // new: use fetched page data directly
 
-  const sortedMachines = React.useMemo(() => {
-    let sortableMachines = [...filteredMachines];
-    if (sortConfig.key) {
-      sortableMachines.sort((a, b) => {
-        let aValue = a[sortConfig.key];
-        let bValue = b[sortConfig.key];
-        if (sortConfig.key === "uptime") {
-          aValue = parseFloat(aValue.replace("%", ""));
-          bValue = parseFloat(bValue.replace("%", ""));
-        } else if (typeof aValue === "string" && typeof bValue === "string") {
-          aValue = aValue.toLowerCase();
-          bValue = bValue.toLowerCase();
-        }
-        if (aValue < bValue) return sortConfig.direction === "ascending" ? -1 : 1;
-        if (aValue > bValue) return sortConfig.direction === "ascending" ? 1 : -1;
-        return 0;
-      });
+  const nextPage = async () => {
+    if (currentPage < totalPages) {
+      const newPage = currentPage + 1;
+      await loadMachines(newPage);
+      setCurrentPage(newPage);
     }
-    return sortableMachines;
-  }, [filteredMachines, sortConfig]);
-
-  const indexOfLastMachine = currentPage * machinesPerPage;
-  const indexOfFirstMachine = indexOfLastMachine - machinesPerPage;
-  const currentMachines = sortedMachines.slice(indexOfFirstMachine, indexOfLastMachine);
-  const totalPages = Math.ceil(sortedMachines.length / machinesPerPage);
-
-  const nextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
-  const prevPage = () => {
-    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  const prevPage = async () => {
+    if (currentPage > 1) {
+      const newPage = currentPage - 1;
+      await loadMachines(newPage);
+      setCurrentPage(newPage);
+    }
   };
 
   // Add machine handler – using dropdown values (productionInfo now included)
@@ -325,6 +320,9 @@ export default function MachineList() {
     onChange={(e) => {
       setSearchTerm(e.target.value);
       setCurrentPage(1);
+    }}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") loadMachines(1);
     }}
     className="w-3/12"
   />
