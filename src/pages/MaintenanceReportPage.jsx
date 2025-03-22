@@ -16,9 +16,9 @@ const MaintenanceForm = () => {
   const { id } = useParams(); // Get the report ID from the URL
   const location = useLocation(); // Get additional data from the location (e.g., machineId)
   const { site } = useGlobal();
-  const machineId = location.state?.machineId || "unknown"; // Fallback if machineId is missing
 
   // Form fields with useState
+  const [machineId, setMachineId] = useState(location.state?.machineId || "unknown");
   const [technicianId, setTechnicianId] = useState("");
   const [status, setStatus] = useState("Completed");
   const [startTime, setStartTime] = useState("");
@@ -37,6 +37,7 @@ const MaintenanceForm = () => {
       // Fetch the service details by ID
       fetchServiceById(id)
         .then((service) => {
+          setMachineId(service.machineId); // Set machineId from the backend response
           setTechnicianId(service.technicianId);
           setStatus(service.status);
           setStartTime(service.startTime);
