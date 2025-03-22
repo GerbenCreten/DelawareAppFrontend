@@ -21,7 +21,7 @@ import { fetchServicesByMachineId } from "../api/service";
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
-  const { machineId } = useParams(); // Add this to get the ID from URL params
+  const { machineId } = useParams();
 
   // Fetch machine details
   const { data: machine = {}, isLoading: isMachineLoading, error: machineError } = useSWR(
@@ -30,17 +30,15 @@ const MachineDetailPage = () => {
   );
 
   // Fetch maintenance services
-  const { data: services = [], isLoading: isServicesLoading, error: servicesError } = useSWR(
+  const { data: maintenanceData = {}, isLoading: isServicesLoading, error: servicesError } = useSWR(
     machineId ? `services/${machineId}` : null,
     async () => {
       const response = await fetchServicesByMachineId(machineId);
-      return Array.isArray(response) ? response : []; // Ensure services is always an array
+      return response || {};
     }
   );
 
-  // Determine the closest next and last services
-  const nextService = services.find((service) => service.type === "next");
-  const lastService = services.find((service) => service.type === "last");
+  const { nextService, lastService, allServices = [] } = maintenanceData;
 
   // Handle navigation to MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
@@ -57,33 +55,6 @@ const MachineDetailPage = () => {
     navigate(`/maintenance/${reportId}`, {
       state: { machineId: machine.code },
     });
-  };
-
-  // Helper function to render maintenance cell
-  const renderMaintenanceCell = (service, type) => {
-    if (!service) {
-      return type === "next" ? (
-        <TableCell className="flex items-center text-lg">
-          <span
-            className="text-green-600 hover:text-green-800 cursor-pointer flex items-center"
-            onClick={() => goToMaintenanceReport(null)}
-          >
-            Create new report <Calendar className="ml-1 h-5 w-5" />
-          </span>
-        </TableCell>
-      ) : null;
-    }
-
-    return (
-      <TableCell className="flex items-center text-lg" data-cy={`${type}Maintenance`}>
-        <span
-          className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
-          onClick={() => goToMaintenanceReport(service.id)}
-        >
-          {service.date} <Calendar className="ml-1 h-5 w-5" />
-        </span>
-      </TableCell>
-    );
   };
 
   if (isMachineLoading || isServicesLoading) return <div>Loading...</div>;
@@ -147,21 +118,48 @@ const MachineDetailPage = () => {
                     <TableCell className="text-lg">{`${machine.technician.firstname} ${machine.technician.lastname}`}</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium text-lg" name="Days Since Last Maintenance">Days Since Last Maintenance</TableCell>
+                    <TableCell className="font-medium text-lg">Days Since Last Maintenance</TableCell>
                     <TableCell className="text-lg" data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell className="font-medium text-lg" name="Next Maintenance">Next Maintenance</TableCell>
-                    {renderMaintenanceCell(nextService, "next")}
-                  </TableRow>
-                  {lastService && (
-                    <TableRow>
-                      <TableCell className="font-medium text-lg" name="Last Maintenance">
-                        Last Maintenance
+                    <TableCell className="font-medium text-lg">Next Maintenance</TableCell>
+                    {nextService ? (
+                      <TableCell className="flex items-center text-lg" data-cy="nextMaintenance">
+                        <span
+                          className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
+                          onClick={() => goToMaintenanceReport(nextService.id)}
+                        >
+                          {new Date(nextService.date).toLocaleDateString()} <Calendar className="ml-1 h-5 w-5" />
+                        </span>
                       </TableCell>
-                      {renderMaintenanceCell(lastService, "last")}
-                    </TableRow>
-                  )}
+                    ) : (
+                      <TableCell className="flex items-center text-lg">
+                        <span
+                          className="text-green-600 hover:text-green-800 cursor-pointer flex items-center"
+                          onClick={() => goToMaintenanceReport(null)}
+                        >
+                          Create new report <Calendar className="ml-1 h-5 w-5" />
+                        </span>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-medium text-lg">Last Maintenance</TableCell>
+                    {lastService ? (
+                      <TableCell className="flex items-center text-lg" data-cy="lastMaintenance">
+                        <span
+                          className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
+                          onClick={() => goToMaintenanceReport(lastService.id)}
+                        >
+                          {new Date(lastService.date).toLocaleDateString()} <Calendar className="ml-1 h-5 w-5" />
+                        </span>
+                      </TableCell>
+                    ) : (
+                      <TableCell className="text-lg" data-cy="lastMaintenance">
+                        No last maintenance available
+                      </TableCell>
+                    )}
+                  </TableRow>
                 </TableBody>
               </Table>
             </div>
