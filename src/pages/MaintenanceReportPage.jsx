@@ -25,7 +25,7 @@ const MaintenanceForm = () => {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [reason, setReason] = useState("");
-  const [comment, setComment] = useState("");
+  const [comments, setComments] = useState("");
   const [date, setDate] = useState("");
   const [report, setReport] = useState(null);
   // Dropdown data for locations and technicians
@@ -35,7 +35,7 @@ const MaintenanceForm = () => {
   const [newMachine, setNewMachine] = useState({
     code: "",
     locationId: "",
-    technicianId: "",
+    technicianId: 0,
     status: "Running",
     productionStatus: "Healthy",
     productionInfo: "",
@@ -50,31 +50,19 @@ const MaintenanceForm = () => {
       }
 
       if (id === "new") {
-        // Create FormData if there's a file to upload
-        const formData = new FormData();
-
         const serviceData = {
           machineId,
-          technicianId: newMachine.technicianId,
+          technicianId: Number(newMachine.technicianId),
           status,
           startTime,
           endTime,
           reason,
-          comment,
+          comments,
           date,
         };
 
-        // Add all service data to FormData
-        Object.keys(serviceData).forEach(key => {
-          formData.append(key, serviceData[key]);
-        });
-
-        // Add the report file if it exists
-        if (report) {
-          formData.append('report', report);
-        }
-
-        await createService(formData);
+        // Send data as JSON
+        await createService(serviceData);
         toast.success("Maintenance report has been created!");
         navigate(-1);
       } else {
@@ -200,8 +188,8 @@ const MaintenanceForm = () => {
             <Label htmlFor="comment">Comments</Label>
             <Textarea
               id="comment"
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
+              value={comments}
+              onChange={(e) => setComments(e.target.value)}
               placeholder="Add any additional comments..."
             />
           </div>
