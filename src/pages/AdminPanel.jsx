@@ -38,8 +38,7 @@ import AddUser from "./AddUser"
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { getAll, post } from "../api";
-import AsyncData from "@/Components/AsyncData";
-
+import AsyncData from "@/components/AsyncData";
 const AdminPanel = () => {
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
