@@ -1,17 +1,30 @@
 import apiClient from "./axiosInstance";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9000/api';
-
-export const createService = async (serviceData) => {
+export const createService = async (formData) => {
   try {
-    const response = await apiClient.post('/services', serviceData, {
+    const response = await apiClient.post("/services", formData, {
       headers: {
-        "Content-Type": "multipart/form-data", // Set header for file upload
+        "Content-Type": "multipart/form-data",
       },
     });
     return response.data;
   } catch (error) {
-    throw new Error(error.response?.data?.message || 'Failed to create service');
+    console.error("Error creating service:", error);
+    throw error;
+  }
+};
+
+export const updateService = async (id, formData) => {
+  try {
+    const response = await apiClient.put(`/services/${id}`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error updating service:", error);
+    throw error;
   }
 };
 
@@ -26,15 +39,13 @@ export const fetchServiceById = async (serviceId) => {
   return response.data;
 };
 
-export const updateService = async (serviceId, serviceData) => {
+export const fetchReportFile = async (serviceId) => {
   try {
-    const response = await apiClient.put(`/services/${serviceId}`, serviceData, {
-      headers: {
-        "Content-Type": "multipart/form-data", // Set header for file upload
-      },
-    });
-    return response.data;
+    const response = await apiClient.get(`/services/report/${serviceId}`, { responseType: "blob" });
+    const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
+    return url;
   } catch (error) {
-    throw new Error(error.response?.data?.message || 'Failed to update service');
+    console.error("Error fetching report file:", error);
+    throw error;
   }
 };

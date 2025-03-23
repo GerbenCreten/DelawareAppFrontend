@@ -9,7 +9,7 @@ import { toast } from "sonner"; // For notifications
 import { fetchLocations } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 import { useGlobal } from "../contexts/Site.context";
-import { createService, fetchServiceById, updateService } from "../api/service";
+import { createService, fetchServiceById, updateService, fetchReportFile } from "../api/service"; // Add fetchReportFile
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
@@ -27,6 +27,7 @@ const MaintenanceForm = () => {
   const [comments, setComments] = useState("");
   const [date, setDate] = useState("");
   const [report, setReport] = useState(null);
+  const [reportUrl, setReportUrl] = useState(null); // State for the report URL
 
   // Dropdown data for locations and technicians
   const [locations, setLocations] = useState([]);
@@ -45,6 +46,16 @@ const MaintenanceForm = () => {
           setReason(service.reason);
           setComments(service.comments);
           setDate(service.date.split("T")[0]); // Format date to YYYY-MM-DD
+
+          // Fetch the report file if it exists
+          if (service.report) {
+            fetchReportFile(service.report)
+              .then((fileUrl) => setReportUrl(fileUrl))
+              .catch((error) => {
+                console.error("Error fetching report file:", error);
+                toast.error("Failed to load the report file.");
+              });
+          }
         })
         .catch((error) => {
           console.error("Error fetching service details:", error);
@@ -71,6 +82,16 @@ const MaintenanceForm = () => {
     }
   };
 
+  const handleFileChange = (event) => {
+    const selectedFile = event.target.files[0];
+    if (selectedFile && !selectedFile.name.endsWith(".pdf")) {
+      toast.error("Only PDF files are allowed!");
+      return;
+    }
+    console.log("Selected file:", selectedFile);
+    setReport(selectedFile);
+  };
+
   const handleSave = async () => {
     try {
       if (!technicianId || !date) {
@@ -79,8 +100,8 @@ const MaintenanceForm = () => {
       }
 
       const formData = new FormData();
-      formData.append("machineId", Number(machineId));
-      formData.append("technicianId", Number(technicianId));
+      formData.append("machineId", machineId);
+      formData.append("technicianId", technicianId);
       formData.append("status", status);
       formData.append("startTime", startTime);
       formData.append("endTime", endTime);
@@ -89,33 +110,27 @@ const MaintenanceForm = () => {
       formData.append("date", date);
 
       if (report) {
-        formData.append("report", report); // Add the uploaded PDF file
+        formData.append("report", report);
+      }
+
+      // Log the FormData contents
+      for (let [key, value] of formData.entries()) {
+        console.log(`${key}: ${value}`);
       }
 
       if (id === "new") {
-        // Create a new service
         await createService(formData);
         toast.success("Maintenance report has been created!");
       } else {
-        // Update an existing service
         await updateService(id, formData);
         toast.success("Maintenance report has been updated!");
       }
 
-      navigate(-1); // Go back to the previous page
+      navigate(-1);
     } catch (error) {
       console.error("Error saving maintenance report:", error);
       toast.error("Failed to save maintenance report: " + error.message);
     }
-  };
-
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-    if (selectedFile && !selectedFile.name.endsWith(".pdf")) {
-      toast.error("Only PDF files are allowed!");
-      return;
-    }
-    setReport(selectedFile);
   };
 
   return (
@@ -213,8 +228,18 @@ const MaintenanceForm = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="report">Upload Maintenance Report</Label>
-            <Input id="report" type="file" onChange={handleFileChange} />
+            <Label htmlFor="report">Maintenance Report</Label>
+            {reportUrl ? (
+              <a
+                href={reportUrl}
+                download
+                className="text-blue-600 underline"
+              >
+                Download Report
+              </a>
+            ) : (
+              <Input id="report" type="file" onChange={handleFileChange} />
+            )}
           </div>
 
           <div className="flex justify-between mt-4">
