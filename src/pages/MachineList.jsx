@@ -481,13 +481,13 @@ export default function MachineList() {
 
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-4">
-          <Button onClick={prevPage} disabled={currentPage === 1}>
+          <Button onClick={prevPage} disabled={currentPage === 1} data-cy="prev-page-btn">
             Previous
           </Button>
           <span>
             Page {currentPage} of {totalPages}
           </span>
-          <Button onClick={nextPage} disabled={currentPage === totalPages}>
+          <Button onClick={nextPage} disabled={currentPage === totalPages} data-cy="next-page-btn">
             Next
           </Button>
         </div>

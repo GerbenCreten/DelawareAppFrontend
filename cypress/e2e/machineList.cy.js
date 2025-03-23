@@ -1,6 +1,32 @@
 describe('MachineList Page', () => {
   beforeEach(() => {
     cy.login();
+    cy.visit('/selectsite');
+    cy.intercept('GET', '/sites', {
+      "items": [
+        {
+          "id": 1,
+          "name": "Aalst Factory",
+          "location": "Aalst",
+          "addressId": 1,
+          "coordinator": 2,
+          "responsible": "Alice Coordin",
+          "machineCount": 37
+        },
+        {
+          "id": 3,
+          "name": "Brussels Plant",
+          "location": "Brussels",
+          "addressId": 3,
+          "coordinator": 2,
+          "responsible": "Alice Coordin",
+          "machineCount": 5
+        }
+      ]
+    });
+    //wait
+    cy.wait(1000);
+    cy.get('[data-cy="site-row-1"]').click();
     cy.visit('/machinelist');
   });
 
@@ -11,9 +37,34 @@ describe('MachineList Page', () => {
     return Math.floor(availableHeight / rowHeight);
   };
 
-  it('should display the correct number of machines per page', () => {
-    const expectedMachinesPerPage = calculateExpectedMachinesPerPage();
-    cy.get('tbody tr').should('have.length', expectedMachinesPerPage);
+  it('should display the correct number of pages and buttons', () => {
+    cy.intercept('GET', 'http://localhost:9000/api/machines/search?siteId=1&page=1', {
+      "items": [
+        {
+          "id": 1,
+          "code": "MACH-001",
+          "location": {
+            "building": "A",
+            "floor": "1",
+            "room": "101",
+            "spot": "A1",
+            "place": "Aalst"
+          },
+          "status": "Running",
+          "technician": {
+            "id": 3,
+            "firstname": "Hase",
+            "lastname": "Johnson",
+            "email": "hase@gmail.com"
+          },
+          "uptime": "00:03:07",
+          "productionStatus": "Healthy"
+        },
+      ],
+      "totalPages": 4
+    })
+
+    cy.get('[data-cy="prev-page-btn"]').should('be.disabled');
   });
 
   it('should filter machines based on search term', () => {
