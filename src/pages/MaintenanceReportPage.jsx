@@ -9,7 +9,7 @@ import { toast } from "sonner"; // For notifications
 import { fetchLocations } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 import { useGlobal } from "../contexts/Site.context";
-import { createService, fetchServiceById, updateService/*, fetchReportFile*/ } from "../api/service"; // Add fetchReportFile
+import { createService, fetchServiceById, updateService } from "../api/service";
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
@@ -47,15 +47,12 @@ const MaintenanceForm = () => {
           setComments(service.comments);
           setDate(service.date.split("T")[0]); // Format date to YYYY-MM-DD
 
-          // Fetch the report file if it exists
-          // if (service.reportFile) {
-          //   fetchReportFile(id) // Pass the service ID to fetch the report
-          //     .then((fileUrl) => setReportUrl(fileUrl))
-          //     .catch((error) => {
-          //       console.error("Error fetching report file:", error);
-          //       toast.error("Failed to load the report file.");
-          //     });
-          // }
+          // Convert binary reportFile to a downloadable URL
+          if (service.reportFile) {
+            const blob = new Blob([new Uint8Array(Object.values(service.reportFile))], { type: "application/pdf" });
+            const url = URL.createObjectURL(blob);
+            setReportUrl(url);
+          }
         })
         .catch((error) => {
           console.error("Error fetching service details:", error);
@@ -111,11 +108,6 @@ const MaintenanceForm = () => {
 
       if (report) {
         formData.append("report", report);
-      }
-
-      // Log the FormData contents
-      for (let [key, value] of formData.entries()) {
-        console.log(`${key}: ${value}`);
       }
 
       if (id === "new") {
