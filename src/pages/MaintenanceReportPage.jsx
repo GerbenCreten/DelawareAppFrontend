@@ -9,7 +9,7 @@ import { toast } from "sonner"; // For notifications
 import { fetchLocations } from "../api/machines";
 import { fetchTechnicians } from "../api/users";
 import { useGlobal } from "../contexts/Site.context";
-import { createService, fetchServiceById, updateService, fetchReportFile } from "../api/service"; // Add fetchReportFile
+import { createService, fetchServiceById, updateService/*, fetchReportFile*/ } from "../api/service"; // Add fetchReportFile
 
 const MaintenanceForm = () => {
   const navigate = useNavigate();
@@ -48,14 +48,14 @@ const MaintenanceForm = () => {
           setDate(service.date.split("T")[0]); // Format date to YYYY-MM-DD
 
           // Fetch the report file if it exists
-          if (service.report) {
-            fetchReportFile(service.report)
-              .then((fileUrl) => setReportUrl(fileUrl))
-              .catch((error) => {
-                console.error("Error fetching report file:", error);
-                toast.error("Failed to load the report file.");
-              });
-          }
+          // if (service.reportFile) {
+          //   fetchReportFile(id) // Pass the service ID to fetch the report
+          //     .then((fileUrl) => setReportUrl(fileUrl))
+          //     .catch((error) => {
+          //       console.error("Error fetching report file:", error);
+          //       toast.error("Failed to load the report file.");
+          //     });
+          // }
         })
         .catch((error) => {
           console.error("Error fetching service details:", error);
@@ -232,7 +232,7 @@ const MaintenanceForm = () => {
             {reportUrl ? (
               <a
                 href={reportUrl}
-                download
+                download={`report-${id}.pdf`} // Set a meaningful filename
                 className="text-blue-600 underline"
               >
                 Download Report
