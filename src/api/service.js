@@ -4,7 +4,11 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:9000/api';
 
 export const createService = async (serviceData) => {
   try {
-    const response = await apiClient.post('/services', serviceData);
+    const response = await apiClient.post('/services', serviceData, {
+      headers: {
+        "Content-Type": "multipart/form-data", // Set header for file upload
+      },
+    });
     return response.data;
   } catch (error) {
     throw new Error(error.response?.data?.message || 'Failed to create service');
@@ -23,6 +27,14 @@ export const fetchServiceById = async (serviceId) => {
 };
 
 export const updateService = async (serviceId, serviceData) => {
-  const response = await apiClient.put(`/services/${serviceId}`, serviceData);
-  return response.data;
+  try {
+    const response = await apiClient.put(`/services/${serviceId}`, serviceData, {
+      headers: {
+        "Content-Type": "multipart/form-data", // Set header for file upload
+      },
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(error.response?.data?.message || 'Failed to update service');
+  }
 };

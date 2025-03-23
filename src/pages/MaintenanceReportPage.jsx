@@ -78,16 +78,19 @@ const MaintenanceForm = () => {
         return;
       }
 
-      const formData = {
-        machineId: Number(machineId),
-        technicianId: Number(technicianId),
-        status,
-        startTime,
-        endTime,
-        reason,
-        comments,
-        date,
-      };
+      const formData = new FormData();
+      formData.append("machineId", Number(machineId));
+      formData.append("technicianId", Number(technicianId));
+      formData.append("status", status);
+      formData.append("startTime", startTime);
+      formData.append("endTime", endTime);
+      formData.append("reason", reason);
+      formData.append("comments", comments);
+      formData.append("date", date);
+
+      if (report) {
+        formData.append("report", report); // Add the uploaded PDF file
+      }
 
       if (id === "new") {
         // Create a new service
