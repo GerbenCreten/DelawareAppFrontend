@@ -484,7 +484,7 @@ export default function MachineList() {
           <Button onClick={prevPage} disabled={currentPage === 1} data-cy="prev-page-btn">
             Previous
           </Button>
-          <span>
+          <span data-cy="page-info">
             Page {currentPage} of {totalPages}
           </span>
           <Button onClick={nextPage} disabled={currentPage === totalPages} data-cy="next-page-btn">
