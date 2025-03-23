@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
@@ -16,6 +16,7 @@ const MaintenanceForm = () => {
   const { id } = useParams(); // Get the report ID from the URL
   const location = useLocation(); // Get additional data from the location (e.g., machineId)
   const { site } = useGlobal();
+  const fileInputRef = useRef(null); // Ref for the file input
 
   // Form fields with useState
   const [machineId, setMachineId] = useState(location.state?.machineId || "unknown");
@@ -220,17 +221,51 @@ const MaintenanceForm = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="report">Maintenance Report</Label>
+            <Label htmlFor="report" className="text-sm font-medium text-gray-700">
+              Maintenance Report
+            </Label>
             {reportUrl ? (
-              <a
-                href={reportUrl}
-                download={`report-${id}.pdf`} // Set a meaningful filename
-                className="text-blue-600 underline"
-              >
-                Download Report
-              </a>
+              <div className="flex items-center space-x-4 bg-gray-100 p-2 rounded-md border border-gray-300">
+                <a
+                  href={reportUrl}
+                  download={`report-${id}.pdf`} // Set a meaningful filename
+                  className="text-blue-600 underline"
+                >
+                  Download Report
+                </a>
+                <button
+                  type="button"
+                  className="text-red-600 hover:text-red-800 focus:outline-none"
+                  onClick={() => {
+                    setReportUrl(null); // Clear the report URL
+                    setReport(null); // Clear the report file
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
             ) : (
-              <Input id="report" type="file" onChange={handleFileChange} />
+              <div className="flex items-center space-x-2">
+                <Input
+                  id="report"
+                  type="file"
+                  ref={fileInputRef} // Attach the ref to the input
+                  onChange={handleFileChange}
+                  className="w-full"
+                />
+                <button
+                  type="button"
+                  className="text-red-600 hover:text-red-800 focus:outline-none"
+                  onClick={() => {
+                    setReport(null); // Clear the report file
+                    if (fileInputRef.current) {
+                      fileInputRef.current.value = ""; // Clear the file input
+                    }
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
             )}
           </div>
 

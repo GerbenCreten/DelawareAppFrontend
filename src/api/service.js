@@ -38,18 +38,3 @@ export const fetchServiceById = async (serviceId) => {
   const response = await apiClient.get(`/services/${serviceId}`);
   return response.data;
 };
-
-// export const fetchReportFile = async (serviceId) => {
-//   try {
-//     const response = await apiClient.get(`/services/report/${serviceId}`, {
-//       responseType: "blob", // Ensure the response is treated as binary data
-//     });
-
-//     // Create a downloadable URL for the PDF
-//     const url = window.URL.createObjectURL(new Blob([response.data], { type: "application/pdf" }));
-//     return url;
-//   } catch (error) {
-//     console.error("Error fetching report file:", error);
-//     throw error;
-//   }
-// };
