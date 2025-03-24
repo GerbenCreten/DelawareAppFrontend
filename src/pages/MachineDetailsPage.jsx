@@ -85,11 +85,29 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Status</TableCell>
-                    <TableCell className="text-lg" data-cy="status">{machine.status}</TableCell>
+                    <TableCell
+                      className={`text-lg font-semibold ${machine.status === "Running" ? "text-green-500" : "text-red-500"
+                        }`}
+                      data-cy="status"
+                    >
+                      {machine.status}
+                    </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Production status</TableCell>
-                    <TableCell className="text-lg" data-cy="productionStatus">{machine.productionStatus}</TableCell>
+                    <TableCell
+                      className={`text-lg font-semibold ${machine.productionStatus === "Healthy"
+                        ? "text-green-500"
+                        : machine.productionStatus === "Failing"
+                          ? "text-red-500"
+                          : machine.productionStatus === "Maintenance Needed"
+                            ? "text-orange-500"
+                            : ""
+                        }`}
+                      data-cy="productionStatus"
+                    >
+                      {machine.productionStatus}
+                    </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Uptime</TableCell>
