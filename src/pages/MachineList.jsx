@@ -18,7 +18,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { Pause, Play, Trash, MoreVertical, ArrowUpDown } from "lucide-react";
+import { Pause, Play, MoreVertical, ArrowUpDown } from "lucide-react";
 import { useGlobal } from "../contexts/Site.context";
 import { useAuth } from "../contexts/Auth.context";
 import {
@@ -55,7 +55,6 @@ export default function MachineList() {
   const [totalPages, setTotalPages] = useState(1);
 
   // Modal state – for adding and editing machines
-  // Notice newMachine does not need uptime, as it is computed later by backend.
   const [showAddModal, setShowAddModal] = useState(false);
   const [newMachine, setNewMachine] = useState({
     code: "",
@@ -82,10 +81,16 @@ export default function MachineList() {
 
   const loadMachines = async (page = 1) => {
     try {
-      const data = await fetchMachines(site.id, sortConfig.key, sortConfig.direction, page, searchTerm);
+      const data = await fetchMachines(
+        site.id,
+        sortConfig.key,
+        sortConfig.direction,
+        page,
+        searchTerm
+      );
       const machineArray = Array.isArray(data.items) ? data.items : [];
       setMachines(machineArray);
-      setTotalPages(data.totalPages || 1); // Update totalPages from backend response
+      setTotalPages(data.totalPages || 1);
     } catch (error) {
       console.error("Error fetching machines:", error);
       toast.error("Failed to load machines.");
@@ -133,7 +138,7 @@ export default function MachineList() {
     }
     const newSortConfig = { key, direction };
     setSortConfig(newSortConfig);
-    setCurrentPage(1); // Reset to first page
+    setCurrentPage(1);
 
     try {
       const data = await fetchMachines(site.id, key, direction, 1);
@@ -154,9 +159,7 @@ export default function MachineList() {
     )
   );
 
-  // Previously we sliced sorted machines for pagination.
-  // Now use filteredMachines directly since backend returns correct page.
-  const currentMachines = filteredMachines;  // new: use fetched page data directly
+  const currentMachines = filteredMachines;
 
   const nextPage = async () => {
     if (currentPage < totalPages) {
@@ -174,14 +177,12 @@ export default function MachineList() {
     }
   };
 
-  // Add machine handler – using dropdown values (productionInfo now included)
   const handleAddMachine = async () => {
     if (!newMachine.code || !newMachine.locationId || !newMachine.technicianId) {
       toast.error("All fields are required to add a machine.");
       return;
     }
     try {
-      // Build payload explicitly (do not include uptime)
       const payload = {
         code: newMachine.code,
         siteId: site.id,
@@ -209,7 +210,6 @@ export default function MachineList() {
     }
   };
 
-  // Delete selected machines handler
   const handleDeleteSelected = async () => {
     const confirmed = window.confirm(
       `Are you sure you want to delete ${selectedMachines.length} selected machines?`
@@ -219,9 +219,7 @@ export default function MachineList() {
         for (const machineId of selectedMachines) {
           await apiDeleteMachine(machineId);
         }
-        setMachines((prev) =>
-          prev.filter((machine) => !selectedMachines.includes(machine.id))
-        );
+        setMachines((prev) => prev.filter((m) => !selectedMachines.includes(m.id)));
         setSelectedMachines([]);
         toast.success(`Successfully deleted ${selectedMachines.length} machines`);
       } catch (error) {
@@ -233,7 +231,7 @@ export default function MachineList() {
 
   const handleSelectAll = (checked) => {
     if (!isResponsible) return;
-    setSelectedMachines(checked ? currentMachines.map((machine) => machine.id) : []);
+    setSelectedMachines(checked ? currentMachines.map((m) => m.id) : []);
   };
 
   const handleSelectRow = (id, checked) => {
@@ -243,16 +241,14 @@ export default function MachineList() {
     );
   };
 
-  // Toggle machine status handler
-  const toggleStatus = async (id) => {
+  const toggleStatus = async (id, e) => {
+    e.stopPropagation();
     const machine = machines.find((m) => m.id === id);
     if (!machine) return;
     const newStatus = machine.status === "Running" ? "Stopped" : "Running";
     try {
       const updatedMachine = await updateMachineStatus(id, newStatus);
-      setMachines((prev) =>
-        prev.map((m) => (m.id === id ? updatedMachine : m))
-      );
+      setMachines((prev) => prev.map((m) => (m.id === id ? updatedMachine : m)));
       if (newStatus === "Running") {
         toast.success(`Machine "${machine.code}" is now running`);
       } else {
@@ -264,8 +260,8 @@ export default function MachineList() {
     }
   };
 
-  // Open edit modal with pre-filled dropdown values
-  const openEditModal = (machine) => {
+  const openEditModal = (machine, e) => {
+    e.stopPropagation();
     setEditingMachine({
       ...machine,
       locationId: machine.location?.id || "",
@@ -274,7 +270,6 @@ export default function MachineList() {
     setShowEditModal(true);
   };
 
-  // Save changes from edit modal – construct payload with allowed keys only (exclude uptime)
   const handleEditMachine = async () => {
     if (!editingMachine.code || !editingMachine.locationId || !editingMachine.technicianId) {
       toast.error("All fields are required to edit a machine.");
@@ -291,9 +286,7 @@ export default function MachineList() {
       };
       const updatedMachine = await updateMachine(editingMachine.id, payload);
       setMachines((prev) =>
-        prev.map((machine) =>
-          machine.id === editingMachine.id ? updatedMachine : machine
-        )
+        prev.map((m) => (m.id === editingMachine.id ? updatedMachine : m))
       );
       setShowEditModal(false);
       setEditingMachine(null);
@@ -307,7 +300,9 @@ export default function MachineList() {
   const renderSortArrow = (key) => {
     const isActive = sortConfig.key === key;
     return (
-      <ArrowUpDown className={`inline ml-1 h-3 w-3 ${isActive ? "text-black" : "text-gray-400"}`} />
+      <ArrowUpDown
+        className={`inline ml-1 h-3 w-3 ${isActive ? "text-black" : "text-gray-400"}`}
+      />
     );
   };
 
@@ -351,13 +346,17 @@ export default function MachineList() {
           <TableRow>
             <TableHead>
               {isResponsible ? (
-                <Checkbox
-                  checked={
-                    selectedMachines.length === currentMachines.length &&
-                    currentMachines.length > 0
-                  }
-                  onCheckedChange={(checked) => handleSelectAll(checked)}
-                />
+                // Stop propagation so clicking doesn't navigate the row
+                <div onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    data-cy="select-all-checkbox"
+                    checked={
+                      currentMachines.length > 0 &&
+                      selectedMachines.length === currentMachines.length
+                    }
+                    onCheckedChange={(checked) => handleSelectAll(checked)}
+                  />
+                </div>
               ) : (
                 <span></span>
               )}
@@ -381,14 +380,20 @@ export default function MachineList() {
         </TableHeader>
         <TableBody>
           {currentMachines.map((machine) => (
-            <TableRow key={machine.id || machine.code} onClick={() => navigate(`/machine/${machine.id}`)}
-              className="cursor-pointer">
+            <TableRow
+              key={machine.id || machine.code}
+              onClick={() => navigate(`/machine/${machine.id}`)}
+              className="cursor-pointer"
+            >
               <TableCell>
                 {isResponsible && (
-                  <Checkbox
-                    checked={selectedMachines.includes(machine.id)}
-                    onCheckedChange={(checked) => handleSelectRow(machine.id, checked)}
-                  />
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      data-cy={`machine-checkbox-${machine.id}`}
+                      checked={selectedMachines.includes(machine.id)}
+                      onCheckedChange={(checked) => handleSelectRow(machine.id, checked)}
+                    />
+                  </div>
                 )}
               </TableCell>
               <TableCell
@@ -397,9 +402,14 @@ export default function MachineList() {
               >
                 {machine.code}
               </TableCell>
-              <TableCell>{machine.location ? machine.location.place : ""}</TableCell>
+              <TableCell>{machine.location?.place || ""}</TableCell>
               <TableCell>
-                <span className={`${machine.status === "Running" ? "text-green-500" : "text-red-500"} font-semibold`}>
+                <span
+                  className={
+                    (machine.status === "Running" ? "text-green-500" : "text-red-500") +
+                    " font-semibold"
+                  }
+                >
                   {machine.status}
                 </span>
               </TableCell>
@@ -424,19 +434,36 @@ export default function MachineList() {
               {isResponsible && (
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => toggleStatus(machine.id)}>
+                    <Button
+                      data-cy={`toggle-button-${machine.id}`}
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleStatus(machine.id, e);
+                      }}
+                    >
                       {machine.status === "Running" ? <Pause /> : <Play />}
                     </Button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
+                        <Button
+                          data-cy={`dropdown-trigger-${machine.id}`}
+                          variant="ghost"
+                          size="icon"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <MoreVertical className="h-4 w-4 text-gray-600" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent>
+                      <DropdownMenuContent className="z-40">
                         <DropdownMenuItem className="p-0">
                           <Button
-                            onClick={() => openEditModal(machine)}
+                            data-cy={`edit-button-${machine.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditModal(machine, e);
+                            }}
                             className="w-full justify-start"
                             variant="ghost"
                             size="sm"
@@ -446,9 +473,12 @@ export default function MachineList() {
                         </DropdownMenuItem>
                         <DropdownMenuItem className="p-0">
                           <Button
+                            data-cy={`delete-button-${machine.id}`}
                             variant="ghost"
-                            size="icon"
-                            onClick={async () => {
+                            size="sm"
+                            className="text-red-500"
+                            onClick={async (e) => {
+                              e.stopPropagation();
                               const confirmed = window.confirm(
                                 `Are you sure you want to delete machine "${machine.code}"?`
                               );
@@ -458,7 +488,9 @@ export default function MachineList() {
                                   setMachines((prev) =>
                                     prev.filter((m) => m.id !== machine.id)
                                   );
-                                  toast.success(`Machine "${machine.code}" has been deleted successfully`);
+                                  toast.success(
+                                    `Machine "${machine.code}" has been deleted successfully`
+                                  );
                                 } catch (error) {
                                   console.error("Error deleting machine:", error);
                                   toast.error("Failed to delete machine.");
@@ -466,12 +498,11 @@ export default function MachineList() {
                               }
                             }}
                           >
-                            <Trash className="h-4 w-4 text-red-500" />
+                            Delete
                           </Button>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-
                   </div>
                 </TableCell>
               )}
@@ -496,12 +527,15 @@ export default function MachineList() {
 
       {/* Add Machine Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-black/30 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 backdrop-blur-sm bg-black/30 flex items-center justify-center">
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Add New Machine</h2>
             <div className="space-y-4">
               <div>
-                <label htmlFor="machineCode" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="machineCode"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Machine Code *
                 </label>
                 <Input
@@ -512,13 +546,18 @@ export default function MachineList() {
                 />
               </div>
               <div>
-                <label htmlFor="machineLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="machineLocation"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Location *
                 </label>
                 <select
                   id="machineLocation"
                   value={newMachine.locationId}
-                  onChange={(e) => setNewMachine({ ...newMachine, locationId: e.target.value })}
+                  onChange={(e) =>
+                    setNewMachine({ ...newMachine, locationId: e.target.value })
+                  }
                   className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
                 >
                   <option value="">-- Select a Location --</option>
@@ -530,13 +569,18 @@ export default function MachineList() {
                 </select>
               </div>
               <div>
-                <label htmlFor="machineTechnician" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="machineTechnician"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Technician *
                 </label>
                 <select
                   id="machineTechnician"
                   value={newMachine.technicianId}
-                  onChange={(e) => setNewMachine({ ...newMachine, technicianId: e.target.value })}
+                  onChange={(e) =>
+                    setNewMachine({ ...newMachine, technicianId: e.target.value })
+                  }
                   className="w-full border border-gray-300 rounded px-2 py-1 focus:outline-none"
                 >
                   <option value="">-- Select a Technician --</option>
@@ -548,7 +592,10 @@ export default function MachineList() {
                 </select>
               </div>
               <div>
-                <label htmlFor="productionInfo" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="productionInfo"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Production Info *
                 </label>
                 <Input
@@ -564,7 +611,10 @@ export default function MachineList() {
               </p>
             </div>
             <div className="flex justify-end gap-4 mt-6">
-              <Button onClick={() => setShowAddModal(false)} className="bg-gray-500 text-white">
+              <Button
+                onClick={() => setShowAddModal(false)}
+                className="bg-gray-500 text-white"
+              >
                 Cancel
               </Button>
               <Button onClick={handleAddMachine} className="bg-green-500 text-white">
@@ -577,12 +627,18 @@ export default function MachineList() {
 
       {/* Edit Machine Modal */}
       {showEditModal && editingMachine && (
-        <div data-cy="edit-machine-modal" className="fixed inset-0 backdrop-blur-sm bg-black/30 flex items-center justify-center">
+        <div
+          data-cy="edit-machine-modal"
+          className="fixed inset-0 z-50 backdrop-blur-sm bg-black/30 flex items-center justify-center"
+        >
           <div className="bg-white rounded-lg p-6 w-96">
             <h2 className="text-lg font-bold mb-4">Edit Machine: {editingMachine.code}</h2>
             <div className="space-y-4">
               <div>
-                <label htmlFor="editLocation" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="editLocation"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Location *
                 </label>
                 <select
@@ -602,7 +658,10 @@ export default function MachineList() {
                 </select>
               </div>
               <div>
-                <label htmlFor="editTechnician" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="editTechnician"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Technician *
                 </label>
                 <select
@@ -622,14 +681,19 @@ export default function MachineList() {
                 </select>
               </div>
               <div>
-                <label htmlFor="editProductionInfo" className="block text-sm font-medium text-gray-700 mb-1">
+                <label
+                  htmlFor="editProductionInfo"
+                  className="block text-sm font-medium text-gray-700 mb-1"
+                >
                   Production Info *
                 </label>
                 <Input
                   id="editProductionInfo"
                   placeholder="Enter production info"
                   value={editingMachine.productionInfo}
-                  onChange={(e) => setEditingMachine({ ...editingMachine, productionInfo: e.target.value })}
+                  onChange={(e) =>
+                    setEditingMachine({ ...editingMachine, productionInfo: e.target.value })
+                  }
                 />
               </div>
               <p className="text-sm text-gray-500 italic">* Required fields</p>
