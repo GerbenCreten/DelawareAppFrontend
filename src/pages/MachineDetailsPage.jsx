@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/table";
 import { Calendar } from "lucide-react";
 import { fetchMachineById } from "../api/machines";
-import { fetchServicesByMachineId } from "../api/service";
 
 const MachineDetailPage = () => {
   const navigate = useNavigate();
@@ -29,23 +28,8 @@ const MachineDetailPage = () => {
     () => fetchMachineById(machineId)
   );
 
-  // Fetch maintenance services
-  const { data: maintenanceData = {}, isLoading: isServicesLoading, error: servicesError } = useSWR(
-    machineId ? `services/${machineId}` : null,
-    async () => {
-      const response = await fetchServicesByMachineId(machineId);
-      return response || {};
-    }
-  );
-
-  const { nextService, lastService, allServices = [] } = maintenanceData;
-  //test for no report
-  // const { nextService, lastService, allServices = [] } = {
-  //   nextService: null,
-  //   lastService: null,
-  //   allServices: [],
-  // };
-
+  // Extract nextService and lastService directly from the machine data
+  const { nextService, lastService, daysSinceLastMaintenance } = machine;
 
   // Handle navigation to MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
@@ -64,8 +48,8 @@ const MachineDetailPage = () => {
     });
   };
 
-  if (isMachineLoading || isServicesLoading) return <div>Loading...</div>;
-  if (machineError || servicesError) return <div>Error loading data</div>;
+  if (isMachineLoading) return <div>Loading...</div>;
+  if (machineError) return <div>Error loading data</div>;
 
   return (
     <div className="container mx-auto py-6">
@@ -126,7 +110,7 @@ const MachineDetailPage = () => {
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Days Since Last Maintenance</TableCell>
-                    <TableCell className="text-lg" data-cy="daysSinceLastMaintenance">{machine.daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
+                    <TableCell className="text-lg" data-cy="daysSinceLastMaintenance">{daysSinceLastMaintenance ?? 'N/A'} days</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Next Maintenance</TableCell>
@@ -136,7 +120,7 @@ const MachineDetailPage = () => {
                           className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                           onClick={() => goToMaintenanceReport(nextService.id)}
                         >
-                          {new Date(nextService.date).toLocaleDateString()} <Calendar className="ml-1 h-5 w-5" />
+                          {new Date(nextService.date).toLocaleDateString("en-US", { timeZone: "UTC" })} <Calendar className="ml-1 h-5 w-5" />
                         </span>
                       </TableCell>
                     ) : (
@@ -158,7 +142,7 @@ const MachineDetailPage = () => {
                           className="text-blue-600 hover:text-blue-800 cursor-pointer flex items-center"
                           onClick={() => goToMaintenanceReport(lastService.id)}
                         >
-                          {new Date(lastService.date).toLocaleDateString()} <Calendar className="ml-1 h-5 w-5" />
+                          {new Date(lastService.date).toLocaleDateString("en-US", { timeZone: "UTC" })} <Calendar className="ml-1 h-5 w-5" />
                         </span>
                       </TableCell>
                     ) : (

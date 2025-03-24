@@ -28,11 +28,11 @@ export const updateService = async (id, formData) => {
   }
 };
 
-export const fetchServicesByMachineId = async (machineId) => {
-  if (!machineId) throw new Error("Machine ID is required");
-  const response = await apiClient.get(`/services?machineId=${machineId}`);
-  return response.data;
-};
+// export const fetchServicesByMachineId = async (machineId) => {
+//   if (!machineId) throw new Error("Machine ID is required");
+//   const response = await apiClient.get(`/services?machineId=${machineId}`);
+//   return response.data;
+// };
 
 export const fetchServiceById = async (serviceId) => {
   const response = await apiClient.get(`/services/${serviceId}`);
