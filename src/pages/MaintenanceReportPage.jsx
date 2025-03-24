@@ -278,12 +278,12 @@ const MaintenanceForm = () => {
               Back
             </Button>
             <Button
-              className={`w-1/2 ml-2 ${!technicianId || !date
-                ? "bg-gray-500"
+              className={`w-1/2 ml-2 ${!technicianId || !date || (!report && !reportUrl)
+                ? "bg-gray-500 cursor-not-allowed"
                 : "bg-green-600 hover:bg-green-700"
                 }`}
               onClick={handleSave}
-              disabled={!technicianId || !date}
+              disabled={!technicianId || !date || (!report && !reportUrl)}
             >
               Save
             </Button>
