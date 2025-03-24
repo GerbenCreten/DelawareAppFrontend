@@ -1,8 +1,18 @@
 import apiClient from "./axiosInstance";
 
-export const fetchMachines = async (siteId) => {
+export const fetchMachines = async (siteId, orderBy, orderDirection, page = 1, searchTerm) => {
   try {
-    const response = await apiClient.get("/machines", { params: { siteId } });
+    const params = { siteId, page };
+    if (orderBy) params.orderBy = orderBy;
+    if (orderDirection && (orderDirection === "asc" || orderDirection === "desc")) {
+      params.orderDirection = orderDirection;
+    }
+    if (searchTerm && searchTerm.trim() !== "") {
+      console.log("searchTerm", searchTerm);
+      params.name = searchTerm;
+    }
+
+    const response = await apiClient.get("/machines/search", { params });
     return response.data;
   } catch (error) {
     console.error("Error fetching machines:", error);

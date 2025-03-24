@@ -9,17 +9,17 @@ import {
   TableHead,
   TableBody,
   TableCell,
-} from "@/components/ui/Table";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Checkbox } from "@/components/ui/Checkbox";
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { Trash, MoreVertical, ArrowUpDown } from "lucide-react";
+import { MoreVertical, ArrowUpDown } from "lucide-react";
 
 import {
   fetchSites,
@@ -414,31 +414,36 @@ export default function SelectSite() {
                               </Button>
                             </DropdownMenuItem>
                           )}
+                          {/* Delete item - same style as Edit */}
+                          <DropdownMenuItem>
+                            <Button
+                              data-cy="delete-site-button"
+                              onClick={async () => {
+                                const confirmed = window.confirm(
+                                  `Are you sure you want to delete site "${site.name}"?`
+                                );
+                                if (confirmed) {
+                                  try {
+                                    await deleteSite(site.id);
+                                    setSites((prev) =>
+                                      prev.filter((s) => s.id !== site.id)
+                                    );
+                                    toast.success(`Site "${site.name}" deleted.`);
+                                  } catch (error) {
+                                    console.error("Error deleting site:", error);
+                                    toast.error("Failed to delete site.");
+                                  }
+                                }
+                              }}
+                              className="w-full justify-start"
+                              variant="ghost"
+                              size="sm"
+                            >
+                              Delete
+                            </Button>
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={async () => {
-                          const confirmed = window.confirm(
-                            `Are you sure you want to delete site "${site.name}"?`
-                          );
-                          if (confirmed) {
-                            try {
-                              await deleteSite(site.id);
-                              setSites((prev) =>
-                                prev.filter((s) => s.id !== site.id)
-                              );
-                              toast.success(`Site "${site.name}" deleted.`);
-                            } catch (error) {
-                              console.error("Error deleting site:", error);
-                              toast.error("Failed to delete site.");
-                            }
-                          }
-                        }}
-                      >
-                        <Trash className="h-4 w-4 text-red-500" />
-                      </Button>
                     </div>
                   </TableCell>
                 )}

@@ -38,8 +38,7 @@ import AddUser from "./AddUser"
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { getAll, post } from "../api";
-import AsyncData from "@/Components/AsyncData";
-
+import AsyncData from "@/components/AsyncData";
 const AdminPanel = () => {
     const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
@@ -212,8 +211,9 @@ const AdminPanel = () => {
 
             {!showAddUser ? (
                 <CardContent>
-                    <div className="flex mb-4 items-center gap-2 justify-between">
-                        <div className="flex items-center gap-2">
+                    {/* Combined responsive container to keep all filters and buttons inline if possible */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                        <div className="flex items-center gap-2 flex-grow">
                             <Search className="h-5 w-5 text-gray-500" />
                             <Input
                                 placeholder="Search by name..."
@@ -264,9 +264,7 @@ const AdminPanel = () => {
                             </Select>
                         </div>
                         <div className="flex items-center gap-4">
-                            <Button onClick={searchItems}>
-                                Query Database
-                            </Button>
+                            <Button onClick={searchItems}>Query Database</Button>
                             <Button
                                 onClick={addUser}
                                 className="bg-green-500 text-white"
