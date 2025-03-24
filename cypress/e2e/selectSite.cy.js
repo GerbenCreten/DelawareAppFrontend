@@ -1,187 +1,261 @@
-describe('SelectSitePage', () => {
-  beforeEach(() => {
-    cy.login()
-    cy.visit('/selectsite')
-    // Wait for initial load
-    cy.get('[data-cy="sites-table"]').should('be.visible')
-  })
+/// <reference types="cypress" />
 
-  const calculateExpectedMachinesPerPage = () => {
-    const rowHeight = 60;
-    const headerHeight = 160;
-    const availableHeight = Cypress.config('viewportHeight') - headerHeight;
-    return Math.floor(availableHeight / rowHeight);
+describe('Select Site Page', () => {
+  const sitesResponse = {
+    items: [
+      {
+        id: 1,
+        name: "Aalst Factory",
+        location: "Aalst",
+        addressId: 1,
+        coordinator: 2,
+        responsible: "Alice Coordin",
+        machineCount: 37
+      },
+      {
+        id: 2,
+        name: "Ghent Production",
+        location: "Ghent",
+        addressId: 2,
+        coordinator: 1,
+        responsible: "Gerben Smith",
+        machineCount: 6
+      },
+      {
+        id: 3,
+        name: "Brussels Plant",
+        location: "Brussels",
+        addressId: 3,
+        coordinator: 2,
+        responsible: "Alice Coordin",
+        machineCount: 5
+      },
+      {
+        id: 4,
+        name: "Xander's Hub",
+        location: "Ghent",
+        addressId: 2,
+        coordinator: 25,
+        responsible: "Xander Lauwens",
+        machineCount: 5
+      }
+    ]
   };
 
-  describe('Initial Rendering', () => {
-    const expectedMachinesPerPage = calculateExpectedMachinesPerPage();
-    it('should render the site list container', () => {
-      cy.get('[data-cy="sites-table"]').should('be.visible')
-    })
+  const responsibleUsersResponse = {
+    items: [
+      {
+        id: 2,
+        firstname: "Alice",
+        lastname: "Coordin",
+        email: "alice@gmail.com"
+      },
+      {
+        id: 5,
+        firstname: "User5",
+        lastname: "Lastname5",
+        email: "user5@example.com"
+      },
+      {
+        id: 9,
+        firstname: "User9",
+        lastname: "Lastname9",
+        email: "user9@example.com"
+      },
+      {
+        id: 13,
+        firstname: "User13",
+        lastname: "Lastname13",
+        email: "user13@example.com"
+      },
+      {
+        id: 17,
+        firstname: "User17",
+        lastname: "Lastname17",
+        email: "user17@example.com"
+      },
+      {
+        id: 21,
+        firstname: "User21",
+        lastname: "Lastname21",
+        email: "user21@example.com"
+      },
+      {
+        id: 25,
+        firstname: "Xander",
+        lastname: "Lauwens",
+        email: "xander@gmail.com"
+      }
+    ]
+  };
 
-    it('should display five sites per page', () => {
-      cy.get('[data-cy^="site-row-"]').should('have.length', expectedMachinesPerPage)
-    })
-  })
+  const locationsResponse = {
+    items: [
+      { id: 1, place: "Aalst" },
+      { id: 2, place: "Ghent" },
+      { id: 3, place: "Brussels" }
+    ]
+  };
 
-  describe('Search Functionality', () => {
-    it('should filter sites based on search input', () => {
-      cy.get('[data-cy="search-input"]').type('B1')
-      cy.wait(500) // Wait for search to complete
-      cy.get('[data-cy="site-row-B1"]').should('have.length', 1)
-      cy.get('[data-cy="site-name-B1"]').should('contain', 'B1')
-    })
+  beforeEach(() => {
+    cy.login();
 
-    it('should show no results for invalid search', () => {
-      cy.get('[data-cy="search-input"]').type('InvalidSite')
-      cy.wait(500)
-      cy.get('[data-cy^="site-row-"]').should('not.exist')
-    })
-  })
+    cy.intercept('GET', '/api/sites', { body: sitesResponse }).as('getSites');
+    cy.intercept('GET', '/api/users/responsible', {
+      body: responsibleUsersResponse
+    }).as('getResponsibleUsers');
+    cy.intercept('GET', '/api/sites/locations', {
+      body: locationsResponse
+    }).as('getLocations');
 
-  describe('Sorting Functionality', () => {
-    it('should sort sites by name', () => {
-      // First click should sort ascending
-      cy.get('[data-cy="sort-namesite"]').click()
-      cy.wait(500)
-      cy.get('[data-cy^="site-row-"]').first()
-        .find('[data-cy^="site-name-"]')
-        .should('contain', 'A4')
-      
-      // Second click should sort descending
-      cy.get('[data-cy="sort-namesite"]').click()
-      cy.wait(500)
-      cy.get('[data-cy^="site-row-"]').first()
-        .find('[data-cy^="site-name-"]')
-        .should('contain', 'B17')
-    })
-  })
+    cy.visit('/selectsite');
+    cy.wait('@getSites');
+  });
 
-  describe('Pagination', () => {
-    it('should navigate through pages', () => {
-      cy.get('button').contains('Next').click()
-      cy.contains('Page 2').should('exist')
-      cy.get('button').contains('Previous').click()
-      cy.contains('Page 1').should('exist')
-    })
+  it('should display the sites table and search input', () => {
+    cy.get('[data-cy="select-site-container"]').should('be.visible');
+    cy.get('[data-cy="search-input"]').should('be.visible');
+    cy.get('[data-cy="sites-table"]').should('be.visible');
 
-    it('should disable pagination buttons appropriately', () => {
-      cy.get('button').contains('Previous').should('be.disabled')
-      cy.get('button').contains('Next').click().click()
-      cy.contains('Page 3').should('exist')
-      cy.get('button').contains('Next').should('be.disabled')
-    })
-  })
-
-  describe('Site Selection', () => {
-    it('should select individual sites', () => {
-      cy.get('[data-cy="site-checkbox-B1"]').click()
-      cy.get('[data-cy="delete-selected-button"]').should('contain', '(1)')
-    })
-
-    it('should select all sites on current page', () => {
-      cy.get('[data-cy="select-all-checkbox"]').click()
-      cy.get('[data-cy^="site-checkbox-"]').should('have.attr', 'data-state', 'checked')
-    })
-  })
-
-  describe('Add Site Functionality', () => {
-
-    it('should add a site and verify through search', () => {
-      const uniqueSiteName = `TestSite${Date.now()}`
-      
-      // Add new site
-      cy.get('[data-cy="add-site-button"]').click()
-      cy.get('[data-cy="add-site-name-input"]').type(uniqueSiteName)
-      cy.get('[data-cy="add-site-location-input"]').type('TestLocation')
-      cy.get('[data-cy="add-site-supervisor-input"]').type('TestSupervisor')
-      cy.get('[data-cy="add-site-machinecount-input"]').type('123')
-      cy.get('[data-cy="confirm-add-site"]').click()
-      cy.wait(1000)
-
-      // Search for the new site
-      cy.get('[data-cy="search-input"]')
-        .clear()
-        .type(uniqueSiteName)
-      cy.wait(500)
-
-      // Verify search results
-      // cy.get('[data-cy="sites-table"]')
-      //   .find('tr')
-      //   .should('have.length', 1)
-      //   .within(() => {
-      //     cy.contains(uniqueSiteName)
-      //     cy.contains('TestLocation')
-      //     cy.contains('TestSupervisor')
-      //     cy.contains('123')
-      //   })
-
-      cy.contains(uniqueSiteName)
-      cy.contains('TestLocation')
-      cy.contains('TestSupervisor')
-      cy.contains('123')
-    })
-  })
-
-  describe('Edit Site Functionality', () => {
-    it('should edit an existing site', () => {
-      // Find and click the first 3-dot menu button
-      cy.get('[data-cy="3dotmenu"]')
-        .first()
-        .click({ force: true })
-      
-      // Click edit button in dropdown
-      cy.get('[data-cy="edit-site-button"]')
-        .click()
-      
-      // Edit location and machine count
-      cy.get('[data-cy="edit-site-location-input"]')
-        .clear()
-        .type('EditedLocation')
-      
-      // Save the changes
-      cy.get('[data-cy="save-changes-button"]')
-        .click()
-      
-      // Wait for the update
-      cy.wait(500)
-      
-      // Verify the changes are saved
-      cy.get('[data-cy="site-location"]')
-        .first()
-        .should('contain', 'EditedLocation')
-    })
-
-  })
-
-  describe('Delete Functionality', () => {
-    it('should delete selected sites', () => {
-      cy.get('[data-cy="site-checkbox-B1"]').click()
-      cy.get('[data-cy="delete-selected-button"]').click()
-      cy.on('window:confirm', () => true)
-      cy.get('[data-cy="site-row-B1"]').should('not.exist')
-    })
-
-    it('should cancel deletion when confirmed', () => {
-      cy.get('[data-cy="site-checkbox-B1"]').click()
-      cy.get('[data-cy="delete-selected-button"]').click()
-      cy.on('window:confirm', () => false)
-      cy.get('[data-cy="site-row-B1"]').should('exist')
-    })
-  })
-
-  describe('Navigation', () => {
-    it('should navigate to admin panel when clicking admin button', () => {
-      // Find and click the first 3-dot menu button
-      cy.get('[data-cy="3dotmenu"]')
-        .first()
-        .click({ force: true })
-      
-      // Click edit button in dropdown
-      cy.contains('Admin Dashboard')
-        .click()
-      cy.url().should('include', '/adminpanel');
+    sitesResponse.items.forEach(site => {
+      cy.get(`[data-cy="site-name-${site.id}"]`).should('contain', site.name);
     });
   });
 
+  it('should filter sites based on search input', () => {
+    cy.get('[data-cy="search-input"]').type('Aalst Factory');
+    cy.get('[data-cy="site-name-1"]').should('be.visible');
+    cy.get('[data-cy="site-name-2"]').should('not.exist');
+    cy.get('[data-cy="site-name-3"]').should('not.exist');
+    cy.get('[data-cy="site-name-4"]').should('not.exist');
+  });
+
+  it('should sort sites by name (first click ascending, second click descending)', () => {
+    cy.get('[data-cy="sort-name"]').click();
+    cy.get('[data-cy="sites-table"] tbody tr')
+      .first()
+      .within(() => {
+        cy.get('[data-cy^="site-name-"]').should('contain', 'Aalst Factory');
+      });
+
+    cy.get('[data-cy="sort-name"]').click();
+    cy.get('[data-cy="sites-table"] tbody tr')
+      .first()
+      .within(() => {
+        cy.get('[data-cy^="site-name-"]').should('contain', "Xander's Hub");
+      });
+  });
+
+  it('should open the add site modal when clicking "Add Site"', () => {
+    cy.get('[data-cy="add-site-button"]').click();
+    cy.get('[data-cy="add-site-modal"]').should('be.visible');
+    cy.get('[data-cy="add-site-name-input"]').should('be.visible');
+    cy.get('[data-cy="add-site-location-dropdown"]').should('be.visible');
+    cy.get('[data-cy="add-site-responsible-dropdown"]').should('be.visible');
+  });
+
+  it('should open the edit site modal when clicking "Edit" in the dropdown', () => {
+    cy.get('[data-cy="site-row-1"]').within(() => {
+      cy.get('[data-cy="3dotmenu"]').parent('button').click();
+    });
+    cy.get('[data-cy="edit-site-button"]').click();
+    cy.get('[data-cy="edit-site-modal"]').should('be.visible');
+    cy.get('[data-cy="edit-site-name-input"]').should('have.value', 'Aalst Factory');
+  });
+
+  it('should navigate to /home when clicking on a site row (excluding buttons)', () => {
+    cy.get('[data-cy="site-row-1"]').click({ force: true });
+    cy.url().should('include', '/home');
+  });
+
+  it('should select and delete sites', () => {
+    cy.get('[data-cy="select-all-checkbox"]').click();
+    cy.get('[data-cy="delete-selected-button"]').should('contain', 'Delete Selected (4)');
+    cy.on('window:confirm', () => true);
+
+    sitesResponse.items.forEach(site => {
+      cy.intercept('DELETE', `/api/sites/${site.id}`, { statusCode: 204 }).as(`deleteSite${site.id}`);
+    });
+
+    cy.get('[data-cy="delete-selected-button"]').click();
+    sitesResponse.items.forEach(site => {
+      cy.get(`[data-cy="site-row-${site.id}"]`).should('not.exist');
+    });
+  });
+
+  it('should create a new site and see it in the table', () => {
+    const updatedSites = structuredClone(sitesResponse);
+    const newSite = {
+      id: 999, // Arbitrary new ID
+      name: "New Cypress Site",
+      location: "Ghent",
+      addressId: 2,
+      coordinator: 25,
+      responsible: "Xander Lauwens",
+      machineCount: 0
+    };
+    updatedSites.items.push(newSite);
+
+
+    cy.intercept('POST', '/api/sites', (req) => {
+      req.reply({
+        statusCode: 201,
+        body: { ...newSite }, 
+      });
+    }).as('createSite');
+
+    cy.intercept('GET', '/api/sites', { body: updatedSites }).as('getSitesAfterCreate');
+
+    cy.get('[data-cy="add-site-button"]').click();
+
+    cy.get('[data-cy="add-site-name-input"]').type('New Cypress Site');
+    cy.get('[data-cy="add-site-location-dropdown"]').select('2'); 
+    cy.get('[data-cy="add-site-responsible-dropdown"]').select('25'); 
+
+    cy.get('[data-cy="confirm-add-site"]').click();
+
+    cy.wait('@createSite');
+
+    cy.wait('@getSitesAfterCreate');
+
+    cy.get('[data-cy="sites-table"]').contains('New Cypress Site').should('exist');
+  });
+
+
+  it('should edit an existing site and see the updated name in the table', () => {
+    const updatedSite = {
+      id: 1,
+      name: "Aalst Factory - Edited",
+      location: "Aalst",
+      addressId: 1,
+      coordinator: 2,
+      responsible: "Alice Coordin",
+      machineCount: 37
+    };
+
+    cy.intercept('PUT', '/api/sites/1', (req) => {
+      req.reply({
+        statusCode: 200,
+        body: updatedSite, 
+      });
+    }).as('updateSite');
+
+    cy.get('[data-cy="site-row-1"]').within(() => {
+      cy.get('[data-cy="3dotmenu"]').parent('button').click();
+    });
+    cy.get('[data-cy="edit-site-button"]').click();
+
+    cy.get('[data-cy="edit-site-modal"]').should('be.visible');
+
+    cy.get('[data-cy="edit-site-name-input"]')
+      .clear()
+      .type('Aalst Factory - Edited');
+
+
+    cy.get('[data-cy="save-changes-button"]').click();
+
+    cy.wait('@updateSite');
+
+    cy.get(`[data-cy="site-name-1"]`).should('contain', 'Aalst Factory - Edited');
+  });
 });

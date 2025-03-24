@@ -5,7 +5,7 @@ Cypress.Commands.add('login', () => {
 
   cy.visit('http://localhost:5173/login');
 
-  const email = 'hase@gmail.com';
+  const email = 'gerben@gmail.com';
   const password = 'testpassword123!';
 
   cy.get('input#email').should('be.visible').clear().type(email);
