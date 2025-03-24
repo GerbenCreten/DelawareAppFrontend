@@ -31,6 +31,11 @@ const MachineDetailPage = () => {
   // Extract nextService and lastService directly from the machine data
   const { nextService, lastService, daysSinceLastMaintenance } = machine;
 
+  // Calculate days until next maintenance
+  const daysUntilNextMaintenance = nextService
+    ? Math.ceil((new Date(nextService.date) - new Date()) / (1000 * 60 * 60 * 24))
+    : null;
+
   // Handle navigation to MaintenanceReportPage
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
@@ -152,6 +157,12 @@ const MachineDetailPage = () => {
                       </TableCell>
                     )}
                   </TableRow>
+                  {nextService && (
+                    <TableRow>
+                      <TableCell className="font-medium text-lg">Days Until Next Maintenance</TableCell>
+                      <TableCell className="text-lg" data-cy="daysUntilNextMaintenance">{daysUntilNextMaintenance} days</TableCell>
+                    </TableRow>
+                  )}
                   <TableRow>
                     <TableCell className="font-medium text-lg">Last Maintenance</TableCell>
                     {lastService ? (
