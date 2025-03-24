@@ -153,7 +153,7 @@ export default function MachineList() {
         value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     )
   );
-  
+
   // Previously we sliced sorted machines for pagination.
   // Now use filteredMachines directly since backend returns correct page.
   const currentMachines = filteredMachines;  // new: use fetched page data directly
@@ -313,39 +313,39 @@ export default function MachineList() {
 
   return (
     <div className="p-4 font-lato text-gray-900 bg-white overflow-hidden">
-    <div className="flex items-center mb-4">
-  <Input
-    placeholder="Search machine..."
-    value={searchTerm}
-    onChange={(e) => {
-      setSearchTerm(e.target.value);
-      setCurrentPage(1);
-    }}
-    onKeyDown={(e) => {
-      if (e.key === "Enter") loadMachines(1);
-    }}
-    className="w-3/12"
-  />
-  <h1 className="text-2xl font-regular text-left ml-4">Machine list</h1>
-  {isResponsible && (
-    <div className="flex items-center gap-4 ml-auto">
-      {selectedMachines.length > 0 && (
-        <Button
-          onClick={handleDeleteSelected}
-          className="bg-red-500 text-white hover:opacity-90"
-        >
-          Delete Selected ({selectedMachines.length})
-        </Button>
-      )}
-      <Button
-        onClick={() => setShowAddModal(true)}
-        className="bg-green-500 text-white"
-      >
-        Add Machine
-      </Button>
-    </div>
-  )}
-</div>
+      <div className="flex items-center mb-4">
+        <Input
+          placeholder="Search machine..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") loadMachines(1);
+          }}
+          className="w-3/12"
+        />
+        <h1 className="text-2xl font-regular text-left ml-4">Machine list</h1>
+        {isResponsible && (
+          <div className="flex items-center gap-4 ml-auto">
+            {selectedMachines.length > 0 && (
+              <Button
+                onClick={handleDeleteSelected}
+                className="bg-red-500 text-white hover:opacity-90"
+              >
+                Delete Selected ({selectedMachines.length})
+              </Button>
+            )}
+            <Button
+              onClick={() => setShowAddModal(true)}
+              className="bg-green-500 text-white"
+            >
+              Add Machine
+            </Button>
+          </div>
+        )}
+      </div>
       <Table className="border bg-white">
         <TableHeader>
           <TableRow>
@@ -381,7 +381,8 @@ export default function MachineList() {
         </TableHeader>
         <TableBody>
           {currentMachines.map((machine) => (
-            <TableRow key={machine.id || machine.code}>
+            <TableRow key={machine.id || machine.code} onClick={() => navigate(`/machine/${machine.id}`)}
+              className="cursor-pointer">
               <TableCell>
                 {isResponsible && (
                   <Checkbox
@@ -392,7 +393,7 @@ export default function MachineList() {
               </TableCell>
               <TableCell
                 onClick={() => navigate(`/machine/${machine.id}`)}
-                className="cursor-pointer hover:underline"
+                className="cursor-pointer"
               >
                 {machine.code}
               </TableCell>
@@ -444,33 +445,33 @@ export default function MachineList() {
                           </Button>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="p-0">
-                        <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={async () => {
-                        const confirmed = window.confirm(
-                          `Are you sure you want to delete machine "${machine.code}"?`
-                        );
-                        if (confirmed) {
-                          try {
-                            await apiDeleteMachine(machine.id);
-                            setMachines((prev) =>
-                              prev.filter((m) => m.id !== machine.id)
-                            );
-                            toast.success(`Machine "${machine.code}" has been deleted successfully`);
-                          } catch (error) {
-                            console.error("Error deleting machine:", error);
-                            toast.error("Failed to delete machine.");
-                          }
-                        }
-                      }}
-                    >
-                      <Trash className="h-4 w-4 text-red-500" />
-                    </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={async () => {
+                              const confirmed = window.confirm(
+                                `Are you sure you want to delete machine "${machine.code}"?`
+                              );
+                              if (confirmed) {
+                                try {
+                                  await apiDeleteMachine(machine.id);
+                                  setMachines((prev) =>
+                                    prev.filter((m) => m.id !== machine.id)
+                                  );
+                                  toast.success(`Machine "${machine.code}" has been deleted successfully`);
+                                } catch (error) {
+                                  console.error("Error deleting machine:", error);
+                                  toast.error("Failed to delete machine.");
+                                }
+                              }
+                            }}
+                          >
+                            <Trash className="h-4 w-4 text-red-500" />
+                          </Button>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                   
+
                   </div>
                 </TableCell>
               )}
