@@ -52,3 +52,13 @@ export const fetchBestMachines = async (siteId, scrapOrUnits) => {
     throw error;
   }
 };
+export const fetchBestOrWorstMachinesUptime = async (siteId, downtime) => {// downtime : true is downtime, false is uptime
+  try {
+    const params = { siteId, downtime };
+    const response = await apiClient.get("/kpi/bestMachinesByUptime", { params });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching machine uptime :", error);
+    throw error;
+  }
+};

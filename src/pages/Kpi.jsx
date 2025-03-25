@@ -10,7 +10,7 @@ import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
 import ScrapMachine from "@/components/kpi/scrapmachine"
 import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
-import { fetchBestSites, fetchBestMachines } from "@/api/kpi";
+import { fetchBestSites, fetchBestMachines, fetchBestOrWorstMachinesUptime } from "@/api/kpi";
 
 const Kpi = () => {
   // Collapse state for each section - all collapsed by default
@@ -22,6 +22,7 @@ const Kpi = () => {
   const [sitesData, setSitesData] = useState([]);
   const [machinesData, setMachineData] = useState([]);
   const [scrapMachinesData, setScrapMachineData] = useState([]);
+  const [downtimeMachinesData, setDowntimeMachinesData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
   // Sample KPI data for machines
@@ -83,8 +84,30 @@ const Kpi = () => {
       } catch (error) {
         console.error("Error fetching scrap machines:", error);
       }
-      
+
+      // fetch downtime machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const downtimeData = await fetchBestOrWorstMachinesUptime(selectedSite.id, true);
+        const formattedDowntimeData = Object.entries(downtimeData).map(([machineName, data]) => ({
+          machineName: machineName,
+          downtime: data.todayUptime,
+          previousDowntime: calculatePreviousDowntime(data.todayUptime, data.percentageChange),
+          percentChange: data.percentageChange,
+        }));
+        setDowntimeMachinesData(formattedDowntimeData);
+      } catch (error) {
+        console.error("Error fetching downtime machines:", error);
+      }
     };
+
+    // Helper function to calculate previous downtime based on current value and percentage change
+    const calculatePreviousDowntime = (currentValue, percentChange) => {
+      if (percentChange === 0) return currentValue;
+      return Math.round(currentValue / (1 + (percentChange / 100)));
+    };
+    
     fetchData();
   }, []);
 
@@ -232,7 +255,7 @@ const Kpi = () => {
       {!machineDowntimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-downtime-cards">
-            {machineData.map((machine, index) => (
+            {downtimeMachinesData.map((machine, index) => (
               <DowntimeMachine
                 key={index}
                 machineName={machine.machineName}

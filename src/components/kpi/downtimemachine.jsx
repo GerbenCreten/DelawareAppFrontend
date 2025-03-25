@@ -4,6 +4,15 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+// Helper function to convert minutes to hh:mm:ss format
+const formatTimeHHMMSS = (timeInMinutes) => {
+  const hours = Math.floor(timeInMinutes / 60);
+  const minutes = Math.floor(timeInMinutes % 60);
+  const seconds = Math.floor((timeInMinutes % 1) * 60);
+  
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+};
+
 const DowntimeMachine = ({ machineName, downtime, previousDowntime, ...props }) => {
   const difference = downtime - previousDowntime;
   // For downtime, negative change is positive (less downtime is good)
@@ -15,14 +24,15 @@ const DowntimeMachine = ({ machineName, downtime, previousDowntime, ...props }) 
       <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
         <div data-cy={`downtime-header-${machineName.replace(/\s+/g, '-').toLowerCase()}`}>
           <CardTitle className="text-md font-medium">{machineName}</CardTitle>
-          <CardDescription data-cy="downtime-description">Monthly downtime</CardDescription>
+          <CardDescription data-cy="downtime-description">Daily downtime</CardDescription>
         </div>
         <AlertTriangle className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
         <div className="space-y-2">
           <p className="text-3xl font-bold" data-cy="downtime-value">
-            {downtime.toLocaleString()} minute{downtime !== 1 ? 's' : ''}</p>
+            {formatTimeHHMMSS(downtime)}
+          </p>
           <div className="flex items-center" data-cy="downtime-change-indicator">
             <Badge
               variant={isPositive ? "outline" : "outline"}
@@ -35,7 +45,7 @@ const DowntimeMachine = ({ machineName, downtime, previousDowntime, ...props }) 
               {isPositive ? <ArrowDown className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
               <span>{Math.abs(percentChange)}%</span>
             </Badge>
-            <span className="text-sm text-muted-foreground ml-2" data-cy="downtime-previous-period">from previous month</span>
+            <span className="text-sm text-muted-foreground ml-2" data-cy="downtime-previous-period">from previous day</span>
           </div>
         </div>
       </CardContent>
