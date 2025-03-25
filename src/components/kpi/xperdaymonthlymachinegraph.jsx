@@ -121,8 +121,10 @@ const XPerDayMonthlyMachineGraph = (props) => {
             accessibilityLayer
             data={chartData}
             margin={{
-              left: 12,
-              right: 12,
+              left: 24,
+              right: 24,
+              top: 5,
+              bottom: 5
             }}
             data-cy="machine-line-chart"
           >
@@ -132,6 +134,9 @@ const XPerDayMonthlyMachineGraph = (props) => {
               tickLine={false}
               axisLine={false}
               tickMargin={8}
+              interval={0}
+              padding={{ left: 30, right: 30 }}
+              tick={{ fontSize: 12 }}
               data-cy="machine-chart-x-axis"
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
