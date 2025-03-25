@@ -60,8 +60,8 @@ const ScrapPerMonthMachineGraph = (props) => {
             if (!dateMap[date]) {
               dateMap[date] = { day: date };
             }
-            // Use scrapProduced instead of scrap
-            dateMap[date][`Machine ${record.machineId}`] = Number(record.scrapProduced) || 0;
+            // Use the machine name directly as the key, like in xperdaymonthlymachinegraph
+            dateMap[date][machine] = Number(record.scrapProduced) || 0;
           });
         });
 
