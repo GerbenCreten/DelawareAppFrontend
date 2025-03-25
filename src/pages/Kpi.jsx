@@ -232,7 +232,7 @@ const Kpi = () => {
       {!machineDowntimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-downtime-cards">
-            {formattedMachinesData.map((machine, index) => (
+            {machineData.map((machine, index) => (
               <DowntimeMachine
                 key={index}
                 machineName={machine.machineName}

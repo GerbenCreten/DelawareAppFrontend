@@ -202,7 +202,7 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
                   axisLine={false}
                   tickMargin={8}
                   label={{ value: 'Minutes', angle: -90, position: 'insideLeft' }}
-                  domain={['dataMin - 100', 'dataMax + 100']} // Add some padding to the y-axis
+                  domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
                 />
                 <ChartTooltip 
                   cursor={false} 
