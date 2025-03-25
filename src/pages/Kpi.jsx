@@ -23,6 +23,7 @@ const Kpi = () => {
   const [machinesData, setMachineData] = useState([]);
   const [scrapMachinesData, setScrapMachineData] = useState([]);
   const [downtimeMachinesData, setDowntimeMachinesData] = useState([]);
+  const [uptimeMachinesData, setUptimeMachinesData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
   // Sample KPI data for machines
@@ -93,17 +94,33 @@ const Kpi = () => {
         const formattedDowntimeData = Object.entries(downtimeData).map(([machineName, data]) => ({
           machineName: machineName,
           downtime: data.todayUptime,
-          previousDowntime: calculatePreviousDowntime(data.todayUptime, data.percentageChange),
+          previousDowntime: calculatePreviousValue(data.todayUptime, data.percentageChange),
           percentChange: data.percentageChange,
         }));
         setDowntimeMachinesData(formattedDowntimeData);
       } catch (error) {
         console.error("Error fetching downtime machines:", error);
       }
+      
+      // fetch uptime machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const uptimeData = await fetchBestOrWorstMachinesUptime(selectedSite.id, false);
+        const formattedUptimeData = Object.entries(uptimeData).map(([machineName, data]) => ({
+          machineName: machineName,
+          uptime: data.todayUptime,
+          previousUptime: calculatePreviousValue(data.todayUptime, data.percentageChange),
+          percentChange: data.percentageChange,
+        }));
+        setUptimeMachinesData(formattedUptimeData);
+      } catch (error) {
+        console.error("Error fetching uptime machines:", error);
+      }
     };
 
-    // Helper function to calculate previous downtime based on current value and percentage change
-    const calculatePreviousDowntime = (currentValue, percentChange) => {
+    // Helper function to calculate previous value based on current value and percentage change
+    const calculatePreviousValue = (currentValue, percentChange) => {
       if (percentChange === 0) return currentValue;
       return Math.round(currentValue / (1 + (percentChange / 100)));
     };
@@ -219,7 +236,7 @@ const Kpi = () => {
       {!machineUptimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-uptime-cards">
-            {machineData.map((machine, index) => (
+            {uptimeMachinesData.map((machine, index) => (
               <UptimeMachine
                 key={index}
                 machineName={machine.machineName}

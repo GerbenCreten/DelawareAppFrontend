@@ -4,11 +4,14 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-// Helper function to convert minutes to hh:mm:ss format
-const formatTimeHHMMSS = (timeInMinutes) => {
-  const hours = Math.floor(timeInMinutes / 60);
-  const minutes = Math.floor(timeInMinutes % 60);
-  const seconds = Math.floor((timeInMinutes % 1) * 60);
+// Helper function to convert seconds to hh:mm:ss format
+const formatTimeHHMMSS = (timeInSeconds) => {
+  // Input is already in seconds, no need to multiply
+  const totalSeconds = Math.round(timeInSeconds);
+  
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
   
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 };
