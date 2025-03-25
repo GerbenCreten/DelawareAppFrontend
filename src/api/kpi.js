@@ -10,3 +10,14 @@ export const fetchMachineProduction = async (siteId, scrapOrUnits) => {
     throw error;
   }
 };
+
+export const fetchSiteProduction = async () => {
+  try {
+
+    const response = await apiClient.get("/kpi/sites");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching site indicators:", error);
+    throw error;
+  }
+};
