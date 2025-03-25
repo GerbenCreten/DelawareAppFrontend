@@ -13,6 +13,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import { useEffect } from "react"
 
 const chartData = [
   { day: "Day 1", "Machine A": 186, "Machine B": 80, "Machine C": 120, "Machine D": 120 },
@@ -54,6 +55,14 @@ const generateChartConfig = () => {
 const chartConfig = generateChartConfig();
 
 const XPerDayMonthlyMachineGraph = (props) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      const machineData = await fetchMachineProduction(1);
+      console.log("fetchMachineProduction", machineData);
+    };
+    fetchData();
+  }, []);
+
   return (
     <Card {...props}>
       <CardHeader data-cy="machine-graph-header">

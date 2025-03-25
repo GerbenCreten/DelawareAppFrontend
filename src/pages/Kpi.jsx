@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import XPerDayPerPlant from "@/components/kpi/xperdayperplant";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import XPerDayMonthlyPlantGraph from "@/components/kpi/xperdaymonthlyplantgraph"
@@ -10,6 +10,7 @@ import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
 import ScrapMachine from "@/components/kpi/scrapmachine"
 import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
+import { fetchMachineProduction } from "@/api/kpi";
 
 const Kpi = () => {
   // Collapse state for each section - all collapsed by default
@@ -32,6 +33,14 @@ const Kpi = () => {
     { machineName: "Machine C", amountProduced: 310, uptime: 310, previousUptime: 220, previousAmount: 280, downtime: 310, previousDowntime: 220, scrap: 310, previousScrap: 220 },
     { machineName: "Machine D", amountProduced: 175, uptime: 175, previousUptime: 220, previousAmount: 190, downtime: 175, previousDowntime: 220, scrap: 175, previousScrap: 220 },
   ];
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const machineData = await fetchMachineProduction(1);
+      console.log("fetchMachineProduction", machineData);
+    };
+    fetchData();
+  }, []);
 
   return (
     <div className="container mx-auto p-6" data-cy="kpi-dashboard-container">
