@@ -10,6 +10,16 @@ export const fetchMachineProduction = async (siteId, scrapOrUnits) => {
     throw error;
   }
 };
+export const fetchMachineUptime = async (siteId, downtime) => { // downtime : true is downtime, false is uptime
+  try {
+    const params = { siteId, downtime };
+    const response = await apiClient.get("/kpi/uptime", { params });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching machine uptime/downtime:", error);
+    throw error;
+  }
+};
 
 export const fetchSiteProduction = async () => {
   try {
