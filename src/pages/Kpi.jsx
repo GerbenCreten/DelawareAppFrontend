@@ -21,6 +21,7 @@ const Kpi = () => {
   const [machineScrapCollapsed, setMachineScrapCollapsed] = useState(true);
   const [sitesData, setSitesData] = useState([]);
   const [machinesData, setMachineData] = useState([]);
+  const [scrapMachinesData, setScrapMachineData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
   // Sample KPI data for machines
@@ -65,7 +66,22 @@ const Kpi = () => {
         console.error("Error fetching best sites:", error);
         
       } finally {
-        setSitesLoading(false);
+        //setSitesLoading(false);
+      }
+      // fetch scrap machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const bestScrap = await fetchBestMachines(selectedSite.id, true);
+        const formattedScrapData = Object.entries(bestScrap).map(([machineName, data]) => ({
+          machineName: machineName,
+          scrap: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId,
+        }));
+        setScrapMachineData(formattedScrapData);
+      } catch (error) {
+        console.error("Error fetching scrap machines:", error);
       }
       
     };
@@ -248,16 +264,16 @@ const Kpi = () => {
           </CardHeader>
         </Card>
       </div>
-
+      
       {!machineScrapCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-scrap-cards">
-            {machineData.map((machine, index) => (
+            {scrapMachinesData.map((machine, index) => (
               <ScrapMachine
                 key={index}
                 machineName={machine.machineName}
                 scrap={machine.scrap}
-                previousScrap={machine.previousScrap}
+                percentChange={machine.percentChange}
                 data-cy={`machine-scrap-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
