@@ -31,3 +31,14 @@ export const fetchBestSites = async () => {
     throw error;
   }
 };
+// vind de beste machines, true is units produced, false is scrap
+export const fetchBestMachines = async (siteId, scrapOrUnits) => {
+  try {
+    const params = { siteId, scrapOrUnits };
+    const response = await apiClient.get("/kpi/bestMachines", { params });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching machine indicators:", error);
+    throw error;
+  }
+};

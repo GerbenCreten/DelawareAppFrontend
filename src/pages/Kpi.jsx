@@ -10,7 +10,7 @@ import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
 import ScrapMachine from "@/components/kpi/scrapmachine"
 import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
-import { fetchBestSites } from "@/api/kpi";
+import { fetchBestSites, fetchBestMachines } from "@/api/kpi";
 
 const Kpi = () => {
   // Collapse state for each section - all collapsed by default
@@ -20,15 +20,16 @@ const Kpi = () => {
   const [machineDowntimeCollapsed, setMachineDowntimeCollapsed] = useState(true);
   const [machineScrapCollapsed, setMachineScrapCollapsed] = useState(true);
   const [sitesData, setSitesData] = useState([]);
+  const [machineData, setMachineData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
   // Sample KPI data for machines
-  const machineData = [
+ /*  const machineData = [
     { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
     { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
     { machineName: "Machine C", amountProduced: 310, uptime: 310, previousUptime: 220, previousAmount: 280, downtime: 310, previousDowntime: 220, scrap: 310, previousScrap: 220 },
     { machineName: "Machine D", amountProduced: 175, uptime: 175, previousUptime: 220, previousAmount: 190, downtime: 175, previousDowntime: 220, scrap: 175, previousScrap: 220 },
-  ];
+  ]; */
 
   useEffect(() => {
     const fetchData = async () => {
@@ -48,6 +49,23 @@ const Kpi = () => {
       } finally {
         setSitesLoading(false);
       }
+      // fetch machine data
+      try {
+        const bestProduct = await fetchBestMachines(1, true);
+        // Transform the data into an array format for rendering
+        const formattedMachinesData = Object.entries(bestProduct).map(([machineName, data]) => ({
+          machineName: machineName,
+          amountProduced: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId
+        }));
+        setMachineData(formattedMachinesData);
+      } catch (error) {
+        console.error("Error fetching best sites:", error);
+      } finally {
+        setSitesLoading(false);
+      }
+      
     };
     fetchData();
   }, []);
@@ -129,7 +147,7 @@ const Kpi = () => {
                 key={index}
                 machinename={machine.machineName}
                 amountProduced={machine.amountProduced}
-                previousAmount={machine.previousAmount}
+                percentChange={machine.percentChange}
                 data-cy={`machine-production-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
@@ -196,7 +214,7 @@ const Kpi = () => {
       {!machineDowntimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-downtime-cards">
-            {machineData.map((machine, index) => (
+            {formattedMachinesData.map((machine, index) => (
               <DowntimeMachine
                 key={index}
                 machineName={machine.machineName}
