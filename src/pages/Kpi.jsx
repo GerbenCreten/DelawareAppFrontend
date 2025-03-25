@@ -36,8 +36,8 @@ const Kpi = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const machineData = await fetchMachineProduction(1);
-      console.log("fetchMachineProduction", machineData);
+/*       const machineData = await fetchMachineProduction(1);
+      console.log("fetchMachineProduction", machineData); */
     };
     fetchData();
   }, []);
