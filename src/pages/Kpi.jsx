@@ -20,16 +20,16 @@ const Kpi = () => {
   const [machineDowntimeCollapsed, setMachineDowntimeCollapsed] = useState(true);
   const [machineScrapCollapsed, setMachineScrapCollapsed] = useState(true);
   const [sitesData, setSitesData] = useState([]);
-  const [machineData, setMachineData] = useState([]);
+  const [machinesData, setMachineData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
   // Sample KPI data for machines
- /*  const machineData = [
+  const machineData = [
     { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
     { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
     { machineName: "Machine C", amountProduced: 310, uptime: 310, previousUptime: 220, previousAmount: 280, downtime: 310, previousDowntime: 220, scrap: 310, previousScrap: 220 },
     { machineName: "Machine D", amountProduced: 175, uptime: 175, previousUptime: 220, previousAmount: 190, downtime: 175, previousDowntime: 220, scrap: 175, previousScrap: 220 },
-  ]; */
+  ];
 
   useEffect(() => {
     const fetchData = async () => {
@@ -45,13 +45,14 @@ const Kpi = () => {
         }));
         setSitesData(formattedSitesData);
       } catch (error) {
-        console.error("Error fetching best sites:", error);
       } finally {
         setSitesLoading(false);
       }
       // fetch machine data
       try {
-        const bestProduct = await fetchBestMachines(1, true);
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const bestProduct = await fetchBestMachines(selectedSite.id, false);
         // Transform the data into an array format for rendering
         const formattedMachinesData = Object.entries(bestProduct).map(([machineName, data]) => ({
           machineName: machineName,
@@ -62,6 +63,7 @@ const Kpi = () => {
         setMachineData(formattedMachinesData);
       } catch (error) {
         console.error("Error fetching best sites:", error);
+        
       } finally {
         setSitesLoading(false);
       }
@@ -142,7 +144,7 @@ const Kpi = () => {
       {!machineProductionCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-production-cards">
-            {machineData.map((machine, index) => (
+            {machinesData.map((machine, index) => (
               <XPerDayPerMachine
                 key={index}
                 machinename={machine.machineName}
