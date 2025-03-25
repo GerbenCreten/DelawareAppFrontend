@@ -26,6 +26,7 @@ const getRandomColor = () => {
 
 const XPerDayMonthlyMachineGraph = (props) => {
   const [chartData, setChartData] = useState([]);
+  const [selectedMachines, setSelectedMachines] = useState([]);
 
   const getMachineKeys = () => {
     if (chartData.length === 0) return [];
@@ -64,7 +65,15 @@ const XPerDayMonthlyMachineGraph = (props) => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (chartData.length > 0) {
+      const allKeys = getMachineKeys();
+      setSelectedMachines(allKeys);
+    }
+  }, [chartData]);
+
   const chartConfig = generateChartConfig();
+  const allSelected = selectedMachines.length === getMachineKeys().length;
 
   return (
     <Card {...props}>
@@ -73,6 +82,40 @@ const XPerDayMonthlyMachineGraph = (props) => {
         <CardDescription data-cy="machine-graph-description">Past 7 days</CardDescription>
       </CardHeader>
       <CardContent data-cy="machine-graph-content">
+        {/* Modified dropdown styling */}
+        <div className="my-4">
+          <details className="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200">
+            <summary className="cursor-pointer text-lg font-semibold mb-2">Select Machines</summary>
+            <div>
+              <label className="block text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  className="mr-2"
+                  checked={allSelected}
+                  onChange={(e) => setSelectedMachines(e.target.checked ? getMachineKeys() : [])}
+                />
+                Select All
+              </label>
+            </div>
+            {getMachineKeys().map(machine => (
+              <label key={machine} className="block text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  className="mr-2"
+                  checked={selectedMachines.includes(machine)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedMachines([...selectedMachines, machine])
+                    } else {
+                      setSelectedMachines(selectedMachines.filter(m => m !== machine))
+                    }
+                  }}
+                />
+                {machine}
+              </label>
+            ))}
+          </details>
+        </div>
         <ChartContainer config={chartConfig} data-cy="machine-chart-container">
           <LineChart
             accessibilityLayer
@@ -92,7 +135,7 @@ const XPerDayMonthlyMachineGraph = (props) => {
               data-cy="machine-chart-x-axis"
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            {getMachineKeys().map(machine => (
+            {getMachineKeys().filter(machine => selectedMachines.includes(machine)).map(machine => (
               <Line
                 key={machine}
                 dataKey={machine}
