@@ -4,10 +4,8 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-const XPerDayPerPlant = ({ plantName, amountProduced, previousAmount, ...props }) => {
-  const difference = amountProduced - previousAmount;
-  const isPositive = difference >= 0;
-  const percentChange = previousAmount ? Math.round((difference / previousAmount) * 100) : 0;
+const XPerDayPerPlant = ({ plantName, amountProduced, percentChange, ...props }) => {
+  const isPositive = percentChange >= 0;
 
   return (
     <Card {...props}>

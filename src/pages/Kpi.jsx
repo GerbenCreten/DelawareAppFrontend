@@ -10,7 +10,7 @@ import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
 import ScrapMachine from "@/components/kpi/scrapmachine"
 import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
-import { fetchMachineProduction } from "@/api/kpi";
+import { fetchBestSites } from "@/api/kpi";
 
 const Kpi = () => {
   // Collapse state for each section - all collapsed by default
@@ -19,14 +19,10 @@ const Kpi = () => {
   const [machineUptimeCollapsed, setMachineUptimeCollapsed] = useState(true);
   const [machineDowntimeCollapsed, setMachineDowntimeCollapsed] = useState(true);
   const [machineScrapCollapsed, setMachineScrapCollapsed] = useState(true);
+  const [sitesData, setSitesData] = useState([]);
+  const [sitesLoading, setSitesLoading] = useState(true);
 
-  // Sample KPI data for plants
-  const plantData = [
-    { plantName: "Plant A", amountProduced: 240, previousAmount: 220 },
-    { plantName: "Plant B", amountProduced: 185, previousAmount: 195 },
-    { plantName: "Plant C", amountProduced: 310, previousAmount: 280 },
-    { plantName: "Plant D", amountProduced: 175, previousAmount: 190 },
-  ];
+  // Sample KPI data for machines
   const machineData = [
     { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
     { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
@@ -36,8 +32,22 @@ const Kpi = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-/*       const machineData = await fetchMachineProduction(1);
-      console.log("fetchMachineProduction", machineData); */
+      try {
+        setSitesLoading(true);
+        const bestSitesData = await fetchBestSites();
+        // Transform the data into an array format for rendering
+        const formattedSitesData = Object.entries(bestSitesData).map(([siteName, data]) => ({
+          plantName: siteName,
+          amountProduced: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId
+        }));
+        setSitesData(formattedSitesData);
+      } catch (error) {
+        console.error("Error fetching best sites:", error);
+      } finally {
+        setSitesLoading(false);
+      }
     };
     fetchData();
   }, []);
@@ -74,15 +84,19 @@ const Kpi = () => {
       {!siteProductionCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="site-production-cards">
-            {plantData.map((plant, index) => (
-              <XPerDayPerPlant
-                key={index}
-                plantName={plant.plantName}
-                amountProduced={plant.amountProduced}
-                previousAmount={plant.previousAmount}
-                data-cy={`plant-card-${plant.plantName.replace(/\s+/g, '-').toLowerCase()}`}
-              />
-            ))}
+            {sitesLoading ? (
+              <div className="col-span-full text-center py-4">Loading site data...</div>
+            ) : (
+              sitesData.map((site, index) => (
+                <XPerDayPerPlant
+                  key={site.siteId}
+                  plantName={site.plantName}
+                  amountProduced={site.amountProduced}
+                  percentChange={site.percentChange}
+                  data-cy={`plant-card-${site.plantName.replace(/\s+/g, '-').toLowerCase()}`}
+                />
+              ))
+            )}
           </div>
 
           <div className="mb-6" data-cy="site-production-graph-container">

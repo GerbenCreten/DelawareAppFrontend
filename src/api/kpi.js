@@ -21,3 +21,13 @@ export const fetchSiteProduction = async () => {
     throw error;
   }
 };
+export const fetchBestSites = async () => {
+  try {
+
+    const response = await apiClient.get("/kpi/bestSites");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching best sites:", error);
+    throw error;
+  }
+};
