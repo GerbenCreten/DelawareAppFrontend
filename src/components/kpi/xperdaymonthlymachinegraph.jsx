@@ -46,7 +46,9 @@ const XPerDayMonthlyMachineGraph = (props) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const machineData = await fetchMachineProduction(1);
+      const selectedSiteString = localStorage.getItem('selectedSite');
+      const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+      const machineData = await fetchMachineProduction(selectedSite.id);
       const dateMap = {};
       Object.keys(machineData).forEach(machine => {
         machineData[machine].forEach(record => {
