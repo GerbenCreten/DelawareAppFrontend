@@ -1,6 +1,5 @@
 import { TrendingUp } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
-
 import {
   Card,
   CardContent,
@@ -13,17 +12,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { useEffect } from "react"
-
-const chartData = [
-  { day: "Day 1", "Machine A": 186, "Machine B": 80, "Machine C": 120, "Machine D": 120 },
-  { day: "Day 2", "Machine A": 305, "Machine B": 200, "Machine C": 150, "Machine D": 120 },
-  { day: "Day 3", "Machine A": 237, "Machine B": 120, "Machine C": 190 },
-  { day: "Day 4", "Machine A": 73, "Machine B": 190 },
-  { day: "Day 5", "Machine A": 209, "Machine B": 130, "Machine C": 170 },
-  { day: "Day 6", "Machine A": 214, "Machine B": 140, "Machine C": 160 },
-  { day: "Day 7", "Machine A": 160, "Machine C": 200 },
-]
+import { useEffect, useState } from "react"
+import { fetchMachineProduction } from "../../api/kpi"
 
 const getRandomColor = () => {
   const letters = '0123456789ABCDEF';
@@ -34,34 +24,47 @@ const getRandomColor = () => {
   return color;
 }
 
-// Get all Machine keys (excluding the "day" key)
-const getMachineKeys = () => {
-  if (chartData.length === 0) return [];
-  return Object.keys(chartData[0]).filter(key => key !== "day");
-}
-
-// Generate chart config dynamically based on available Machines
-const generateChartConfig = () => {
-  const config = {};
-  getMachineKeys().forEach(Machine => {
-    config[Machine] = {
-      label: Machine,
-      color: getRandomColor(),
-    };
-  });
-  return config;
-}
-
-const chartConfig = generateChartConfig();
-
 const XPerDayMonthlyMachineGraph = (props) => {
+  const [chartData, setChartData] = useState([]);
+
+  const getMachineKeys = () => {
+    if (chartData.length === 0) return [];
+    return Object.keys(chartData[0]).filter(key => key !== "day");
+  }
+
+  const generateChartConfig = () => {
+    const config = {};
+    getMachineKeys().forEach(machine => {
+      config[machine] = {
+        label: machine,
+        color: getRandomColor(),
+      };
+    });
+    return config;
+  }
+
   useEffect(() => {
     const fetchData = async () => {
       const machineData = await fetchMachineProduction(1);
-      console.log("fetchMachineProduction", machineData);
+      const dateMap = {};
+      Object.keys(machineData).forEach(machine => {
+        machineData[machine].forEach(record => {
+          const date = new Date(record.date).toLocaleDateString();
+          if (!dateMap[date]) {
+            dateMap[date] = { day: date };
+          }
+          dateMap[date][machine] = record.unitsProduced;
+        });
+      });
+      const newChartData = Object.values(dateMap).sort(
+        (a, b) => new Date(a.day) - new Date(b.day)
+      );
+      setChartData(newChartData);
     };
     fetchData();
   }, []);
+
+  const chartConfig = generateChartConfig();
 
   return (
     <Card {...props}>
