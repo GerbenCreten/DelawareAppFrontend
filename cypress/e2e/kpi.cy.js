@@ -76,7 +76,46 @@ describe.only('KPI Dashboard Page', () => {
   });
 
   it('should have all sections collapsed by default', () => {
-
+    cy.intercept('GET', 'http://localhost:9000/api/kpi/sites', {
+      body: {
+        "Aalst Factory": [
+          { "date": "2025-03-19T00:00:00.000Z", "unitsProduced": 7540, "siteId": 1 },
+          { "date": "2025-03-20T00:00:00.000Z", "unitsProduced": 6648, "siteId": 1 },
+          { "date": "2025-03-21T00:00:00.000Z", "unitsProduced": 7561, "siteId": 1 },
+          { "date": "2025-03-22T00:00:00.000Z", "unitsProduced": 6924, "siteId": 1 },
+          { "date": "2025-03-23T00:00:00.000Z", "unitsProduced": 6896, "siteId": 1 },
+          { "date": "2025-03-24T00:00:00.000Z", "unitsProduced": 6916, "siteId": 1 },
+          { "date": "2025-03-25T00:00:00.000Z", "unitsProduced": 6981, "siteId": 1 }
+        ],
+        "Ghent Production": [
+          { "date": "2025-03-19T00:00:00.000Z", "unitsProduced": 1274, "siteId": 2 },
+          { "date": "2025-03-20T00:00:00.000Z", "unitsProduced": 1215, "siteId": 2 },
+          { "date": "2025-03-21T00:00:00.000Z", "unitsProduced": 1185, "siteId": 2 },
+          { "date": "2025-03-22T00:00:00.000Z", "unitsProduced": 1234, "siteId": 2 },
+          { "date": "2025-03-23T00:00:00.000Z", "unitsProduced": 1101, "siteId": 2 },
+          { "date": "2025-03-24T00:00:00.000Z", "unitsProduced": 1065, "siteId": 2 },
+          { "date": "2025-03-25T00:00:00.000Z", "unitsProduced": 1074, "siteId": 2 }
+        ],
+        "Brussels Plant": [
+          { "date": "2025-03-19T00:00:00.000Z", "unitsProduced": 842, "siteId": 3 },
+          { "date": "2025-03-20T00:00:00.000Z", "unitsProduced": 1061, "siteId": 3 },
+          { "date": "2025-03-21T00:00:00.000Z", "unitsProduced": 1143, "siteId": 3 },
+          { "date": "2025-03-22T00:00:00.000Z", "unitsProduced": 875, "siteId": 3 },
+          { "date": "2025-03-23T00:00:00.000Z", "unitsProduced": 1108, "siteId": 3 },
+          { "date": "2025-03-24T00:00:00.000Z", "unitsProduced": 1038, "siteId": 3 },
+          { "date": "2025-03-25T00:00:00.000Z", "unitsProduced": 1010, "siteId": 3 }
+        ],
+        "Xander's Hub": [
+          { "date": "2025-03-19T00:00:00.000Z", "unitsProduced": 918, "siteId": 4 },
+          { "date": "2025-03-20T00:00:00.000Z", "unitsProduced": 1281, "siteId": 4 },
+          { "date": "2025-03-21T00:00:00.000Z", "unitsProduced": 1052, "siteId": 4 },
+          { "date": "2025-03-22T00:00:00.000Z", "unitsProduced": 895, "siteId": 4 },
+          { "date": "2025-03-23T00:00:00.000Z", "unitsProduced": 856, "siteId": 4 },
+          { "date": "2025-03-24T00:00:00.000Z", "unitsProduced": 983, "siteId": 4 },
+          { "date": "2025-03-25T00:00:00.000Z", "unitsProduced": 1033, "siteId": 4 }
+        ]
+      }
+    });
     cy.get('[data-cy="section-site-production"]').should('be.visible');
     cy.get('[data-cy="site-production-cards"]').should('not.exist');
     
