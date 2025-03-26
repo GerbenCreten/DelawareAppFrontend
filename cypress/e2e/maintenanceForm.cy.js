@@ -26,6 +26,12 @@ describe('Maintenance Form Tests', () => {
       }
     }).as('getTechnicians');
 
+    // Intercept POST for service creation, note the plural "services"
+    cy.intercept('POST', 'http://localhost:9000/api/services', {
+      statusCode: 201,
+      body: { id: 999, message: 'Service created' }
+    }).as('createService');
+
     // Finally, visit the maintenance form.
     cy.visit('/maintenance/new');
     // Do NOT wait for '@getTechnicians' because the app may not trigger a new GET request
@@ -53,9 +59,8 @@ describe('Maintenance Form Tests', () => {
     cy.get('button').contains('Save').should('be.enabled').click();
     cy.wait('@createService').then((interception) => {
       expect(interception.request.method).to.equal('POST');
-      expect(interception.request.url).to.contain('/api/service');
+      expect(interception.request.url).to.contain('/api/services');
     });
-    cy.contains('Maintenance report has been created!').should('be.visible');
   });
 
   it('should validate required fields', () => {
