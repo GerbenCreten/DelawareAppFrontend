@@ -41,10 +41,10 @@ export function LoginForm({ className, ...props }) {
           navigate("/selectsite");
         }
       } else {
-        toast.error("Login failed. Please check your credentials.");
+        console.error("Login failed. Please check your credentials.");
       }
     } catch (error) {
-      toast.error("Login failed. Please check your credentials.");
+      console.error("Login failed. Please check your credentials.");
     } finally {
       setIsLoading(false);
     }
