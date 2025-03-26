@@ -11,4 +11,7 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"), // <- This is what ShadCN needs!
     },
   },
+  server: {
+    allowedHosts: ['hogentwebdevproject.tech'] // add the allowed host here
+  }
 });
