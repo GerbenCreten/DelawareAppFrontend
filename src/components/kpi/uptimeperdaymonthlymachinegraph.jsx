@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
+import { useEffect, useState } from "react";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
 import {
   Card,
@@ -7,13 +7,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart"
-import { fetchMachineUptime } from "../../api/kpi"
+} from "@/components/ui/chart";
+import { fetchMachineUptime } from "../../api/kpi";
 
 const getRandomColor = () => {
   const letters = '0123456789ABCDEF';
@@ -22,7 +22,7 @@ const getRandomColor = () => {
     color += letters[Math.floor(Math.random() * 16)];
   }
   return color;
-}
+};
 
 const UptimePerDayMonthlyMachineGraph = (props) => {
   const [chartData, setChartData] = useState([]);
@@ -32,7 +32,7 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
   const getMachineKeys = () => {
     if (chartData.length === 0) return [];
     return Object.keys(chartData[0]).filter(key => key !== "day");
-  }
+  };
 
   const generateChartConfig = () => {
     const config = {};
@@ -43,15 +43,14 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
       };
     });
     return config;
-  }
+  };
 
   // Format seconds into hours:minutes:seconds
   const formatTime = (seconds) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    
     return `${hours}h ${minutes}m`;
-  }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -162,9 +161,9 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
                       checked={selectedMachines.includes(machine)}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setSelectedMachines([...selectedMachines, machine])
+                          setSelectedMachines([...selectedMachines, machine]);
                         } else {
-                          setSelectedMachines(selectedMachines.filter(m => m !== machine))
+                          setSelectedMachines(selectedMachines.filter(m => m !== machine));
                         }
                       }}
                     />
@@ -206,12 +205,35 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
                 />
                 <ChartTooltip 
                   cursor={false} 
-                  content={<ChartTooltipContent />} 
-                  formatter={(value) => {
-                    const hours = Math.floor(value / 60);
-                    const minutes = value % 60;
-                    return [`${hours}h ${minutes}m`, ''];
-                  }}
+                  content={
+                    <ChartTooltipContent
+                      formatter={(value, name) => {
+                        const machineConfig = chartConfig[name];
+                        return [
+                          <div
+                            key={`${name}-tooltip`}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <span
+                              style={{
+                                backgroundColor: machineConfig.color,
+                                width: '12px',
+                                height: '12px',
+                                display: 'inline-block',
+                                marginRight: '8px',
+                              }}
+                            ></span>
+                            <span>{`${machineConfig.label} ${value} minutes`}</span>
+                          </div>,
+                          '',
+                        ];
+                      }}
+                    />
+                  }
                 />
                 {getMachineKeys()
                   .filter(machine => selectedMachines.includes(machine))
@@ -226,14 +248,14 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
                       animationDuration={500}
                       data-cy={`uptime-chart-line-${machine.replace(/\s+/g, '-').toLowerCase()}`}
                     />
-                ))}
+                  ))}
               </LineChart>
             </ChartContainer>
           </>
         )}
       </CardContent>
     </Card>
-  )
-}
+  );
+};
 
 export default UptimePerDayMonthlyMachineGraph;

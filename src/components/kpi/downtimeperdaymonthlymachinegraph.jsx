@@ -197,12 +197,35 @@ const DowntimePerMonthMachineGraph = (props) => {
                 />
                 <ChartTooltip 
                   cursor={false} 
-                  content={<ChartTooltipContent />}
-                  formatter={(value) => {
-                    const hours = Math.floor(value / 60);
-                    const minutes = value % 60;
-                    return [`${hours}h ${minutes}m`, ''];
-                  }}
+                  content={
+                    <ChartTooltipContent
+                      formatter={(value, name) => {
+                        const machineConfig = chartConfig[name];
+                        return [
+                          <div
+                            key={`${name}-tooltip`}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <span
+                              style={{
+                                backgroundColor: machineConfig.color,
+                                width: '12px',
+                                height: '12px',
+                                display: 'inline-block',
+                                marginRight: '8px',
+                              }}
+                            ></span>
+                            <span>{`${machineConfig.label} ${value} minutes`}</span>
+                          </div>,
+                          '',
+                        ];
+                      }}
+                    />
+                  }
                 />
                 {getMachineKeys()
                   .filter(machine => selectedMachines.includes(machine))
