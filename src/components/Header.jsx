@@ -30,16 +30,16 @@ const Header = ({ hideLogoutButton }) => {
     <header
       data-cy="top-bar"
       className="
-        flex items-center justify-between
-        h-16 px-8
+        w-full
+        flex flex-wrap items-center justify-between
+        py-4 px-8
         bg-white text-black
         border-b-2 border-gray-400
         shadow-xl
       "
     >
-      {/* Logo + Current Site Label */}
-      <div className="flex items-center">
-        <div data-cy="delaware-logo" className="text-2xl font-bold mr-6">
+      <div className="flex items-center space-x-6 mb-2 md:mb-0">
+        <div data-cy="delaware-logo" className="text-2xl font-bold">
           <img
             src={Deleware}
             alt="Delaware Logo"
@@ -49,37 +49,39 @@ const Header = ({ hideLogoutButton }) => {
           />
         </div>
         {site && (
-          <span
-            className="
-              text-xl font-medium text-black
-              relative top-[2px]
-            "
-          >
+          <span className="text-xl font-medium text-black">
             Current site: {site.name}
           </span>
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="flex items-center space-x-8 ml-6">
+      <nav
+        className="
+          flex flex-wrap items-center
+          space-x-4 md:space-x-8
+          mb-2 md:mb-0
+        "
+      >
         {isAuthed && (
           <>
-            <button
-              onClick={() => navigate("/selectsite")}
-              className={`
-                px-4 py-2 border-b-2 border-transparent
-                text-black transition-all duration-200
-                ${
-                  location.pathname === "/selectsite"
-                    ? "border-red-600 text-red-600"
-                    : "hover:text-red-600 hover:underline"
-                }
-                font-medium whitespace-nowrap text-xl
-              `}
-              data-cy="select-site"
-            >
-              Select Site
-            </button>
+            {user && user.role && user.role.toLowerCase() !== "admin" && (
+              <button
+                onClick={() => navigate("/selectsite")}
+                className={`
+                  px-4 py-2 border-b-2 border-transparent
+                  text-black transition-all duration-200
+                  ${
+                    location.pathname === "/selectsite"
+                      ? "border-red-600 text-red-600"
+                      : "hover:text-red-600 hover:underline"
+                  }
+                  font-medium whitespace-nowrap text-xl
+                `}
+                data-cy="select-site"
+              >
+                Select Site
+              </button>
+            )}
 
             {site && (
               <>
@@ -122,9 +124,8 @@ const Header = ({ hideLogoutButton }) => {
         )}
       </nav>
 
-      {/* Logout + User Circle */}
       {isAuthed && !hideLogoutButton && (
-        <div className="flex items-center space-x-8">
+        <div className="flex items-center space-x-6">
           <button
             data-cy="logout-button"
             onClick={handleLogoutClick}

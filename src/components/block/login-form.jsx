@@ -30,9 +30,20 @@ export function LoginForm({ className, ...props }) {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const success = await login(email, password);
-      if (success) {
-        navigate("/selectsite");
+      // Await login to get the logged-in user object.
+      const loggedInUser = await login(email, password);
+      if (loggedInUser) {
+        // Check the role (case-insensitive)
+        if (
+          loggedInUser.role &&
+          loggedInUser.role.toLowerCase() === "admin"
+        ) {
+          navigate("/adminpanel");
+        } else {
+          navigate("/selectsite");
+        }
+      } else {
+        toast.error("Login failed. Please check your credentials.");
       }
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
@@ -94,3 +105,5 @@ export function LoginForm({ className, ...props }) {
     </div>
   );
 }
+
+export default LoginForm;
