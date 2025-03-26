@@ -4,6 +4,18 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+// Helper function to convert seconds to hh:mm:ss format
+const formatTimeHHMMSS = (timeInSeconds) => {
+  // Input is already in seconds, no need to multiply
+  const totalSeconds = Math.round(timeInSeconds);
+  
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+};
+
 const UptimeMachine = ({ machineName, uptime, previousUptime, ...props }) => {
   const difference = uptime - previousUptime;
   const isPositive = difference >= 0;
@@ -21,7 +33,7 @@ const UptimeMachine = ({ machineName, uptime, previousUptime, ...props }) => {
       <CardContent>
         <div className="space-y-2">
           <p className="text-3xl font-bold" data-cy="uptime-value">
-            {uptime.toLocaleString()} minute{uptime !== 1 ? 's' : ''}</p>
+            {formatTimeHHMMSS(uptime)}</p>
           <div className="flex items-center" data-cy="uptime-change-indicator">
             <Badge
               variant={isPositive ? "outline" : "outline"}

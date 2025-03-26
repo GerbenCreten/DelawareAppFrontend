@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import XPerDayPerPlant from "@/components/kpi/xperdayperplant";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import XPerDayMonthlyPlantGraph from "@/components/kpi/xperdaymonthlyplantgraph"
@@ -10,6 +10,7 @@ import DowntimeMachine from "@/components/kpi/downtimemachine"
 import DowntimePerMonthMachineGraph from "@/components/kpi/downtimeperdaymonthlymachinegraph"
 import ScrapMachine from "@/components/kpi/scrapmachine"
 import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachinegraph"
+import { fetchBestSites, fetchBestMachines, fetchBestOrWorstMachinesUptime } from "@/api/kpi";
 
 const Kpi = () => {
   // Collapse state for each section - all collapsed by default
@@ -18,20 +19,114 @@ const Kpi = () => {
   const [machineUptimeCollapsed, setMachineUptimeCollapsed] = useState(true);
   const [machineDowntimeCollapsed, setMachineDowntimeCollapsed] = useState(true);
   const [machineScrapCollapsed, setMachineScrapCollapsed] = useState(true);
+  const [sitesData, setSitesData] = useState([]);
+  const [machinesData, setMachineData] = useState([]);
+  const [scrapMachinesData, setScrapMachineData] = useState([]);
+  const [downtimeMachinesData, setDowntimeMachinesData] = useState([]);
+  const [uptimeMachinesData, setUptimeMachinesData] = useState([]);
+  const [sitesLoading, setSitesLoading] = useState(true);
 
-  // Sample KPI data for plants
-  const plantData = [
-    { plantName: "Plant A", amountProduced: 240, previousAmount: 220 },
-    { plantName: "Plant B", amountProduced: 185, previousAmount: 195 },
-    { plantName: "Plant C", amountProduced: 310, previousAmount: 280 },
-    { plantName: "Plant D", amountProduced: 175, previousAmount: 190 },
-  ];
+  // Sample KPI data for machines
   const machineData = [
     { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
     { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
     { machineName: "Machine C", amountProduced: 310, uptime: 310, previousUptime: 220, previousAmount: 280, downtime: 310, previousDowntime: 220, scrap: 310, previousScrap: 220 },
     { machineName: "Machine D", amountProduced: 175, uptime: 175, previousUptime: 220, previousAmount: 190, downtime: 175, previousDowntime: 220, scrap: 175, previousScrap: 220 },
   ];
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setSitesLoading(true);
+        const bestSitesData = await fetchBestSites();
+        // Transform the data into an array format for rendering
+        const formattedSitesData = Object.entries(bestSitesData).map(([siteName, data]) => ({
+          plantName: siteName,
+          amountProduced: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId
+        }));
+        setSitesData(formattedSitesData);
+      } catch (error) {
+      } finally {
+        setSitesLoading(false);
+      }
+      // fetch machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const bestProduct = await fetchBestMachines(selectedSite.id, false);
+        // Transform the data into an array format for rendering
+        const formattedMachinesData = Object.entries(bestProduct).map(([machineName, data]) => ({
+          machineName: machineName,
+          amountProduced: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId
+        }));
+        setMachineData(formattedMachinesData);
+      } catch (error) {
+        console.error("Error fetching best sites:", error);
+        
+      } finally {
+        //setSitesLoading(false);
+      }
+      // fetch scrap machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const bestScrap = await fetchBestMachines(selectedSite.id, true);
+        const formattedScrapData = Object.entries(bestScrap).map(([machineName, data]) => ({
+          machineName: machineName,
+          scrap: data.todayProduction,
+          percentChange: data.percentageChange,
+          siteId: data.siteId,
+        }));
+        setScrapMachineData(formattedScrapData);
+      } catch (error) {
+        console.error("Error fetching scrap machines:", error);
+      }
+
+      // fetch downtime machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const downtimeData = await fetchBestOrWorstMachinesUptime(selectedSite.id, true);
+        const formattedDowntimeData = Object.entries(downtimeData).map(([machineName, data]) => ({
+          machineName: machineName,
+          downtime: data.todayUptime,
+          previousDowntime: calculatePreviousValue(data.todayUptime, data.percentageChange),
+          percentChange: data.percentageChange,
+        }));
+        setDowntimeMachinesData(formattedDowntimeData);
+      } catch (error) {
+        console.error("Error fetching downtime machines:", error);
+      }
+      
+      // fetch uptime machine data
+      try {
+        const selectedSiteString = localStorage.getItem('selectedSite');
+        const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
+        const uptimeData = await fetchBestOrWorstMachinesUptime(selectedSite.id, false);
+        const formattedUptimeData = Object.entries(uptimeData).map(([machineName, data]) => ({
+          machineName: machineName,
+          uptime: data.todayUptime,
+          previousUptime: calculatePreviousValue(data.todayUptime, data.percentageChange),
+          percentChange: data.percentageChange,
+        }));
+        setUptimeMachinesData(formattedUptimeData);
+      } catch (error) {
+        console.error("Error fetching uptime machines:", error);
+      }
+    };
+
+    // Helper function to calculate previous value based on current value and percentage change
+    const calculatePreviousValue = (currentValue, percentChange) => {
+      if (percentChange === 0) return currentValue;
+      return Math.round(currentValue / (1 + (percentChange / 100)));
+    };
+    
+    fetchData();
+  }, []);
 
   return (
     <div className="container mx-auto p-6" data-cy="kpi-dashboard-container">
@@ -65,15 +160,19 @@ const Kpi = () => {
       {!siteProductionCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="site-production-cards">
-            {plantData.map((plant, index) => (
-              <XPerDayPerPlant
-                key={index}
-                plantName={plant.plantName}
-                amountProduced={plant.amountProduced}
-                previousAmount={plant.previousAmount}
-                data-cy={`plant-card-${plant.plantName.replace(/\s+/g, '-').toLowerCase()}`}
-              />
-            ))}
+            {sitesLoading ? (
+              <div className="col-span-full text-center py-4">Loading site data...</div>
+            ) : (
+              sitesData.map((site, index) => (
+                <XPerDayPerPlant
+                  key={site.siteId}
+                  plantName={site.plantName}
+                  amountProduced={site.amountProduced}
+                  percentChange={site.percentChange}
+                  data-cy={`plant-card-${site.plantName.replace(/\s+/g, '-').toLowerCase()}`}
+                />
+              ))
+            )}
           </div>
 
           <div className="mb-6" data-cy="site-production-graph-container">
@@ -101,12 +200,12 @@ const Kpi = () => {
       {!machineProductionCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-production-cards">
-            {machineData.map((machine, index) => (
+            {machinesData.map((machine, index) => (
               <XPerDayPerMachine
                 key={index}
                 machinename={machine.machineName}
                 amountProduced={machine.amountProduced}
-                previousAmount={machine.previousAmount}
+                percentChange={machine.percentChange}
                 data-cy={`machine-production-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}
@@ -137,7 +236,7 @@ const Kpi = () => {
       {!machineUptimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-uptime-cards">
-            {machineData.map((machine, index) => (
+            {uptimeMachinesData.map((machine, index) => (
               <UptimeMachine
                 key={index}
                 machineName={machine.machineName}
@@ -173,7 +272,7 @@ const Kpi = () => {
       {!machineDowntimeCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-downtime-cards">
-            {machineData.map((machine, index) => (
+            {downtimeMachinesData.map((machine, index) => (
               <DowntimeMachine
                 key={index}
                 machineName={machine.machineName}
@@ -205,16 +304,16 @@ const Kpi = () => {
           </CardHeader>
         </Card>
       </div>
-
+      
       {!machineScrapCollapsed && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-3" data-cy="machine-scrap-cards">
-            {machineData.map((machine, index) => (
+            {scrapMachinesData.map((machine, index) => (
               <ScrapMachine
                 key={index}
                 machineName={machine.machineName}
                 scrap={machine.scrap}
-                previousScrap={machine.previousScrap}
+                percentChange={machine.percentChange}
                 data-cy={`machine-scrap-card-${machine.machineName.replace(/\s+/g, '-').toLowerCase()}`}
               />
             ))}

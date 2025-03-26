@@ -4,11 +4,9 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-const ScrapMachine = ({ machineName, scrap, previousScrap, ...props }) => {
-  const difference = scrap - previousScrap;
+const ScrapMachine = ({ machineName, scrap, percentChange, ...props }) => {
   // For scrap, negative change is positive (less scrap is good)
-  const isPositive = difference <= 0;
-  const percentChange = previousScrap ? Math.round((difference / previousScrap) * 100) : 0;
+  const isPositive = percentChange <= 0;
 
   return (
     <Card {...props}>
@@ -28,7 +26,7 @@ const ScrapMachine = ({ machineName, scrap, previousScrap, ...props }) => {
               variant={isPositive ? "outline" : "outline"}
               className={cn(
                 "flex gap-1 items-center",
-                isPositive ? "text-green-600 border-green-600" : "text-red-600 border-red-600"
+                isPositive ? "text-red-600 border-red-600" : "text-green-600 border-green-600" 
               )}
               data-cy={isPositive ? "positive-scrap-change" : "negative-scrap-change"}
             >
