@@ -15,7 +15,7 @@ describe('Login Form', () => {
     cy.get('input#password').clear().type('testpassword123!');
     cy.get('button[type="submit"]').click();
 
-    // Wait for up to 10 seconds for the redirect to /selectsite.
+    
     cy.url({ timeout: 10000 }).should('include', '/selectsite');
   });
 

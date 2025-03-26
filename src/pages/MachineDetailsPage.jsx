@@ -22,21 +22,21 @@ const MachineDetailPage = () => {
   const navigate = useNavigate();
   const { machineId } = useParams();
 
-  // Fetch machine details
+  
   const { data: machine = {}, isLoading: isMachineLoading, error: machineError } = useSWR(
     machineId ? `machines/${machineId}` : null,
     () => fetchMachineById(machineId)
   );
 
-  // Extract nextService and lastService directly from the machine data
+  
   const { nextService, lastService, daysSinceLastMaintenance } = machine;
 
-  // Calculate days until next maintenance
+  
   const daysUntilNextMaintenance = nextService
     ? Math.ceil((new Date(nextService.date) - new Date()) / (1000 * 60 * 60 * 24))
     : null;
 
-  // Handle navigation to MaintenanceReportPage
+  
   const goToMaintenanceReport = (reportId) => {
     if (!reportId) {
       navigate(`/maintenance/new`, {
@@ -67,7 +67,7 @@ const MachineDetailPage = () => {
 
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Machine Information Table */}
+            
             <div>
               <h3 className="text-xl font-semibold mb-4 pb-2 border-b-2 border-gray-200 text-center">Machine Information</h3>
               <Table>
@@ -122,7 +122,7 @@ const MachineDetailPage = () => {
               </Table>
             </div>
 
-            {/* Maintenance Information Table */}
+            
             <div>
               <h3 className="text-xl font-semibold mb-4 pb-2 border-b-2 border-gray-200 text-center">Maintenance Information</h3>
               <Table data-cy="maintenanceTable">

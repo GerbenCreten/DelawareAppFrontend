@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import {
   Card,
@@ -59,7 +58,7 @@ const ScrapPerMonthMachineGraph = (props) => {
             if (!dateMap[date]) {
               dateMap[date] = { day: date };
             }
-            // Use the machine name directly as the key, like in xperdaymonthlymachinegraph
+            
             dateMap[date][machine] = Number(record.scrapProduced) || 0;
           });
         });
@@ -143,7 +142,7 @@ const ScrapPerMonthMachineGraph = (props) => {
               bottom: 5
             }}
             data-cy="scrap-line-chart"
-            height={300} // Add explicit height
+            height={300} 
           >
             <CartesianGrid vertical={false} />
             <XAxis
@@ -161,7 +160,7 @@ const ScrapPerMonthMachineGraph = (props) => {
               axisLine={false}
               tickMargin={8}
               label={{ value: 'Scrap Units', angle: -90, position: 'insideLeft' }}
-              domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
+              domain={['dataMin * 0.9', 'dataMax * 1.05']} 
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
             {getMachineKeys().filter(machine => selectedMachines.includes(machine)).map(machine => (

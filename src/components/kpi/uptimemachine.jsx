@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-// Helper function to convert seconds to hh:mm:ss format
+
 const formatTimeHHMMSS = (timeInSeconds) => {
-  // Input is already in seconds, no need to multiply
+  
   const totalSeconds = Math.round(timeInSeconds);
   
   const hours = Math.floor(totalSeconds / 3600);

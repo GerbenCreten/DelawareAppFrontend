@@ -51,7 +51,7 @@ const DowntimePerMonthMachineGraph = (props) => {
         setLoading(true);
         const selectedSiteString = localStorage.getItem('selectedSite');
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
-        const downtimeData = await fetchMachineUptime(selectedSite.id, true); // true for downtime
+        const downtimeData = await fetchMachineUptime(selectedSite.id, true); 
         
         
         if (!downtimeData || Object.keys(downtimeData).length === 0) {
@@ -61,29 +61,29 @@ const DowntimePerMonthMachineGraph = (props) => {
         
         const dateMap = {};
         
-        // Process each machine's data
+        
         Object.keys(downtimeData).forEach(machine => {
           if (Array.isArray(downtimeData[machine])) {
             downtimeData[machine].forEach(record => {
               if (record && record.date) {
-                // Format date consistently
+                
                 const date = new Date(record.date).toLocaleDateString();
                 
-                // Initialize date entry if it doesn't exist
+                
                 if (!dateMap[date]) {
                   dateMap[date] = { day: date };
                 }
                 
-                // Store downtime in minutes
+                
                 const downtimeSeconds = Number(record.downtime) || 0;
                 
-                dateMap[date][machine] = Math.floor(downtimeSeconds / 60); // Convert to minutes for display
+                dateMap[date][machine] = Math.floor(downtimeSeconds / 60); 
               }
             });
           }
         });
         
-        // Convert to array and sort by date
+        
         const newChartData = Object.values(dateMap).sort(
           (a, b) => new Date(a.day) - new Date(b.day)
         );
@@ -191,7 +191,7 @@ const DowntimePerMonthMachineGraph = (props) => {
                   axisLine={false}
                   tickMargin={8}
                   label={{ value: 'Minutes', angle: -90, position: 'insideLeft' }}
-                  domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
+                  domain={['dataMin * 0.9', 'dataMax * 1.05']} 
                 />
                 <ChartTooltip 
                   cursor={false} 

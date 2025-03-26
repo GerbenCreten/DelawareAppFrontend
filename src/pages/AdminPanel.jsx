@@ -1,7 +1,6 @@
 import {
     Table,
     TableBody,
-    TableCaption,
     TableCell,
     TableHead,
     TableHeader,
@@ -10,14 +9,9 @@ import {
 import {
     Card,
     CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
 } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { AlignJustify, ArrowDown, ArrowUp, Check, ChevronDown, Edit, Filter, Search, Trash2 } from "lucide-react"
-import { Plus } from "lucide-react"
+import { AlignJustify, ArrowDown, ArrowUp, ChevronDown, Edit, Filter, Search } from "lucide-react"
 import { useState, useMemo, useEffect } from "react"
 import { Input } from "@/components/ui/input"
 import {
@@ -35,22 +29,21 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import AddUser from "./AddUser"
-import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
-import { getAll, post } from "../api";
+import { post } from "../api";
 import AsyncData from "@/components/AsyncData";
 const AdminPanel = () => {
-    const [sortConfig, setSortConfig] = useState({ key: "", direction: "" });
+    const [sortConfig] = useState({ key: "", direction: "" });
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedRoles, setSelectedRoles] = useState({});
-    const [statusFilter, setStatusFilter] = useState("all"); // "all", "active", "inactive"
-    const [showAddUser, setShowAddUser] = useState(false); // Add state for AddUser visibility
-    const [currentPage, setCurrentPage] = useState(1); // Add state for pagination
-    const [totalPages, setTotalPages] = useState(1); // Add this line
-    const [editUserId, setEditUserId] = useState(null); // Add state for edit user ID
-    // const apiUrl = `users/pages/${currentPage}`;
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [showAddUser, setShowAddUser] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [editUserId, setEditUserId] = useState(null);
+
     const apiUrl = `users/search`;
-    //TODO: add get totalPages
+
     const filterData = {
         searchTerm: searchTerm,
         selectedRoles: selectedRoles,
@@ -66,7 +59,7 @@ const AdminPanel = () => {
         error,
         trigger: fetchProducts,
     } = useSWRMutation([apiUrl], post);
-    // Add this effect to update totalPages when data is received
+
     useEffect(() => {
         if (productsData.totalPages) {
             setTotalPages(productsData.totalPages);
@@ -81,7 +74,7 @@ const AdminPanel = () => {
         { id: 3, name: "Technician" },
         { id: 4, name: "Admin" }
     ];
-    // Initialize selected roles state
+
     useMemo(() => {
         const initialRoles = {};
         allRoles.forEach(role => {
@@ -118,12 +111,12 @@ const AdminPanel = () => {
                 <ArrowDown className="inline ml-1 h-3 w-3" />
             );
         }
-        // Indien de kolom niet actief gesorteerd wordt, tonen we een grijze neerwaartse pijl.
+
         return <AlignJustify className="inline ml-1 h-3 w-3 text-gray-400" />;
     };
 
     const addUser = () => {
-        setEditUserId(null); // Reset edit user ID
+        setEditUserId(null);
         setShowAddUser(true);
     };
 
@@ -144,20 +137,20 @@ const AdminPanel = () => {
         }
     };
 
-    // Add useEffect to call queryDatabase when currentPage changes
+
     useEffect(() => {
         queryDatabase();
     }, [currentPage]);
 
-    // Count selected roles
+
     const selectedRoleCount = Object.values(selectedRoles).filter(Boolean).length;
 
-    // Filter users based on search term, roles, AND status
+
     const filteredUsers = data.filter(user => {
-        // Name filter
+
         const nameMatch = user.name.toLowerCase().includes(searchTerm.toLowerCase());
 
-        // Role filter
+
         let roleMatch = true;
         if (selectedRoleCount > 0) {
             const requiredRoles = Object.entries(selectedRoles)
@@ -167,7 +160,7 @@ const AdminPanel = () => {
             roleMatch = requiredRoles.includes(user.role);
         }
 
-        // Status filter
+
         let statusMatch = true;
         if (statusFilter !== "all") {
             statusMatch = (statusFilter === "active") ? user.status : !user.status;
@@ -180,7 +173,7 @@ const AdminPanel = () => {
         queryDatabase();
     };
     const queryDatabase = () => {
-        // Get selected roles list
+
 
         console.log("Querying db for page " + currentPage);
         const selectedRolesList = Object.entries(selectedRoles)
@@ -190,7 +183,7 @@ const AdminPanel = () => {
                 return { id: role.id, name: roleName };
             });
 
-        // Format filter data
+
         const filterData = {
             searchTerm: searchTerm,
             selectedRoles: selectedRolesList,
@@ -202,7 +195,7 @@ const AdminPanel = () => {
         }
 
         console.log("Querying database with filters:", filterData);
-        // Trigger SWR revalidation
+
         fetchProducts(filterData);
     };
 
@@ -212,7 +205,6 @@ const AdminPanel = () => {
 
             {!showAddUser ? (
                 <CardContent>
-                    {/* Combined responsive container to keep all filters and buttons inline if possible */}
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                         <div className="flex items-center gap-2 flex-grow">
                             <Search className="h-5 w-5 text-gray-500" />
@@ -222,7 +214,6 @@ const AdminPanel = () => {
                                 onChange={handleSearch}
                                 className="max-w-sm"
                             />
-                            {/* dropdown met checkboxes */}
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant="outline" className="ml-2">
@@ -252,7 +243,7 @@ const AdminPanel = () => {
                                     </div>
                                 </PopoverContent>
                             </Popover>
-                            {/* dropdown voor status gebruiker */}
+
                             <Select value={statusFilter} onValueChange={handleStatusChange}>
                                 <SelectTrigger className="w-[180px]">
                                     <SelectValue placeholder="Status filter" />

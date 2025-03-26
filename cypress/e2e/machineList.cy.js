@@ -1,9 +1,9 @@
-/// <reference types="cypress" />
+///<reference types="cypress" />
 
 describe('Select Site -> Machine List Flow', () => {
-  //
-  // 1) Stub site data for /api/sites
-  //
+  
+  
+  
   const sitesResponse = {
     items: [
       {
@@ -27,9 +27,9 @@ describe('Select Site -> Machine List Flow', () => {
     ]
   };
 
-  //
-  // 2) Stub machine data (ascending vs descending)
-  //
+  
+  
+  
   const machinesAsc = {
     items: [
       {
@@ -55,20 +55,20 @@ describe('Select Site -> Machine List Flow', () => {
     ],
     totalPages: 1
   };
-  // Descending is just reversed
+  
   const machinesDesc = {
     ...machinesAsc,
     items: [...machinesAsc.items].reverse()
   };
 
   beforeEach(() => {
-    // 1) Login as "Responsible"
+    
     cy.loginResponsible();
 
-    // 2) Intercept /api/sites
+    
     cy.intercept('GET', '/api/sites', { body: sitesResponse }).as('getSites');
 
-    // 3) Intercept GET /machines/search with sorting logic
+    
     cy.intercept('GET', '**/machines/search*', (req) => {
       if (req.query.orderDirection === 'desc') {
         req.reply({ body: machinesDesc });
@@ -77,7 +77,7 @@ describe('Select Site -> Machine List Flow', () => {
       }
     }).as('getMachines');
 
-    // Visit /selectsite, wait for sites, click site ID 2 => machine list
+    
     cy.visit('/selectsite');
     cy.wait('@getSites');
     cy.get('[data-cy="site-row-2"]').click({ force: true });
@@ -96,14 +96,14 @@ describe('Select Site -> Machine List Flow', () => {
   });
 
   it('should sort machines by code (ascending then descending)', () => {
-    // First click => ascending
+    
     cy.contains('button', 'Code').click();
     cy.wait('@getMachines');
     cy.get('table tbody tr').eq(0).within(() => {
       cy.contains('td', 'M-101').should('exist');
     });
 
-    // Second click => descending
+    
     cy.contains('button', 'Code').click();
     cy.wait('@getMachines');
     cy.get('table tbody tr').eq(0).within(() => {
@@ -116,10 +116,10 @@ describe('Select Site -> Machine List Flow', () => {
       ...machinesAsc.items[0],
       status: "Stopped"
     };
-    // Intercept PATCH
+    
     cy.intercept('PATCH', '**/machines/101/status', { body: updatedMachine }).as('updateStatus');
 
-    // Click the toggle button for M-101
+    
     cy.get('[data-cy="toggle-button-101"]').click();
     cy.wait('@updateStatus');
 
@@ -135,7 +135,7 @@ describe('Select Site -> Machine List Flow', () => {
     };
     cy.intercept('PUT', '**/machines/101', { body: updatedMachine }).as('updateMachine');
 
-    // Open the 3-dot dropdown for M-101
+    
     cy.get('[data-cy="dropdown-trigger-101"]').click();
     cy.get('[data-cy="edit-button-101"]').click({ force: true });
 

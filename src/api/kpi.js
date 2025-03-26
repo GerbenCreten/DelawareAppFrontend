@@ -10,7 +10,7 @@ export const fetchMachineProduction = async (siteId, scrapOrUnits) => {
     throw error;
   }
 };
-export const fetchMachineUptime = async (siteId, downtime) => { // downtime : true is downtime, false is uptime
+export const fetchMachineUptime = async (siteId, downtime) => { 
   try {
     const params = { siteId, downtime };
     const response = await apiClient.get("/kpi/uptime", { params });
@@ -41,7 +41,7 @@ export const fetchBestSites = async () => {
     throw error;
   }
 };
-// vind de beste machines, true is units produced, false is scrap
+
 export const fetchBestMachines = async (siteId, scrapOrUnits) => {
   try {
     const params = { siteId, scrapOrUnits };
@@ -52,7 +52,7 @@ export const fetchBestMachines = async (siteId, scrapOrUnits) => {
     throw error;
   }
 };
-export const fetchBestOrWorstMachinesUptime = async (siteId, downtime) => {// downtime : true is downtime, false is uptime
+export const fetchBestOrWorstMachinesUptime = async (siteId, downtime) => {
   try {
     const params = { siteId, downtime };
     const response = await apiClient.get("/kpi/bestMachinesByUptime", { params });

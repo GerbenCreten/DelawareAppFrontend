@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/contexts/Auth.context";
-import { toast } from "sonner";
 
 export function LoginForm({ className, ...props }) {
   const navigate = useNavigate();

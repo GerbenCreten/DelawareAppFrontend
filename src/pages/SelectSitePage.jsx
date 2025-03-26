@@ -414,7 +414,7 @@ export default function SelectSite() {
                               </Button>
                             </DropdownMenuItem>
                           )}
-                          {/* Delete item - same style as Edit */}
+                          
                           <DropdownMenuItem>
                             <Button
                               data-cy="delete-site-button"

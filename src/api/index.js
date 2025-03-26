@@ -1,7 +1,7 @@
 import axiosRoot from 'axios';
 
 import { JWT_TOKEN_KEY } from '../contexts/Auth.context';
-//later in .env doen ofzo
+
 const baseUrl = 'http://localhost:9000/api';
 
 export const axios = axiosRoot.create({

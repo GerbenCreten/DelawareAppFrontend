@@ -1,6 +1,6 @@
 describe('Machine Details Page', () => {
   beforeEach(() => {
-    // Mock API responses
+    
     cy.login();
     cy.intercept('GET', '**/api/machines/1', {
       statusCode: 200,
@@ -46,19 +46,19 @@ describe('Machine Details Page', () => {
     }).as('getMachineDetails');
 
     cy.visit('/machine/1');
-    // Wait for the API request to complete
+    
     cy.wait('@getMachineDetails');
   });
 
   it('should display machine information', () => {
-    // Basic machine info
+    
     cy.get('[data-cy="machineCode"]').should('contain', 'MACH-001');
     cy.get('[data-cy="siteName"]').should('contain', 'Aalst Factory');
     cy.get('[data-cy="status"]').should('contain', 'Running');
     cy.get('[data-cy="productionStatus"]').should('contain', 'Healthy');
     cy.get('[data-cy="productionInfo"]').should('contain', 'Jeff');
     
-    // Location info
+    
     cy.get('[data-cy="location"]').should('contain', 'A 1-101 (A1)');
   });
 

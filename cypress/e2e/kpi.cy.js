@@ -1,6 +1,6 @@
 describe.only('KPI Dashboard Page', () => {
   beforeEach(() => {
-    // Visit the KPI page directly
+    
     cy.loginManager()
     cy.visit('/selectsite');
     cy.intercept('GET', '/sites', {
@@ -27,7 +27,7 @@ describe.only('KPI Dashboard Page', () => {
     });
  
 
-    //wait
+    
     cy.wait(1000);
     cy.get('[data-cy="site-row-1"]').click();
     cy.visit('/kpi');
@@ -65,7 +65,7 @@ describe.only('KPI Dashboard Page', () => {
         "MACH-053": { "machineId": 53, "todayUptime": 85900, "percentageChange": 2, "siteId": 1 }
       }
     });
-    // Verify we're on the KPI page by checking the header
+    
     cy.get('[data-cy="kpi-main-title"]').should('be.visible')
       .and('contain', 'KPI Dashboard');
   });

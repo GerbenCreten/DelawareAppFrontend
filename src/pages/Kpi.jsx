@@ -13,7 +13,7 @@ import ScrapPerMonthMachineGraph from "@/components/kpi/scrapperdaymonthlymachin
 import { fetchBestSites, fetchBestMachines, fetchBestOrWorstMachinesUptime } from "@/api/kpi";
 
 const Kpi = () => {
-  // Collapse state for each section - all collapsed by default
+  
   const [siteProductionCollapsed, setSiteProductionCollapsed] = useState(true);
   const [machineProductionCollapsed, setMachineProductionCollapsed] = useState(true);
   const [machineUptimeCollapsed, setMachineUptimeCollapsed] = useState(true);
@@ -26,7 +26,7 @@ const Kpi = () => {
   const [uptimeMachinesData, setUptimeMachinesData] = useState([]);
   const [sitesLoading, setSitesLoading] = useState(true);
 
-  // Sample KPI data for machines
+  
   const machineData = [
     { machineName: "Machine A", amountProduced: 240, uptime: 240, previousUptime: 220, previousAmount: 220, downtime: 185, previousDowntime: 220, scrap: 240, previousScrap: 220 },
     { machineName: "Machine B", amountProduced: 185, uptime: 185, previousUptime: 220, previousAmount: 195, downtime: 240, previousDowntime: 220, scrap: 185, previousScrap: 220 },
@@ -39,7 +39,7 @@ const Kpi = () => {
       try {
         setSitesLoading(true);
         const bestSitesData = await fetchBestSites();
-        // Transform the data into an array format for rendering
+        
         const formattedSitesData = Object.entries(bestSitesData).map(([siteName, data]) => ({
           plantName: siteName,
           amountProduced: data.todayProduction,
@@ -51,12 +51,12 @@ const Kpi = () => {
       } finally {
         setSitesLoading(false);
       }
-      // fetch machine data
+      
       try {
         const selectedSiteString = localStorage.getItem('selectedSite');
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
         const bestProduct = await fetchBestMachines(selectedSite.id, false);
-        // Transform the data into an array format for rendering
+        
         const formattedMachinesData = Object.entries(bestProduct).map(([machineName, data]) => ({
           machineName: machineName,
           amountProduced: data.todayProduction,
@@ -68,9 +68,9 @@ const Kpi = () => {
         console.error("Error fetching best sites:", error);
         
       } finally {
-        //setSitesLoading(false);
+        
       }
-      // fetch scrap machine data
+      
       try {
         const selectedSiteString = localStorage.getItem('selectedSite');
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
@@ -86,7 +86,7 @@ const Kpi = () => {
         console.error("Error fetching scrap machines:", error);
       }
 
-      // fetch downtime machine data
+      
       try {
         const selectedSiteString = localStorage.getItem('selectedSite');
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
@@ -102,7 +102,7 @@ const Kpi = () => {
         console.error("Error fetching downtime machines:", error);
       }
       
-      // fetch uptime machine data
+      
       try {
         const selectedSiteString = localStorage.getItem('selectedSite');
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
@@ -119,7 +119,7 @@ const Kpi = () => {
       }
     };
 
-    // Helper function to calculate previous value based on current value and percentage change
+    
     const calculatePreviousValue = (currentValue, percentChange) => {
       if (percentChange === 0) return currentValue;
       return Math.round(currentValue / (1 + (percentChange / 100)));

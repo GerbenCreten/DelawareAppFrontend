@@ -4,13 +4,13 @@ const GlobalContext = createContext(undefined);
 const STORAGE_KEY = 'selectedSite';
 
 export const GlobalProvider = ({ children }) => {
-  // Initialize state from localStorage; expects an object with at least { id, name }
+  
   const [globalSite, setGlobalSite] = useState(() => {
     const storedSite = localStorage.getItem(STORAGE_KEY);
     return storedSite ? JSON.parse(storedSite) : null;
   });
 
-  // Update localStorage whenever globalSite changes
+  
   useEffect(() => {
     if (globalSite) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(globalSite));

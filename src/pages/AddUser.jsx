@@ -4,27 +4,27 @@ import { Input } from "@/components/ui/input.tsx";
 import { Label } from "@/components/ui/label.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Card, CardHeader, CardContent } from "@/components/ui/card.tsx";
-import { toast, Toaster } from "sonner"; // Import Toaster
+import { toast, Toaster } from "sonner";
 import useSWRMutation from "swr/mutation";
 import { post, getById, updateById } from "../api";
 
 const AddUser = ({ onClose, userId }) => {
   const navigate = useNavigate();
 
-  // Form fields with useState
+
   const [name, setName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [birthDate, setBirthDate] = useState("");
-  const [country, setCountry] = useState(""); // New country field
-  const [place, setPlace] = useState(""); // New place field
-  const [street, setStreet] = useState(""); // New street field
-  const [number, setNumber] = useState(""); // New number field
-  const [postcode, setPostcode] = useState(""); // New postcode field
+  const [country, setCountry] = useState("");
+  const [place, setPlace] = useState("");
+  const [street, setStreet] = useState("");
+  const [number, setNumber] = useState("");
+  const [postcode, setPostcode] = useState("");
   const [email, setEmail] = useState("");
   const [gsm, setGsm] = useState("");
-  const [password, setPassword] = useState(""); // New password field
-  const [role, setRole] = useState("Technician"); // Default role
-  const [status, setStatus] = useState("Active"); // Default status
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("Technician");
+  const [status, setStatus] = useState("Active");
 
   const roleMapping = {
     Manager: 1,
@@ -43,7 +43,7 @@ const AddUser = ({ onClose, userId }) => {
 
   useEffect(() => {
     if (userId) {
-      // Fetch user data and populate form fields
+
       const fetchUserData = async () => {
         try {
           const userData = await getById(`users/${userId}`);
@@ -67,7 +67,7 @@ const AddUser = ({ onClose, userId }) => {
     }
   }, [userId]);
 
-  // Save or update user function
+
   const handleSaveOrUpdate = async () => {
     const data = {
       firstname: firstName,
@@ -80,8 +80,8 @@ const AddUser = ({ onClose, userId }) => {
       postcode,
       email,
       gsm,
-      roleid: roleMapping[role], // Map role name to role ID
-      status: status === "Active", // Convert status to boolean
+      roleid: roleMapping[role],
+      status: status === "Active",
     };
 
     if (!userId) {
@@ -98,11 +98,11 @@ const AddUser = ({ onClose, userId }) => {
         toast.success("User has been saved!");
       }
 
-      // Use onClose prop instead of navigate
+
       if (onClose) {
         onClose();
       } else {
-        navigate(-1); // Fallback if onClose not provided
+        navigate(-1);
       }
     } catch (error) {
       console.error("Error saving user:", error.response?.data || error.message);
@@ -115,17 +115,14 @@ const AddUser = ({ onClose, userId }) => {
 
   return (
     <>
-      <Toaster /> {/* Add Toaster component */}
+      <Toaster />
       <div className="flex justify-center items-center min-h-screen">
         <Card className="max-w-lg w-full shadow-lg rounded-lg">
-          {/* Form header */}
           <CardHeader className="bg-red-600 text-white p-6 rounded-t-lg text-center">
             <h1 className="text-2xl font-bold">{userId ? "Edit User" : "Add User"}</h1>
           </CardHeader>
 
-          {/* Form content */}
           <CardContent className="p-6 space-y-4">
-            {/* Name field */}
             <div className="space-y-2">
               <Label htmlFor="name">Last Name</Label>
               <Input
@@ -138,7 +135,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* First Name field */}
             <div className="space-y-2">
               <Label htmlFor="firstName">First Name</Label>
               <Input
@@ -151,7 +147,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Birth Date field */}
             <div className="space-y-2">
               <Label htmlFor="birthDate">Birth Date</Label>
               <Input
@@ -163,7 +158,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Country field */}
             <div className="space-y-2">
               <Label htmlFor="country">Country</Label>
               <Input
@@ -176,7 +170,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Place field */}
             <div className="space-y-2">
               <Label htmlFor="place">Place</Label>
               <Input
@@ -189,7 +182,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Street field */}
             <div className="space-y-2">
               <Label htmlFor="street">Street</Label>
               <Input
@@ -202,7 +194,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Number field */}
             <div className="space-y-2">
               <Label htmlFor="number">Number</Label>
               <Input
@@ -215,7 +206,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Postcode field */}
             <div className="space-y-2">
               <Label htmlFor="postcode">Postcode</Label>
               <Input
@@ -228,7 +218,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* Email field */}
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -241,7 +230,6 @@ const AddUser = ({ onClose, userId }) => {
               />
             </div>
 
-            {/* GSM field */}
             <div className="space-y-2">
               <Label htmlFor="gsm">GSM (Optional, required for Technician)</Label>
               <Input
@@ -282,7 +270,6 @@ const AddUser = ({ onClose, userId }) => {
               </select>
             </div>
 
-            {/* Status selection */}
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <select
@@ -297,7 +284,6 @@ const AddUser = ({ onClose, userId }) => {
               </select>
             </div>
 
-            {/* Action buttons */}
             <div className="flex justify-between mt-4">
               <Button
                 variant="outline"

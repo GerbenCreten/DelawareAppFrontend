@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { useEffect, useState } from "react"
 
@@ -30,13 +29,13 @@ const XPerDayMonthlyPlantGraph = (props) => {
   const [selectedSites, setSelectedSites] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Get all site keys (excluding the "day" key)
+  
   const getSiteKeys = () => {
     if (chartData.length === 0) return [];
     return Object.keys(chartData[0]).filter(key => key !== "day");
   }
 
-  // Generate chart config dynamically based on available sites
+  
   const generateChartConfig = () => {
     const config = {};
     getSiteKeys().forEach(site => {
@@ -54,7 +53,7 @@ const XPerDayMonthlyPlantGraph = (props) => {
         setLoading(true);
         const siteData = await fetchSiteProduction();
         
-        // Transform site data into the format expected by the chart
+        
         const dateMap = {};
         Object.keys(siteData).forEach(site => {
           siteData[site].forEach(record => {
@@ -66,7 +65,7 @@ const XPerDayMonthlyPlantGraph = (props) => {
           });
         });
         
-        // Convert to array and sort by date
+        
         const newChartData = Object.values(dateMap).sort(
           (a, b) => new Date(a.day) - new Date(b.day)
         );
@@ -82,7 +81,7 @@ const XPerDayMonthlyPlantGraph = (props) => {
     fetchData();
   }, []);
 
-  // Update selected sites when chart data changes
+  
   useEffect(() => {
     if (chartData.length > 0) {
       const allKeys = getSiteKeys();
@@ -167,7 +166,7 @@ const XPerDayMonthlyPlantGraph = (props) => {
                   axisLine={false}
                   tickMargin={8}
                   label={{ value: 'Units Produced', angle: -90, position: 'insideLeft' }}
-                  domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
+                  domain={['dataMin * 0.9', 'dataMax * 1.05']} 
                 />
                 <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                 {getSiteKeys().filter(site => selectedSites.includes(site)).map(site => (

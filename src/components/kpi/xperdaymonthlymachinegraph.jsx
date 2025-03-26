@@ -1,4 +1,3 @@
-import { TrendingUp } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import {
   Card,
@@ -141,12 +140,12 @@ const XPerDayMonthlyMachineGraph = (props) => {
               tick={{ fontSize: 12 }}
               data-cy="machine-chart-x-axis"
             />
-            <YAxis 
+            <YAxis
               tickLine={false}
               axisLine={false}
               tickMargin={8}
               label={{ value: 'Units Produced', angle: -90, position: 'insideLeft' }}
-              domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
+              domain={['dataMin * 0.9', 'dataMax * 1.05']}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
             {getMachineKeys().filter(machine => selectedMachines.includes(machine)).map(machine => (

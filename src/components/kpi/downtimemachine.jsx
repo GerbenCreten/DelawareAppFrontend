@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 import { ArrowUp, ArrowDown, AlertTriangle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-// Helper function to convert seconds to hh:mm:ss format
+
 const formatTimeHHMMSS = (timeInSeconds) => {
-  // Input is already in seconds, no need to multiply
+  
   const totalSeconds = Math.round(timeInSeconds);
   
   const hours = Math.floor(totalSeconds / 3600);
@@ -18,7 +18,7 @@ const formatTimeHHMMSS = (timeInSeconds) => {
 
 const DowntimeMachine = ({ machineName, downtime, previousDowntime, ...props }) => {
   const difference = downtime - previousDowntime;
-  // For downtime, negative change is positive (less downtime is good)
+  
   const isPositive = difference <= 0;
   const percentChange = previousDowntime ? Math.round((difference / previousDowntime) * 100) : 0;
 

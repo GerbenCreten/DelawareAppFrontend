@@ -1,4 +1,3 @@
-// src/components/Error.jsx
 import { isAxiosError } from 'axios';
 import React from 'react';
 
@@ -32,5 +31,5 @@ export default function Error({ error }) {
     );
   }
 
-  return null; 
+  return null;
 }

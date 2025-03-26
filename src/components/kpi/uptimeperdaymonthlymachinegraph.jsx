@@ -45,7 +45,7 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
     return config;
   };
 
-  // Format seconds into hours:minutes:seconds
+  
   const formatTime = (seconds) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -68,30 +68,30 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
         
         const dateMap = {};
         
-        // Process each machine's data
+        
         Object.keys(uptimeData).forEach(machine => {
           if (Array.isArray(uptimeData[machine])) {
             uptimeData[machine].forEach(record => {
               if (record && record.date) {
-                // Format date consistently
+                
                 const date = new Date(record.date).toLocaleDateString();
                 
-                // Initialize date entry if it doesn't exist
+                
                 if (!dateMap[date]) {
                   dateMap[date] = { day: date };
                 }
                 
-                // Store uptime in seconds - this is already provided in the API response
+                
                 const uptimeSeconds = Number(record.uptime) || 0;
                 
-                // Store in the date map with the machine name as the key
-                dateMap[date][machine] = Math.floor(uptimeSeconds / 60); // Convert to minutes for display
+                
+                dateMap[date][machine] = Math.floor(uptimeSeconds / 60); 
               }
             });
           }
         });
         
-        // Convert to array and sort by date
+        
         const newChartData = Object.values(dateMap).sort(
           (a, b) => new Date(a.day) - new Date(b.day)
         );
@@ -199,7 +199,7 @@ const UptimePerDayMonthlyMachineGraph = (props) => {
                   axisLine={false}
                   tickMargin={8}
                   label={{ value: 'Minutes', angle: -90, position: 'insideLeft' }}
-                  domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
+                  domain={['dataMin * 0.9', 'dataMax * 1.05']} 
                 />
                 <ChartTooltip 
                   cursor={false} 

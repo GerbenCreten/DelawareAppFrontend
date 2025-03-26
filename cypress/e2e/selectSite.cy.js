@@ -1,4 +1,4 @@
-/// <reference types="cypress" />
+///<reference types="cypress" />
 
 describe('Select Site Page', () => {
   const sitesResponse = {
@@ -181,7 +181,7 @@ describe('Select Site Page', () => {
   it('should create a new site and see it in the table', () => {
     const updatedSites = structuredClone(sitesResponse);
     const newSite = {
-      id: 999, // Arbitrary new ID
+      id: 999, 
       name: "New Cypress Site",
       location: "Ghent",
       addressId: 2,

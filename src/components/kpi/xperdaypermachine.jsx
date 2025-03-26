@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 
 const XPerDayPerMachine = ({ machinename, amountProduced, percentChange, ...props }) => {
   const isPositive = percentChange >= 0;
-  //const percentChange = previousAmount ? Math.round((difference / previousAmount) * 100) : 0;
+  
 
   return (
     <Card {...props}>

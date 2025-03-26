@@ -5,7 +5,7 @@ import { ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const ScrapMachine = ({ machineName, scrap, percentChange, ...props }) => {
-  // For scrap, negative change is positive (less scrap is good)
+  
   const isPositive = percentChange <= 0;
 
   return (

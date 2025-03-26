@@ -1,12 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button"; // Gebruik ChadCN's Button-component
+import { Button } from "@/components/ui/button"; 
 
 const SiteRow = ({ Name_Site, Address, Supervisor, Number_of_machines }) => {
   const navigate = useNavigate();
 
   const handleHomePageClick = () => {
-    // Navigeer naar de homepage met de naam van de site
+    
     navigate("/home", {
       state: {
         selectedSiteName: Name_Site
