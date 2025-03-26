@@ -357,7 +357,7 @@ export default function SelectSite() {
                     return;
                   }
                   setSite({ id: site.id, name: site.name });
-                  navigate("/home");
+                  navigate("/machinelist");
                 }}
               >
                 <TableCell>

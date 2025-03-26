@@ -58,7 +58,7 @@ const AdminPanel = () => {
     };
     useEffect(() => {
         queryDatabase();
-    
+
     }, []);
     const {
         data: productsData = [],
@@ -129,6 +129,7 @@ const AdminPanel = () => {
 
     const closeAddUser = () => {
         setShowAddUser(false);
+        queryDatabase();
     };
 
     const handleNextPage = () => {
@@ -264,7 +265,6 @@ const AdminPanel = () => {
                             </Select>
                         </div>
                         <div className="flex items-center gap-4">
-                            <Button onClick={searchItems}>Query Database</Button>
                             <Button
                                 onClick={addUser}
                                 className="bg-green-500 text-white"
