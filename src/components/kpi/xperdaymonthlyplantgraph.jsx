@@ -1,5 +1,5 @@
 import { TrendingUp } from "lucide-react"
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import { useEffect, useState } from "react"
 
 import {
@@ -161,6 +161,13 @@ const XPerDayMonthlyPlantGraph = (props) => {
                   padding={{ left: 30, right: 30 }}
                   tick={{ fontSize: 12 }}
                   data-cy="site-chart-x-axis"
+                />
+                <YAxis 
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  label={{ value: 'Units Produced', angle: -90, position: 'insideLeft' }}
+                  domain={['dataMin * 0.9', 'dataMax * 1.05']} // Adjust to use more chart space
                 />
                 <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                 {getSiteKeys().filter(site => selectedSites.includes(site)).map(site => (

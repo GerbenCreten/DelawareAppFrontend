@@ -1,4 +1,4 @@
-describe('KPI Dashboard Page', () => {
+describe.only('KPI Dashboard Page', () => {
   beforeEach(() => {
     // Visit the KPI page directly
     cy.login()
