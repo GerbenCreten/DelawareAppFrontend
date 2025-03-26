@@ -28,11 +28,11 @@ const PrivateRoute = () => {
     const role = user.role.toLowerCase();
 
     if (role === "admin") {
-      if (location.pathname !== "/adminpage") {
-        return <Navigate to="/adminpage" replace />;
+      if (location.pathname !== "/adminpanel") {
+        return <Navigate to="/adminpanel" replace />;
       }
     } else {
-      if (location.pathname === "/adminpage") {
+      if (location.pathname === "/adminpanel") {
         return <Navigate to="/selectsite" replace />;
       }
       if (location.pathname === "/kpi" && role !== "manager") {

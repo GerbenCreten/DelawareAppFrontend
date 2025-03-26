@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }) => {
       toast.success("Login successful!");
 
       if (decoded.role && decoded.role.toLowerCase() === "admin") {
-        navigate("/adminpage");
+        navigate("/adminpanel");
       } else {
         navigate("/selectsite");
       }
