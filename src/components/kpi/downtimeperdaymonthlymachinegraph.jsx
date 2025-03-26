@@ -53,7 +53,6 @@ const DowntimePerMonthMachineGraph = (props) => {
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
         const downtimeData = await fetchMachineUptime(selectedSite.id, true); // true for downtime
         
-        console.log("Raw downtime data:", downtimeData);
         
         if (!downtimeData || Object.keys(downtimeData).length === 0) {
           setLoading(false);
@@ -89,7 +88,6 @@ const DowntimePerMonthMachineGraph = (props) => {
           (a, b) => new Date(a.day) - new Date(b.day)
         );
         
-        console.log("Processed chart data:", newChartData);
         
         if (newChartData.length > 0) {
           setChartData(newChartData);

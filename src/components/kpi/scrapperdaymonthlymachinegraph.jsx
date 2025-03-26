@@ -51,7 +51,6 @@ const ScrapPerMonthMachineGraph = (props) => {
         const selectedSite = selectedSiteString ? JSON.parse(selectedSiteString) : { id: 1 };
         const machineData = await fetchMachineProduction(selectedSite.id, true);
         
-        console.log('Raw machine data:', machineData);
         
         const dateMap = {};
         Object.keys(machineData).forEach(machine => {
@@ -69,7 +68,6 @@ const ScrapPerMonthMachineGraph = (props) => {
           (a, b) => new Date(a.day) - new Date(b.day)
         );
         
-        console.log('Processed chart data:', newChartData);
         setChartData(newChartData);
       } catch (error) {
         console.error('Error fetching scrap data:', error);
