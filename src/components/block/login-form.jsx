@@ -30,10 +30,8 @@ export function LoginForm({ className, ...props }) {
     e.preventDefault();
     setIsLoading(true);
     try {
-      // Await login to get the logged-in user object.
       const loggedInUser = await login(email, password);
       if (loggedInUser) {
-        // Check the role (case-insensitive)
         if (
           loggedInUser.role &&
           loggedInUser.role.toLowerCase() === "admin"

@@ -16,11 +16,6 @@ const Header = ({ hideLogoutButton }) => {
     navigate("/login");
   };
 
-  const handleLogoClick = () => {
-    if (site && isAuthed) {
-      navigate("/home");
-    }
-  };
 
   if (!user && isAuthed) {
     return <div>Loading...</div>;
@@ -43,8 +38,7 @@ const Header = ({ hideLogoutButton }) => {
           <img
             src={Deleware}
             alt="Delaware Logo"
-            className="h-12 cursor-pointer select-none"
-            onClick={handleLogoClick}
+            className="h-12"
             draggable="false"
           />
         </div>
@@ -102,22 +96,26 @@ const Header = ({ hideLogoutButton }) => {
                   Machine List
                 </button>
 
-                <button
-                  onClick={() => navigate("/kpi")}
-                  className={`
-                    px-4 py-2 border-b-2 border-transparent
-                    text-black transition-all duration-200
-                    ${
-                      location.pathname === "/kpi"
-                        ? "border-red-600 text-red-600"
-                        : "hover:text-red-600 hover:underline"
-                    }
-                    font-medium whitespace-nowrap text-xl
-                  `}
-                  data-cy="kpis"
-                >
-                  KPIs
-                </button>
+                {user &&
+                  user.role &&
+                  user.role.toLowerCase() === "manager" && (
+                    <button
+                      onClick={() => navigate("/kpi")}
+                      className={`
+                        px-4 py-2 border-b-2 border-transparent
+                        text-black transition-all duration-200
+                        ${
+                          location.pathname === "/kpi"
+                            ? "border-red-600 text-red-600"
+                            : "hover:text-red-600 hover:underline"
+                        }
+                        font-medium whitespace-nowrap text-xl
+                      `}
+                      data-cy="kpis"
+                    >
+                      KPIs
+                    </button>
+                  )}
               </>
             )}
           </>
