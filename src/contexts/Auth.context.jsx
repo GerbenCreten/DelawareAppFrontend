@@ -50,37 +50,45 @@ export const AuthProvider = ({ children }) => {
       if (!response || !response.token) {
         throw new Error("Invalid response from server");
       }
+
       const { token } = response;
       localStorage.setItem(JWT_TOKEN_KEY, token);
+
       const decoded = jwtDecode(token);
+      console.log("Decoded token in Auth context:", decoded);
+
       if (!decoded || !decoded.sub) {
         throw new Error("Invalid token structure");
       }
-      const user = {
+
+      const loggedInUser = {
         id: parseInt(decoded.sub, 10),
         email: decoded.email || "",
         name: decoded.name || "Unknown User",
         role: decoded.role || "",
       };
-      setUser(user);
+      setUser(loggedInUser);
       toast.success("Login successful!");
 
-      return true;
+      if (decoded.role && decoded.role.toLowerCase() === "admin") {
+        navigate("/adminpage");
+      } else {
+        navigate("/selectsite");
+      }
+
+      return loggedInUser;
     } catch (error) {
       console.error("Login failed:", error);
-
       if (error.response?.status === 401) {
         toast.error("Invalid email or password.");
       } else if (error.response?.status >= 500) {
         toast.error("Server error. Please try again later.");
       } else {
-        toast.error(
-          "A network error occurred. Please check your connection and try again."
-        );
+        toast.error("Network error. Please check your connection.");
       }
-      return false;
+      return null;
     }
-  }, []);
+  }, [navigate]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(JWT_TOKEN_KEY);
