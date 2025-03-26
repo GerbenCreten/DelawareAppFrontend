@@ -25,11 +25,46 @@ describe.only('KPI Dashboard Page', () => {
         }
       ]
     });
+ 
+
     //wait
     cy.wait(1000);
     cy.get('[data-cy="site-row-1"]').click();
     cy.visit('/kpi');
     
+    cy.intercept('GET', 'http://localhost:9000/api/kpi/bestSites', {
+      body: {
+        "Aalst Factory": { "siteId": 1, "todayProduction": 6981, "percentageChange": 1 },
+        "Ghent Production": { "siteId": 2, "todayProduction": 1074, "percentageChange": 1 },
+        "Xander's Hub": { "siteId": 4, "todayProduction": 1033, "percentageChange": 5 },
+        "Brussels Plant": { "siteId": 3, "todayProduction": 1010, "percentageChange": -3 }
+      }
+    });
+    cy.intercept('GET', 'http://localhost:9000/api/kpi/bestMachines?siteId=1&scrapOrUnits=false', {
+      body: {
+        "MACH-048": { "machineId": 48, "todayProduction": 298, "percentageChange": 73, "siteId": 1 },
+        "MACH-035": { "machineId": 35, "todayProduction": 295, "percentageChange": 117, "siteId": 1 },
+        "MACH-001": { "machineId": 1, "todayProduction": 290, "percentageChange": 15, "siteId": 1 },
+        "MACH-011": { "machineId": 11, "todayProduction": 282, "percentageChange": 9, "siteId": 1 }
+      }
+    });
+    cy.intercept('GET', 'http://localhost:9000/api/kpi/bestMachinesByUptime?siteId=1&downtime=true', {
+      body: {
+        "MACH-013": { "machineId": 13, "todayUptime": 6100, "percentageChange": 404, "siteId": 1 },
+        "MACH-032": { "machineId": 32, "todayUptime": 5954, "percentageChange": 100, "siteId": 1 },
+        "MACH-036": { "machineId": 36, "todayUptime": 5949, "percentageChange": 12, "siteId": 1 },
+        "MACH-021": { "machineId": 21, "todayUptime": 5370, "percentageChange": 44, "siteId": 1 }
+      }
+    });
+
+    cy.intercept('GET', 'http://localhost:9000/api/kpi/bestMachinesByUptime?siteId=1&downtime=false', {
+      body: {
+        "MACH-031": { "machineId": 31, "todayUptime": 86095, "percentageChange": 5, "siteId": 1 },
+        "MACH-035": { "machineId": 35, "todayUptime": 85969, "percentageChange": 4, "siteId": 1 },
+        "MACH-049": { "machineId": 49, "todayUptime": 85902, "percentageChange": 6, "siteId": 1 },
+        "MACH-053": { "machineId": 53, "todayUptime": 85900, "percentageChange": 2, "siteId": 1 }
+      }
+    });
     // Verify we're on the KPI page by checking the header
     cy.get('[data-cy="kpi-main-title"]').should('be.visible')
       .and('contain', 'KPI Dashboard');
@@ -41,6 +76,7 @@ describe.only('KPI Dashboard Page', () => {
   });
 
   it('should have all sections collapsed by default', () => {
+
     cy.get('[data-cy="section-site-production"]').should('be.visible');
     cy.get('[data-cy="site-production-cards"]').should('not.exist');
     
@@ -61,11 +97,54 @@ describe.only('KPI Dashboard Page', () => {
     cy.get('[data-cy="section-site-production"]').should('be.visible');
     cy.get('[data-cy="site-production-cards"]').should('not.exist');
     
-    cy.get('[data-cy="section-site-production"] > .v-expansion-panel-header').click();
+    cy.get('[data-cy="section-site-production"]').click();
     cy.get('[data-cy="site-production-cards"]').should('be.visible');
     
-    cy.get('[data-cy="section-site-production"] > .v-expansion-panel-header').click();
+    cy.get('[data-cy="section-site-production"]').click();
     cy.get('[data-cy="site-production-cards"]').should('not.exist');
+  });
+  it('should expand and collapse the Machine Production section', () => {
+    cy.get('[data-cy="section-machine-production"]').should('be.visible');
+    cy.get('[data-cy="machine-production-cards"]').should('not.exist');
+    
+    cy.get('[data-cy="section-machine-production"]').click();
+    cy.get('[data-cy="machine-production-cards"]').should('be.visible');
+    
+    cy.get('[data-cy="section-machine-production"]').click();
+    cy.get('[data-cy="machine-production-cards"]').should('not.exist');
+  });
+
+  it('should expand and collapse the Machine Uptime section', () => {
+    cy.get('[data-cy="section-machine-uptime"]').should('be.visible');
+    cy.get('[data-cy="machine-uptime-cards"]').should('not.exist');
+    
+    cy.get('[data-cy="section-machine-uptime"]').click();
+    cy.get('[data-cy="machine-uptime-cards"]').should('be.visible');
+    
+    cy.get('[data-cy="section-machine-uptime"]').click();
+    cy.get('[data-cy="machine-uptime-cards"]').should('not.exist');
+  });
+
+  it('should expand and collapse the Machine Downtime section', () => {
+    cy.get('[data-cy="section-machine-downtime"]').should('be.visible');
+    cy.get('[data-cy="machine-downtime-cards"]').should('not.exist');
+    
+    cy.get('[data-cy="section-machine-downtime"]').click();
+    cy.get('[data-cy="machine-downtime-cards"]').should('be.visible');
+    
+    cy.get('[data-cy="section-machine-downtime"]').click();
+    cy.get('[data-cy="machine-downtime-cards"]').should('not.exist');
+  });
+
+  it('should expand and collapse the Machine Scrap section', () => {
+    cy.get('[data-cy="section-machine-scrap"]').should('be.visible');
+    cy.get('[data-cy="machine-scrap-cards"]').should('not.exist');
+    
+    cy.get('[data-cy="section-machine-scrap"]').click();
+    cy.get('[data-cy="machine-scrap-cards"]').should('be.visible');
+    
+    cy.get('[data-cy="section-machine-scrap"]').click();
+    cy.get('[data-cy="machine-scrap-cards"]').should('not.exist');
   });
 
 });
