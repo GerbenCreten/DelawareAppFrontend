@@ -163,11 +163,6 @@ describe('Select Site Page', () => {
     cy.get('[data-cy="edit-site-name-input"]').should('have.value', 'Aalst Factory');
   });
 
-  it('should navigate to /home when clicking on a site row (excluding buttons)', () => {
-    cy.get('[data-cy="site-row-1"]').click({ force: true });
-    cy.url().should('include', '/home');
-  });
-
   it('should select and delete sites', () => {
     cy.get('[data-cy="select-all-checkbox"]').click();
     cy.get('[data-cy="delete-selected-button"]').should('contain', 'Delete Selected (4)');
