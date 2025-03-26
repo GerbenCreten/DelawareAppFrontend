@@ -9,7 +9,7 @@ describe.only('SelectSitePage', () => {
                 items: [
                     { id: 1, name: "Gerben Smith", role: "Manager", status: true },
                     { id: 2, name: "Alice Coordin", role: "Responsible", status: true },
-                    { id: 3, name: "Hase Mohamed", role: "Technician", status: true },
+                    { id: 3, name: "Hase Johnson", role: "Technician", status: true },
                     { id: 4, name: "Admin User", role: "Admin", status: true },
                     { id: 5, name: "User5 Lastname5", role: "Responsible", status: false },
                     { id: 6, name: "User6 Lastname6", role: "Technician", status: true },
@@ -30,7 +30,7 @@ describe.only('SelectSitePage', () => {
     it('should display the user cards with the correct data', () => {
         cy.get('[data-cy="user-name-1"]').should('have.text', 'Gerben Smith')
         cy.get('[data-cy="user-name-2"]').should('have.text', 'Alice Coordin')
-        cy.get('[data-cy="user-name-3"]').should('have.text', 'Hase Mohamed')
+        cy.get('[data-cy="user-name-3"]').should('have.text', 'Hase Johnson')
         cy.get('[data-cy="user-name-4"]').should('have.text', 'Admin User')
         cy.get('[data-cy="user-name-5"]').should('have.text', 'User5 Lastname5')
 
