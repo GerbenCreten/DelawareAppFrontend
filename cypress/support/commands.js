@@ -28,7 +28,7 @@ Cypress.Commands.add('loginAdmin', () => {
   cy.get('input#password').should('be.visible').clear().type(password);
   cy.get('button[type="submit"]').should('be.visible').click();
 
-  cy.url({ timeout: 10000 }).should('include', '/selectsite');
+  cy.url({ timeout: 10000 }).should('include', '/adminpanel');
 });
 
 Cypress.Commands.add('loginResponsible', () => {

@@ -91,4 +91,51 @@ describe.only('SelectSitePage', () => {
         cy.wait('@saveUser')
         cy.contains('User has been saved!').should('be.visible')
     })
+
+    it('should edit an existing user', () => {
+    // Intercept the GET call to fetch the user data when editing
+    cy.intercept('GET', 'http://localhost:9000/api/users/1', {
+        id: 1,
+        firstname: "Gerben",
+        lastname: "Smith",
+        dateOfBirth: "1980-01-01T00:00:00.000Z",
+        country: "Belgium",
+        place: "Antwerp",
+        street: "Main Street",
+        number: "10",
+        postcode: "2000",
+        email: "gerben@example.com",
+        phone: "1234567890",
+        roleId: 1,
+        status: true,
+    }).as('getUser');
+
+    // Intercept the PUT request for updating the user
+    cy.intercept('PUT', 'http://localhost:9000/api/users/1', (req) => {
+        // Verify that the first name is updated
+        expect(req.body).to.have.property("firstname", "UpdatedFirstName");
+        req.reply({
+            statusCode: 200,
+            body: {},
+        });
+    }).as('updateUser');
+
+    // Click the edit button for the first user card
+    cy.get('[data-cy="user-card"]').first().within(() => {
+        cy.get('button').click();
+    });
+
+    // Wait for the GET user request to finish so that the form is populated
+    cy.wait('@getUser');
+
+    // Clear and update the first name field in the edit form
+    cy.get('#firstName').clear().type("UpdatedFirstName");
+
+    // Click the Update button to submit the form
+    cy.contains('button', 'Update').click();
+
+    // Wait for the update call and verify the success toast message
+    cy.wait('@updateUser');
+    cy.contains('User has been updated!').should('be.visible');
+    })
 })
