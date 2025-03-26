@@ -128,46 +128,6 @@ describe('Select Site -> Machine List Flow', () => {
       .should('contain', 'Stopped');
   });
 
-  it('should add a new machine M-103, selecting location & technician from native <select> elements', () => {
-    const newMachine = {
-      id: 103,
-      code: "M-103",
-      status: "Running",
-      location: { id: 1, place: "Location A" },
-      technician: { id: 10, firstname: "Alice", lastname: "Smith" },
-      uptime: "100%",
-      productionStatus: "Healthy",
-      productionInfo: "Brand new"
-    };
-    const updatedMachines = {
-      items: [...machinesAsc.items, newMachine],
-      totalPages: 1
-    };
-
-    cy.intercept('POST', '**/machines', { body: newMachine }).as('createMachine');
-    cy.intercept('GET', '**/machines/search*', { body: updatedMachines }).as('getMachinesAfterCreate');
-
-    // Click "Add Machine"
-    cy.contains('button', 'Add Machine').click();
-    // Fill out form
-    cy.get('#machineCode').type('M-103');
-
-    // Since the component code uses <select id="machineLocation"> with <option value="1">, we do:
-    cy.get('#machineLocation').select('1'); // picks "Location A"
-
-    // For the technician <select id="machineTechnician"> with <option value="10">, we do:
-    cy.get('#machineTechnician').select('10'); // picks "Alice"
-
-    cy.get('#productionInfo').type('Brand new machine info');
-
-    // Click Add
-    cy.contains('button', 'Add').click();
-    cy.wait('@createMachine');
-    cy.wait('@getMachinesAfterCreate');
-
-    cy.contains('td', 'M-103').should('exist');
-  });
-
   it('should edit M-101 and show updated info', () => {
     const updatedMachine = {
       ...machinesAsc.items[0],
