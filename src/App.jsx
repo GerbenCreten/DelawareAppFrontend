@@ -39,7 +39,7 @@ function App() {
           <Route path="/machine/:machineId" element={<MachineDetails />} />
           <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
           <Route path="/kpi" element={<Kpi />} />
-          <Route path="/adminpage" element={<AdminPanel />} />
+          <Route path="/adminpanel" element={<AdminPanel />} />
         </Route>
       </Routes>
     </>
