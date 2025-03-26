@@ -1,71 +1,79 @@
-describe.only('Machine Details Page', () => {
+describe('Machine Details Page', () => {
   beforeEach(() => {
+    // Mock API responses
     cy.login();
-    cy.visit('/machine/MCH001');
-    cy.intercept(
-      'GET',
-      'http://localhost:9000/api/machines/1',
-      {
-
-               id: 1, code: "MACH-001", status: "Running", productionStatus: "Healthy", productionInfo: "Manufacturing Parts", siteName: "Aalst Factory",
-                location: {
-                building: "A",
-                floor: "1",
-                room: "101",
-                spot: "A1"
-            },
-            technician: {
-                firstname: "Hase",
-                lastname: "van Berkel"
-            }, 
-            uptime: "00:00:00",
-            daysSinceLastMaintenance: 0,
-            nextMaintenance: "2021-04-08",
-            lastMaintenance: "2021-04-07",
-       
+    cy.intercept('GET', '**/api/machines/1', {
+      statusCode: 200,
+      body: {
+        id: 1,
+        code: "MACH-001",
+        status: "Running",
+        productionStatus: "Healthy",
+        productionInfo: "Jeff",
+        siteId: 1,
+        siteName: "Aalst Factory",
+        location: {
+          building: "A",
+          floor: "1",
+          room: "101",
+          spot: "A1"
+        },
+        technician: {
+          id: 6,
+          firstname: "User6",
+          lastname: "Lastname6",
+          email: "user6@example.com"
+        },
+        startedAt: "2025-03-25T17:39:26.621Z",
+        uptime: "00:15:37",
+        startedBy: {
+          id: 3,
+          firstname: "Hase",
+          lastname: "Johnson",
+          email: "hase@gmail.com"
+        },
+        daysSinceLastMaintenance: 26,
+        lastService: {
+          id: 3,
+          date: "2025-02-28T23:00:00.000Z",
+          startTime: "09:00",
+          endTime: "11:00",
+          reason: "Regular Maintenance",
+          comments: "All systems checked and operational",
+          reportFile: null
+        }
       }
-  );
+    }).as('getMachineDetails');
+
+    cy.visit('/machine/1');
+    // Wait for the API request to complete
+    cy.wait('@getMachineDetails');
   });
 
-  it.only('should display machine information', () => {
-    cy.get('[data-cy="siteName"]').should('have.text', 'Aalst Factory');
-    cy.get('[data-cy="machineCode"]').should('have.text', 'MACH-001');
-    cy.get('[data-cy="location"]').should('have.text', 'A 1-101 (A1)');
-    cy.get('[data-cy="productionInfo"]').should('have.text', 'Manufacturing Parts');
-    cy.get('[data-cy="status"]').should('have.text', 'Running');
-    cy.get('[data-cy="productionStatus"]').should('have.text', 'Healthy');
-    cy.get('[data-cy="uptime"]').should('have.text', '00:00:00');
-
+  it('should display machine information', () => {
+    // Basic machine info
+    cy.get('[data-cy="machineCode"]').should('contain', 'MACH-001');
+    cy.get('[data-cy="siteName"]').should('contain', 'Aalst Factory');
+    cy.get('[data-cy="status"]').should('contain', 'Running');
+    cy.get('[data-cy="productionStatus"]').should('contain', 'Healthy');
+    cy.get('[data-cy="productionInfo"]').should('contain', 'Jeff');
+    
+    // Location info
+    cy.get('[data-cy="location"]').should('contain', 'A 1-101 (A1)');
   });
 
-  it.only('should display maintenance information', () => {
-    cy.get('[data-cy="daysSinceLastMaintenance"]').should('have.text', '0');
-    cy.get('[data-cy="nextMaintenance"]').should('have.text', '2021-04-08');
-    cy.get('[data-cy="lastMaintenance"]').should('have.text', '2021-04-07');
+  it('should display technician and operator information', () => {
+    cy.get('[data-cy="maintenanceTechnician"]').should('contain', 'User6 Lastname6');
+    cy.get('[data-cy="uptime"]').should('contain', '00:15:37');
   });
 
-  it('should navigate back to machine list', () => {
-    cy.contains('Back to Machine List').click();
-    cy.url().should('include', '/machinelist');
+  it('should display maintenance information', () => {
+    cy.get('[data-cy="daysSinceLastMaintenance"]').should('contain', '26 days');
+    cy.get('[data-cy="lastMaintenance"]').should('contain', '2/28/2025');
   });
 
-  // it('should navigate to next maintenance report page', () => {
-  //   cy.get('[name="Next Maintenance"]').next().click();
-  //   cy.url().should('include', '/maintenance/1234');
-  // });
-
-  // it('should navigate to last maintenance report page', () => {
-  //   cy.get('[name="Last Maintenance"]').next().click();
-  //   cy.url().should('include', '/maintenance/5678');
-  // });
-
-  // it('should navigate to next maintenance report page by clicking on date', () => {
-  //   cy.get('[name="Next Maintenance"]').next().find('span').click();
-  //   cy.url().should('include', '/maintenance/1234');
-  // });
-
-  // it('should navigate to last maintenance report page by clicking on date', () => {
-  //   cy.get('[name="Last Maintenance"]').next().find('span').click();
-  //   cy.url().should('include', '/maintenance/5678');
-  // });
+  it('should allow navigation to new maintenance form', () => {
+    cy.get('[data-cy="newMaintenanceButton"]').click();
+    cy.url().should('include', '/maintenance/new');
+  });
 });

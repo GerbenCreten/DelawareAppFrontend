@@ -125,11 +125,11 @@ const MachineDetailPage = () => {
             {/* Maintenance Information Table */}
             <div>
               <h3 className="text-xl font-semibold mb-4 pb-2 border-b-2 border-gray-200 text-center">Maintenance Information</h3>
-              <Table>
+              <Table data-cy="maintenanceTable">
                 <TableBody>
-                  <TableRow>
+                  <TableRow data-cy="maintenanceRow">
                     <TableCell className="font-medium text-lg">Technician</TableCell>
-                    <TableCell className="text-lg">{`${machine.technician.firstname} ${machine.technician.lastname}`}</TableCell>
+                    <TableCell className="text-lg" data-cy="maintenanceTechnician">{`${machine.technician.firstname} ${machine.technician.lastname}`}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium text-lg">Days Since Last Maintenance</TableCell>
@@ -151,6 +151,7 @@ const MachineDetailPage = () => {
                         <span
                           className="text-green-600 hover:text-green-800 cursor-pointer flex items-center"
                           onClick={() => goToMaintenanceReport(null)}
+                          data-cy="newMaintenanceButton"
                         >
                           Create new report <Calendar className="ml-1 h-5 w-5" />
                         </span>
