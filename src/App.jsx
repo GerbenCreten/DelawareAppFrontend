@@ -1,7 +1,6 @@
 import React from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
-import Home from "./pages/Home";
 import MachineDetails from "./pages/MachineDetailsPage";
 import MachineList from "./pages/MachineList";
 import MaintenanceReportPage from "./pages/MaintenanceReportPage";
@@ -31,7 +30,6 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
 
         <Route element={<PrivateRoute />}>
-          <Route path="/home" element={<Home />} />
           <Route path="/selectsite" element={<SelectSitePage />} />
 
           <Route element={<RequireSite />}>
@@ -41,7 +39,7 @@ function App() {
           <Route path="/machine/:machineId" element={<MachineDetails />} />
           <Route path="/maintenance/:id" element={<MaintenanceReportPage />} />
           <Route path="/kpi" element={<Kpi />} />
-          <Route path="/AdminPanel" element={<AdminPanel />} />
+          <Route path="/adminpage" element={<AdminPanel />} />
         </Route>
       </Routes>
     </>

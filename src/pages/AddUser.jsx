@@ -97,7 +97,7 @@ const AddUser = ({ onClose, userId }) => {
         await saveUser(data);
         toast.success("User has been saved!");
       }
-      
+
       // Use onClose prop instead of navigate
       if (onClose) {
         onClose();
